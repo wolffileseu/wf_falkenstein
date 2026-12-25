@@ -8,6 +8,7 @@ or play wrong. Usage: geocheck.py [map file]
   guns      machine guns a player cannot mount
   truck     its road under the terrain, in the air, too steep, or sticking out of the tunnel
   escape    a way up the rim on any of the four sides
+  ceiling   lamps that hang in the air
   lamps     posts on the carriageway or not facing their road / spawn"""
 import math
 import sys
@@ -246,7 +247,7 @@ def lamps():
     class Sink:
         def add(self, *a): pass
         def ent(self, *a, **k): pass
-    lighting.MASTS.clear()
+    lighting.MASTS.clear(), lighting.LAMPS.clear()
     lighting.build(Sink(), t)
     out, n = [], 0
     for x, y, dx, dy in lighting.MASTS:
@@ -339,6 +340,23 @@ def truck_route():
     return out
 
 
+def ceiling(ents):
+    """The middle of every fitting must touch something solid above and be free below."""
+    parts, out = prepare(ents), []
+    for x, y, z in lighting.LAMPS:
+        X, Y = np.array([x + 1.0]), np.array([y + 1.0])       # off the seams between brushes
+        above = below = False
+        for _, b, e, lo, hi, _ in parts:
+            if e[0] < X[0] < e[1] and e[2] < Y[0] < e[3]:
+                za, zb, ok = interval(b, X, Y)
+                above |= bool(ok[0] and za[0] <= z + 1 < zb[0])
+                below |= bool(ok[0] and za[0] < z - 20 < zb[0])
+        if not above or below:
+            out.append(f"lamp at {loc(x, y)} z {z}: " + ("hangs in the air" if not above else "stuck in something"))
+    print(f"{len(lighting.LAMPS)} ceiling lamps")
+    return out
+
+
 def main():
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/maps/wf_falkenstein.map"
     ents = parse(p)
@@ -347,7 +365,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps())):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)

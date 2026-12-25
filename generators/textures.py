@@ -409,26 +409,6 @@ def leds(seed, colors, density):
 
 
 @tex
-def rack_front():
-    return rack_base(150)
-
-
-@tex
-def rack_front_glow():
-    return leds(151, ["#35e06a", "#35e06a", "#3aa8ff", "#ffb020"], 0.5)
-
-
-@tex
-def rack_back():
-    return rack_base(154, True)
-
-
-@tex
-def rack_back_glow():
-    return leds(155, ["#ff5a20", "#ffa020", "#35e06a"], 0.3)
-
-
-@tex
 def rack_side():
     i = metal("#2c3036", 158, 512, 512, 0.04)
     return mul(i, lines(512, 512, (0, 171, 342), (0,), 4, 0.5, 0.25))
@@ -453,7 +433,7 @@ def lamp(col, tubes=2):
 
 
 for _n, _c in (("light_white", "#ffffff"), ("light_cold", "#bfe6ff"), ("light_hot", "#ff8a4a"), ("light_red", "#ff2a1a"),
-               ("light_yellow", "#ffd070")):
+               ("light_yellow", "#ffd070"), ("light_warm", "#ffe9c4")):
     REG[_n] = (lambda c: lambda: lamp(c))(_c)
 
 
@@ -784,6 +764,38 @@ def village_view():
     out = out[:, int(W * 0.18):int(W * 0.82)]
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((1024, 512), Image.LANCZOS)
     return np.asarray(im) / 255.0
+
+
+def poster(n):
+    """Framed levelshot. The author drops pictures into assets_inbox/posters (jpg, png, tga);
+    they are used in alphabetical order, the file name becomes the title."""
+    files = sorted(p for p in (ROOT / "assets_inbox/posters").glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".tga"))
+    im = Image.new("RGB", (512, 512), "#0d0f12")
+    d = ImageDraw.Draw(im)
+    if n <= len(files):
+        pic = Image.open(files[n - 1]).convert("RGB")
+        w, h = pic.size
+        k = min(w, h * 4 / 3), min(h, w * 3 / 4)          # crop to 4:3
+        pic = pic.crop((round((w - k[0]) / 2), round((h - k[1]) / 2), round((w + k[0]) / 2), round((h + k[1]) / 2))).resize((472, 400), Image.LANCZOS)
+        title = files[n - 1].stem.replace("_", " ").upper()
+    else:
+        pic, title = Image.new("RGB", (472, 400), "#1b222b"), f"LEVELSHOT {n}"
+        q = ImageDraw.Draw(pic)
+        for k in range(-400, 472, 36):
+            q.line([(k, 400), (k + 400, 0)], fill="#212a35", width=12)
+        q.text((236, 185), "YOUR MAP", font=ImageFont.load_default(54), fill="#c8322b", anchor="mm")
+        q.text((236, 240), "COULD HANG HERE", font=ImageFont.load_default(26), fill="#8b97a5", anchor="mm")
+    im.paste(pic, (20, 20))
+    d.rectangle((17, 17, 494, 422), outline="#8d8f92", width=3)
+    size = 34
+    while d.textlength(title, font=(f := ImageFont.load_default(size))) > 460:
+        size -= 2
+    d.text((256, 462), title, font=f, fill="#e8e4da", anchor="mm")
+    return np.asarray(im).astype(np.float32) / 255
+
+
+for _n in range(1, 9):
+    REG[f"poster_{_n}"] = lambda n=_n: poster(n)
 
 
 @tex

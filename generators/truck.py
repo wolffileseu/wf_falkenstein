@@ -7,6 +7,7 @@ curve smooth without tuning a single control by hand."""
 import numpy as np
 
 import layout as L
+import md3
 import terrain as terr
 from building import HOF2
 from gameplay import CLIP, D, ORG, TRIG, P, Tex, Z, at, lb, slide, toi
@@ -17,7 +18,8 @@ YARD = [(760, 820), (760, 500), (750, 180), (640, -140), (420, -440), (170, -720
 HULL = "common/clipweap"     # stops players and lets explosions reach the truck
 STEP = 380                 # distance of the way points on the road
 MODEL = "models/mapobjects/blitz_sd/"
-PLAQUE_MODEL = "models/mapobjects/portable_radar_sd/portable_radar_box.md3"
+PLAQUES = ("silver", "gold", "bronze")          # south to north in the hall, and across the truck bed
+PLAQUE_DIR = "models/mapobjects/wf_falkenstein/"
 
 
 def waypoints():
@@ -86,6 +88,11 @@ def build(m, t):
           targetname="truck", scriptname="truck", spawnflags=62, health=390, description="Truck", model2=MODEL + "blitzbody.md3")
     for n, mdl, dx in (("truck_wheels_b", "blitzwheelsb", 69), ("truck_wheels_f", "blitzwheelsf", 240)):
         m.ent("misc_gamemodel", origin=(x + dx, y, z + 21), targetname=n, scriptname=n, model=f"{MODEL}{mdl}.md3")
+    # loaded plaques stand at the open end of the bed and look backwards, towards the escort
+    for i, c in enumerate(PLAQUES):
+        md3.moved(f"plaque_{c}", f"plaque_{c}_bed", (-53, (i - 1) * 35, 34), 180)
+        n = f"plaque_{i + 1}_bed"
+        m.ent("misc_gamemodel", origin=(x + 69, y, z + 21), targetname=n, scriptname=n, model=f"{PLAQUE_DIR}plaque_{c}_bed.md3")
     b = (x + 69, y, z + 21)
     m.ent("trigger_multiple", [rel(b, -290, -290, -60, 290, 290, 140, TRIG), org(b)], targetname="truck_escort", scriptname="truck_escort",
           target="truck_go", spawnflags=2, wait=0.1)
@@ -114,7 +121,7 @@ def hall(m):
     px = c - 46                               # items need 18 units of free space around them
     for i, y in enumerate((860, 1050, 1240)):
         m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
-        m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=PLAQUE_MODEL)
+        m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=f"{PLAQUE_DIR}plaque_{PLAQUES[i]}.md3")
         m.ent("misc_commandmap_marker", origin=at(px, y, z + 60), targetname=f"plaque_{i + 1}_mcm", scriptname=f"plaque_{i + 1}_mcm")
     toi(m, "hof_toi", "plaque_2_mcm", lb(px - 160, 780, z, px + 30, 1320, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
         "Keep the three Hall of Fame plaques in the building.", "Carry the three Hall of Fame plaques to the Truck in the yard.", 19, objflags=2,

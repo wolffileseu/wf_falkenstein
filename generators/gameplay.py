@@ -209,6 +209,9 @@ def mg(m, x, y, floor, yaw, harc=50):
     m.add(box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 43, METAL, True))
 
 
+BODY = "common/clipweap_metal"
+
+
 def inside(m):
     z = Z[0]
     # card reader next to the mantrap, on the lobby side
@@ -230,16 +233,19 @@ def inside(m):
     # pickup range is 36 units from player to item origin, so the plinth stays slim
     m.add(lb(vx - 40, vy - 10, vz, vx + 40, vy + 10, vz + 40, {"t": METAL_L, "*": METAL}, True))
     m.ent("team_CTF_redflag", origin=at(vx, vy, vz + 41), angle=270, scriptname="tapes", message="the Master Tapes", count=1,
-          model="models/mapobjects/portable_radar_sd/portable_radar_box.md3")
+          model="models/mapobjects/wf_falkenstein/master_tapes.md3")
     m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 60), targetname="tapes_mcm", scriptname="tapes_mcm")
     toi(m, "tapes_toi", "tapes_mcm", lb(vx - 100, vy - 100, vz, vx + 100, vy + 60, vz + 100, TRIG), "Master Tapes", "the Master Tapes",
         "Keep the Allies from stealing the Master Tapes.", "Steal the Master Tapes and take them to the Uplink Terminal on the roof.", 19, objflags=2,
         customimage="gfx/limbo/cm_goldbars")
-    # objective 2: power distribution of the security systems
-    p = T("power_panel", fit=(2, 1))
-    m.ent("func_explosive", [lb(630, 316, vz, 794, 352, vz + 88, {"s": p, "*": METAL}), lb(640, 324, vz + 88, 660, 344, vz + 200, METAL_L),
-                             lb(764, 324, vz + 88, 784, 344, vz + 200, METAL_L)],
-          targetname="power", scriptname="power", spawnflags=4, type="metal", mass=250, dmg=20)
+    # objective 2: power distribution of the security systems; brushes only give the models a body
+    m.ent("func_explosive", [lb(632, 326, vz, 792, 352, vz + 88, BODY)], targetname="power", scriptname="power", spawnflags=4, type="metal", mass=250, dmg=20)
+    gm(m, "power_panel", "power_model", at(712, 341, vz), 270)
+    m.ent("func_static", [lb(632, 330, vz, 792, 352, vz + 88, BODY)], targetname="power_wreck", scriptname="power_wreck")
+    gm(m, "power_panel_wreck", "power_wreck", at(712, 341, vz), 270)
+    m.ent("target_smoke", origin=at(712, 336, vz + 80), targetname="power_smoke", scriptname="power_smoke", spawnflags=5, end_size=40)
+    for x in (642, 782):
+        m.add(lb(x - 5, 336, vz + 102, x + 5, 346, vz + L.CLEAR, METAL_L, True))
     # cable ducts fill the corners next to the cabinet
     m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
@@ -247,19 +253,31 @@ def inside(m):
         customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_guncontrols")
 
 
-SCREENS = [f"term_p{i}" for i in range(6)] + ["term_done"]
+SCREENS = ["term_idle"] + [f"term_p{i}" for i in range(6)] + ["term_done"]
+
+
+def gm(m, model, name, origin, yaw):
+    """Model that the script can show and hide."""
+    m.ent("misc_gamemodel", origin=origin, angle=yaw, targetname=name, scriptname=name, model=f"models/mapobjects/wf_falkenstein/{model}.md3")
 
 
 def uplink(m):
     z = Z[3]
     s = T("terminal", fit=(1, 1))
     x0, x1, y0 = 664, 744, 896
-    m.ent("func_constructible", [lb(x0, y0, z, x1, y0 + 28, z + 40, {"*": METAL}), lb(x0, y0, z + 40, x1, y0 + 14, z + 84, {"n": s, "*": METAL})],
+    o = at((x0 + x1) // 2, y0 + 13, z)
+    m.ent("func_constructible", [lb(x0, y0, z, x1, y0 + 26, z + 36, BODY), lb(x0, y0, z + 36, x1, y0 + 14, z + 96, BODY)],
           targetname="uplink_terminal", scriptname="uplink_terminal", spawnflags=9)
+    gm(m, "uplink_terminal", "uplink_model", o, 90)
+    m.ent("func_static", [lb(x0, y0 + 14, z + 40, x1, y0 + 15, z + 84, {"n": s, "*": METAL})], targetname="term_idle", scriptname="term_idle")
+    # burnt-out remains until engineers rebuild it
+    m.ent("func_static", [lb(x0, y0, z, x1, y0 + 26, z + 34, BODY)], targetname="uplink_wreck", scriptname="uplink_wreck")
+    gm(m, "uplink_terminal_wreck", "uplink_wreck", o, 90)
+    m.ent("target_smoke", origin=at((x0 + x1) // 2, y0 + 10, z + 66), targetname="uplink_smoke", scriptname="uplink_smoke", spawnflags=5, end_size=40)
     # one plate per state of the screen, switched by the script
-    for n in SCREENS:
+    for n in SCREENS[1:]:
         m.ent("func_static", [lb(x0, y0 + 14, z + 40, x1, y0 + 15, z + 84, {"n": T(n, fit=(1, 1)), "*": METAL})], targetname=n, scriptname=n)
-    m.add(lb(x0 - 8, y0 - 8, z, x1 + 8, y0 + 40, z + 6, HAZARD, True))
+    m.add(lb(x0 - 16, y0 - 8, z, x1 + 16, y0 + 72, z + 1, HAZARD, True))
     toi(m, "uplink_toi", "uplink_terminal", lb(x0 - 72, y0 - 24, z, x1 + 72, y0 + 120, z + 96, TRIG), "Uplink Terminal", "the Uplink Terminal",
         "Dynamite the Uplink Terminal to interrupt the transmission.", "Deliver the Master Tapes to the Uplink Terminal and keep it running.", 18, objflags=2,
         customimage="gfx/limbo/cm_radarbox")

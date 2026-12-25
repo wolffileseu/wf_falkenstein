@@ -229,11 +229,10 @@ def roof():
     o += wall("x", HATCH[1] - 8, 8, HATCH[0], HATCH[2], z, z + 16, YELLOW, detail=True)
     # tiled pyramid at the gate end (sketch 02), slightly concave like the drawing
     cx, cy = (PYR[0] + PYR[2]) // 2, (PYR[1] + PYR[3]) // 2
-    prof = [(0, 320), (64, 256), (176, 168), (320, 92), (480, 40)]
+    prof = [(0, 320), (64, 256), (176, 168)]             # the satellite dish stands on top, see dish.py
     for (z0, r0), (z1, r1) in zip(prof, prof[1:]):
         pts = [(cx + sx * r, cy + sy * r, z + zz) for zz, r in ((z0, r0), (z1, r1)) for sx in (-1, 1) for sy in (-1, 1)]
         o.append(hull(pts, PYRAMID, True))
-    o.append(box(cx - 24, cy - 24, z + 480, cx + 24, cy + 24, z + 528, METAL, True))
     return o
 
 
@@ -258,25 +257,47 @@ GATE_A = (1096, 96, 1112, 208)                # by the stairs to -2
 GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
 
 
+RACK_H = 92                    # the racks are 88 high (2.2 m), panels above
+RACK_D = 44                    # real depth of a rack (1.1 m)
+RACK_FACES = []                # (side, x or y of the face, from, to, front or rear) for racks.py
+
+
 def rack_block(x0, y0, x1, y1, z, t):
-    """Structural block: racks up to 144, bulkhead panel above."""
-    face = {"n": RACK_F, "s": RACK_B, "e": RACK_B, "w": RACK_F, "*": RACK_S}
-    return [box(x0, y0, z, x1, y1, z + 144, {**face, "t": METAL}), box(x0, y0, z + 144, x1, y1, t, BULK)]
+    """Structural body of a block of racks; racks.py puts the modelled fronts on it."""
+    RACK_FACES.extend([("n", y1, x0, x1, "front"), ("s", y0, x0, x1, "rear"), ("e", x1, y0, y1, "rear"), ("w", x0, y0, y1, "front")])
+    return [box(x0, y0, z, x1, y1, z + RACK_H, METAL), box(x0, y0, z + RACK_H, x1, y1, t, BULK)]
 
 
-def room(x0, y0, x1, y1, z, t, inner, outer_rack, ops=None, th=16):
-    """Hollow room whose outside looks like racks."""
+def room(x0, y0, x1, y1, z, t, inner, kind, ops=None, th=16):
+    """Room with its own walls behind rows of racks. A side with a doorway is as thick as
+    a rack is deep: one walks between two racks, then through the wall of the room."""
     ops = ops or {}
     o = []
+    d = {q: RACK_D if q in ops else th for q in "wesn"}
+    side_tex = Tex(P + "rack_side", fit=(1, 1))
     for side in "wesn":
+        c, a, b = {"w": (x0, y0, y1), "e": (x1, y0, y1), "s": (y0, x0, x1), "n": (y1, x0, x1)}[side]
+        cuts = ops.get(side, [])
+        last = a
+        for u, v in [(q[0], q[1]) for q in cuts] + [(b, b)]:
+            RACK_FACES.append((side, c, last, u, kind))
+            last = v
         inside = {"w": "e", "e": "w", "s": "n", "n": "s"}[side]
-        for lo, hi, tex in ((z, z + 144, outer_rack), (z + 144, t, BULK)):
-            tx = {side: tex, inside: inner, "*": METAL}
-            op = [(a, b, max(lo, c), min(hi, d)) for a, b, c, d in ops.get(side, []) if max(lo, c) < min(hi, d)]
-            if side in "we":
-                o += wall("y", x0 if side == "w" else x1 - th, th, y0, y1, lo, hi, tx, op)
-            else:
-                o += wall("x", y0 if side == "s" else y1 - th, th, x0 + th, x1 - th, lo, hi, tx, op)
+        # rack body outside, wall of the room inside
+        w = 8 if side in ops else 0
+        for depth0, depth1, texs in ((0, d[side] - w, None), (d[side] - w, d[side], inner)) if w else ((0, th, None),):
+            for lo, hi in ((z, z + RACK_H), (z + RACK_H, t)):
+                if texs is None:
+                    tx = {side: METAL if lo == z else BULK, inside: inner, "*": side_tex if lo == z else BULK}
+                else:
+                    tx = {"*": inner}
+                op = [(q, r, max(lo, e), min(hi, f)) for q, r, e, f in cuts if max(lo, e) < min(hi, f)]
+                if side in "we":
+                    at = x0 + depth0 if side == "w" else x1 - depth1
+                    o += wall("y", at, depth1 - depth0, y0, y1, lo, hi, tx, op)
+                else:
+                    at = y0 + depth0 if side == "s" else y1 - depth1
+                    o += wall("x", at, depth1 - depth0, x0 + d["w"], x1 - d["e"], lo, hi, tx, op)
     return o
 
 
@@ -304,11 +325,11 @@ def level_m1():
     # rack mass south of the shaft and around the hall of fame (U shape, open east)
     o += rack_block(32, 912, 688, 1016, z, t) + rack_block(336, 1016, 688, 1088, z, t)
     o += rack_block(336, 1088, 480, 1568, z, t) + rack_block(336, 1568, 688, 1824, z, t)
-    o += room(*HOF1, z, t, WALL_W, RACK_F, {"e": [(1424, 1504, z, z + D)]})
-    o += room(*AXIS_ROOM, z, t, CONC, RACK_B, {"s": [(320, 416, z, z + D), (600, 696, z, z + D)]})
-    o += room(*MUSEUM, z, t, CONC, RACK_F, {"e": [(700, 764, z, z + 96)]})
-    o += room(*VAULT, z, t, WALL_W, RACK_S, {"s": [(1040, 1136, z, z + D)]})
-    o += room(*OBJ2, z, t, CONC, RACK_B, {"s": [(664, 760, z, z + D)]})
+    o += room(*HOF1, z, t, WALL_W, "front", {"e": [(1424, 1504, z, z + D)]})
+    o += room(*AXIS_ROOM, z, t, CONC, "rear", {"s": [(320, 416, z, z + D), (600, 696, z, z + D)]})
+    o += room(*MUSEUM, z, t, CONC, "front", {"e": [(700, 764, z, z + 96)]})
+    o += room(*VAULT, z, t, WALL_W, "front", {"s": [(1040, 1136, z, z + D)]})
+    o += room(*OBJ2, z, t, CONC, "rear", {"s": [(664, 760, z, z + D)]})
     # gate portals
     for (a, b, c, d) in (GATE_A, GATE_B):
         o.append(box(a, b, z + D, c, d, t, HAZARD))

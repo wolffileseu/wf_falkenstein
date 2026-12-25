@@ -29,12 +29,10 @@ lit("floor_carpet", "carpetsteps")
 lit("roof_felt", "roofsteps")
 lit("rock", "gravelsteps")
 for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
-          "reader_hacked", "power_panel", "bypass_box", "sign_village"):
+          "reader_hacked", "bypass_box", "sign_village"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
     lit(n, "woodsteps")
-for n, w in (("rack_front", "noise 0.75 0.25 0 6"), ("rack_back", "noise 0.8 0.2 0 3")):
-    lit(n, "metalsteps", extra=stage(n + "_glow", "blendFunc GL_ONE GL_ONE", f"rgbGen wave {w}"))
 
 # alpha tested
 for n, parms in (("metal_grate", ("metalsteps", "trans", "alphashadow", "nomarks")),
@@ -65,7 +63,7 @@ sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm noli
    *stage("cctv_static", "blendFunc blend", "alphaGen portal 1100", "rgbGen identity", "tcMod scroll 7 11"))
 # lamps
 for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 900), ("light_hot", "1 0.5 0.25", 700),
-                  ("light_red", "1 0.12 0.08", 500), ("light_yellow", "1 0.8 0.45", 1200)):
+                  ("light_red", "1 0.12 0.08", 500), ("light_yellow", "1 0.8 0.45", 1200), ("light_warm", "1 0.9 0.74", 1200)):
     sh(n, f"qer_editorimage {B}{n}.tga", "surfaceparm nomarks", f"q3map_lightRGB {col}", f"q3map_surfacelight {v}", *LM,
        *stage(n, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *stage(n, "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
 
@@ -89,6 +87,50 @@ sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm 
    "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
    "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
 sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.05 0.06 0.085 ) 9500")
+
+# models baked into the map are lit per vertex, moving ones by the light grid
+MODEL = "models/mapobjects/wf_falkenstein/"
+
+
+def model(name, img=None, glow=None, wave=None, moving=False, ambient=None):
+    img = img or name
+    b = [f"qer_editorimage {MODEL}{img}.tga", "q3map_bounceScale 0", "surfaceparm pointlight", "{", f"\tmap {MODEL}{img}.tga", "\trgbGen " + ("lightingDiffuse" if moving else "vertex"), "}"]
+    if ambient:                                       # polished metal never turns completely dark
+        b += ["{", f"\tmap {MODEL}{img}.tga", "\tblendFunc GL_ONE GL_ONE", f"\trgbGen const ( {ambient} {ambient} {ambient} )", "}"]
+    if glow:
+        b += ["{", f"\tmap {MODEL}{glow}.tga", "\tblendFunc GL_ONE GL_ONE", "\trgbGen " + (f"wave {wave}" if wave else "identity"), "}"]
+    out.append(f"{MODEL}{name}\n{{\n" + "\n".join("\t" + q for q in b) + "\n}")
+
+
+for n in ("rack_a", "rack_b"):                      # every LED has its own blinking pattern, see blink.py
+    out.append(f"{MODEL}{n}\n{{\n\tqer_editorimage {MODEL}{n}.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}{n}_off.tga\n\t\trgbGen vertex\n\t}}\n\t{{\n"
+               f"\t\tanimMap 5 {' '.join(f'{MODEL}{n}_led_{f}.jpg' for f in range(8))}\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t}}\n}}")
+out.append(f"{MODEL}rack_glass\n{{\n\tqer_editorimage {MODEL}rack_glass.tga\n\tq3map_bounceScale 0\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n"
+           f"\t{{\n\t\tmap {MODEL}rack_glass.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identityLighting\n\t}}\n}}")
+model("logo_sign", glow="logo_sign_glow")
+model("retro_pc")
+model("siren_mast", glow="siren_mast_glow", wave="square 0.5 0.5 0 0.5")
+model("furniture_a")
+model("furniture_b", glow="vending_glow")
+model("vending_a", glow="vending_a_glow")
+model("vending_b", glow="vending_b_glow")
+for n in ("plaque_gold", "plaque_silver", "plaque_bronze", "tapes"):
+    model(n, moving=True, ambient=0.45)
+for n in ("bark", "boulder", "forklift", "old_racks", "tech_b"):
+    model(n)
+model("tech_a", glow="tech_glow")
+out.append(f"{MODEL}foliage\n{{\n\tqer_editorimage {MODEL}foliage.tga\n\tq3map_bounceScale 0\n\tcull disable\n\tnocompress\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
+           f"\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}foliage.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}")
+for n in range(1, 9):
+    lit(f"poster_{n}")
+model("sat_dish", glow="sat_dish_glow", wave="square 0.5 0.5 0 0.7", moving=True, ambient=0.4)
+out.append(f"{MODEL}dish_beam\n{{\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\tnofog\n\t{{\n"
+           f"\t\tmap {MODEL}dish_beam.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.8 0.2 0 2\n\t\ttcMod scroll 0 -1.5\n\t}}\n}}")
+for n in ("power_panel", "power_panel_wreck", "uplink_terminal", "uplink_terminal_wreck"):
+    model(n, glow=n + "_glow", wave="noise 0.75 0.25 0 6" if "wreck" in n else None, moving=True, ambient=0.4)
+# WolfDOS: boot, prompt, directory
+R = [f"{MODEL}retro_screen{'' if n == 1 else f'_{n}'}.tga" for n in (1, 1, 2, 2, 3, 4, 3, 4, 3, 4, 5, 6, 5, 6, 5, 6)]
+out.append(f"{MODEL}retro_screen\n{{\n\tqer_editorimage {R[0]}\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 1.5 {' '.join(R)}\n\t\trgbGen identity\n\t}}\n}}")
 
 # command map (limbo menu and compass)
 for suffix, mode in (("automap", ("depthFunc equal", "rgbGen identity")), ("trans", ("blendfunc blend", "rgbGen identity", "alphaGen vertex"))):

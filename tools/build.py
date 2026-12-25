@@ -11,6 +11,7 @@ from common import *
 ap = argparse.ArgumentParser()
 ap.add_argument("map", nargs="?", default=MAPNAME)
 ap.add_argument("--final", action="store_true")
+ap.add_argument("--bounce", default="2", help="light bounces of the preview; 0 is much faster")
 ap.add_argument("--only", default="gen,bsp,vis,light")
 a = ap.parse_args()
 steps = a.only.split(",")
@@ -31,7 +32,7 @@ base = [Q3MAP2, "-game", "et", "-fs_basepath", ETDIR, "-fs_homepath", STAGE, "-t
 stages = {
     "bsp": ["-bsp", "-meta", "-samplesize", "16"] + (["-patchmeta"] if a.final else []),
     "vis": ["-vis", "-saveprt"] + ([] if a.final else ["-fast"]),
-    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", "2"]),
+    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
 }
 for st in ("bsp", "vis", "light"):
     if st not in steps:

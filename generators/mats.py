@@ -33,8 +33,6 @@ ASPHALT = T("asphalt")
 YARD = T("yard_concrete")
 # 512 px = 144 units (rack height), bottom edge on the -1 floor (z = -120)
 _R = dict(scale=144 / 512, shift=(0, 512 * 120 / 144 - 341.333))
-RACK_F = T("rack_front", **_R)
-RACK_B = T("rack_back", **_R)
 RACK_S = T("rack_side", **_R)
 BULK = T("rack_bulkhead", 0.5)
 DOOR_M = "door_metal"

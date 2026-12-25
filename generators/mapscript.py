@@ -5,6 +5,7 @@ events, every event a list of commands."""
 import layout as L
 from gameplay import SCREENS, BASE, NOC, OUT_N, OUT_S, SW, TOP
 from mapfmt import ROOT
+from dish import DISH_REST, DISH_SEND, DISH_YAW
 from truck import MODEL, segments
 
 MAPS, SCR = ROOT / "src/maps", ROOT / "src/scripts"
@@ -42,7 +43,7 @@ E["game_manager"] = {
               "disablespeaker cp_allied_sound", "disablespeaker cp_axis_sound",
               *[f"setstate {t} invisible" for t in ("hof_toi", "truck_toi", "truck_load", "plaque_1_mcm", "plaque_2_mcm", "plaque_3_mcm")],
               *(["wait 3000", say(f"wf_falkenstein version {L.VERSION}")] if TEST else [])],
-    "trigger perimeter_open": ["accum 1 abort_if_equal 1", "accum 1 set 1", *status(1, 1, 2),
+    "trigger perimeter_open": ["accum 1 abort_if_equal 1", "accum 1 set 1", "trigger siren howl", *status(1, 1, 2),
                                "wm_set_main_objective 2 0", "wm_set_main_objective 2 1",
                                "alertentity outpost_n_spawns", "alertentity outpost_s_spawns",
                                "setstate outpost_n_wobj invisible", "setstate outpost_s_wobj invisible", auto(BASE, AX)],
@@ -60,7 +61,7 @@ E["game_manager"] = {
     "trigger terminal_down": ["accum 6 abort_if_equal 1", "accum 4 set 0", "trigger uplink_clock stop",
                               say("The Uplink Terminal has been destroyed! Allied engineers must rebuild it."), "trigger game_manager interrupted"],
     "trigger interrupted": ["accum 5 abort_if_equal 0", *status(5, 2, 1)],
-    "trigger terminal_up": ["accum 6 abort_if_equal 1", "accum 4 set 1", say("The Uplink Terminal has been rebuilt."), "accum 5 abort_if_equal 0", *status(5, 0, 0),
+    "trigger terminal_up": ["accum 6 abort_if_equal 1", "accum 4 set 1", "trigger uplink_clock intact", say("The Uplink Terminal has been rebuilt."), "accum 5 abort_if_equal 0", *status(5, 0, 0),
                             "trigger uplink_clock start"],
     "trigger transmission_done": ["accum 5 abort_if_equal 0", "accum 4 abort_if_equal 0", "accum 6 abort_if_equal 1", "accum 6 set 1", *status(5, 1, 2),
                                   say("Transmission complete! Project Wolffiles is safe."), "trigger game_manager finale"],
@@ -75,21 +76,50 @@ E["game_manager"] = {
     "trigger truck_escaped": [*status(8, 1, 2), "wm_setwinner 1", say("The Truck is through the tunnel. Next stop: the next village!"), "wait 1500", "wm_endround"],
 }
 def screen(n=None):
-    """Show one state of the terminal screen (None: the idle picture)."""
+    """Show one state of the terminal screen (None: all off)."""
     return [f"setstate {q} {'default' if q == n else 'invisible'}" for q in SCREENS]
 
 
-E["uplink_clock"] = {
-    "spawn": ["wait 400", *screen()],
-    # six progress pictures, ten seconds each
-    "trigger start": [say("Uplink established! Transmission completes in 60 seconds."), *screen("term_p0"), "wait 10000", *screen("term_p1"),
-                      "wait 10000", *screen("term_p2"), "wait 10000", *screen("term_p3"), say("Transmission: 30 seconds remaining."),
-                      "wait 10000", *screen("term_p4"), "wait 5000", say("Transmission: 15 seconds remaining."),
-                      "wait 5000", *screen("term_p5"), say("Transmission: 10 seconds remaining."), "wait 5000",
-                      say("Transmission: 5 seconds remaining."), "wait 5000", *screen("term_done"), "trigger game_manager transmission_done"],
-    # The wait keeps this event alive long enough to replace the running countdown.
-    "trigger stop": ["wait 100"],
+# The transmission runs only while the dish is up, and the dish is up only while an
+# Ally stays near the terminal. uplink_clock accums: 0 seconds until "nobody near",
+# 1 transmitted seconds, 2 tapes delivered, 3 dish (0 down, 1 turning, 2 aligned),
+# 4 tapes are out of the vault, 5 terminal intact, 9 all sent
+U = "uplink_clock"
+PARTS = ("near_dec", "raise", "lower", "send")
+E[U] = {
+    "spawn": [*[f"accum {i} set 0" for i in (0, 1, 2, 3, 4, 9)], "accum 5 set 1", "wait 400", *screen("term_idle")],
+    "trigger ally": ["accum 4 abort_if_equal 0", "accum 5 abort_if_equal 0", "accum 0 set 3"],
+    "trigger tapes_out": ["accum 4 set 1"],
+    "trigger tapes_home": ["accum 4 set 0"],
+    "trigger tick": ["accum 9 abort_if_equal 1", *[f"trigger {U} {q}" for q in PARTS]],
+    "trigger near_dec": ["accum 0 abort_if_less_than 1", "accum 0 inc -1"],
+    "trigger raise": ["accum 0 abort_if_less_than 1", "accum 3 abort_if_not_equal 0", "accum 3 set 1", "trigger dish up"],
+    "trigger aligned": ["accum 3 set 2", "setstate dish_beam default", "accum 1 abort_if_less_than 1", say("Signal locked. Transmission resumed.")],
+    "trigger lower": ["accum 0 abort_if_greater_than 0", "accum 3 abort_if_not_equal 2", "accum 3 set 1", "setstate dish_beam invisible",
+                      "trigger dish down", "accum 2 abort_if_equal 0", "accum 5 abort_if_equal 0", say("Signal lost! An Ally must stay at the Uplink Terminal.")],
+    "trigger rested": ["accum 3 set 0"],
+    "trigger send": ["accum 0 abort_if_less_than 1", "accum 3 abort_if_not_equal 2", "accum 2 abort_if_equal 0", "accum 5 abort_if_equal 0", "accum 1 inc 1",
+                     *[f"accum 1 trigger_if_equal {t} {U} at_{t}" for t in (1, 10, 20, 30, 40, 45, 50, 55, 60)]],
+    "trigger at_1": [say("Uplink established! Stay at the terminal: 60 seconds to go."), *screen("term_p0")],
+    "trigger at_10": screen("term_p1"), "trigger at_20": screen("term_p2"),
+    "trigger at_30": [*screen("term_p3"), say("Transmission: 30 seconds remaining.")],
+    "trigger at_40": screen("term_p4"), "trigger at_45": [say("Transmission: 15 seconds remaining.")],
+    "trigger at_50": [*screen("term_p5"), say("Transmission: 10 seconds remaining.")], "trigger at_55": [say("Transmission: 5 seconds remaining.")],
+    "trigger at_60": ["accum 9 set 1", *screen("term_done"), "trigger game_manager transmission_done"],
+    "trigger start": ["accum 1 set 0", "accum 2 set 1", "accum 4 set 1"],
+    "trigger intact": ["accum 5 set 1"],
+    "trigger stop": ["accum 0 set 0", "accum 1 set 0", "accum 5 set 0"],
 }
+# five rounds of the original ten second siren
+E["siren"] = {"trigger howl": ["alertentity siren_sound", "wait 49500", "alertentity siren_sound"]}
+E["dish_ally"] = {"trigger run": [f"trigger {U} ally"]}
+E["dish_tick"] = {"trigger run": [f"trigger {U} tick"]}
+E["dish"] = {
+    "spawn": ["wait 50", f"faceangles {-DISH_REST} {DISH_YAW} 0 50"],
+    "trigger up": ["playsound sound/vehicles/misc/radar_start.wav volume 96", f"faceangles {-DISH_SEND} {DISH_YAW} 0 4000", f"trigger {U} aligned"],
+    "trigger down": ["playsound sound/vehicles/misc/radar_start.wav volume 96", f"faceangles {-DISH_REST} {DISH_YAW} 0 4000", f"trigger {U} rested"],
+}
+E["dish_beam"] = {"spawn": ["wait 300", "setstate dish_beam invisible"]}
 # --- surveillance: the big monitor in the Security Center switches every 6 seconds ---
 E["cctv_clock"] = {
     "spawn": ["wait 1500", *[f"setstate cctv_{i} invisible" for i in range(2, 5)], "trigger cctv_clock loop"],
@@ -119,20 +149,20 @@ E["noc_flag"] = {
 # --- stage 4 ---
 E["tapes"] = {
     "spawn": [],
-    "trigger stolen": ["setstate tapes_mcm invisible", "trigger game_manager tapes_stolen"],
-    "trigger returned": ["setstate tapes_mcm default"],
+    "trigger stolen": ["setstate tapes_mcm invisible", "trigger uplink_clock tapes_out", "trigger game_manager tapes_stolen"],
+    "trigger returned": ["setstate tapes_mcm default", "trigger uplink_clock tapes_home"],
     "trigger captured": ["setstate tapes_mcm invisible"],
 }
 # --- stage 5 ---
 E["uplink_deliver"] = {"death": ["trigger game_manager tapes_delivered"]}
 E["uplink_terminal"] = {
-    "spawn": ["wait 200", "constructible_class 3"],
-    "built final": ["setstate uplink_deliver default", "trigger game_manager terminal_up"],
-    "death": ["setstate uplink_deliver invisible", *screen(), "trigger game_manager terminal_down"],
+    "spawn": ["wait 200", "constructible_class 3", "setstate uplink_wreck invisible", "wait 200", "setstate uplink_smoke invisible"],
+    "built final": ["setstate uplink_model default", *screen("term_idle"), "setstate uplink_wreck invisible", "setstate uplink_smoke invisible", "setstate uplink_deliver default", "trigger game_manager terminal_up"],
+    "death": ["setstate uplink_model invisible", "setstate uplink_deliver invisible", "setstate uplink_wreck default", "setstate uplink_smoke default", *screen(), "trigger game_manager terminal_down"],
 }
 # --- secondary: power distribution ---
-E["power"] = {"spawn": ["wait 200", "constructible_class 3"],
-              "death": ["setstate gate_a invisible", "setstate gate_b invisible", *status(6, 1, 2),
+E["power"] = {"spawn": ["wait 200", "constructible_class 3", "setstate power_wreck invisible", "wait 200", "setstate power_smoke invisible"],
+              "death": ["setstate power_model invisible", "setstate power_wreck default", "setstate power_smoke default", "setstate gate_a invisible", "setstate gate_b invisible", *status(6, 1, 2),
                         say("The Power Distribution has been destroyed! Both basement gates are open.")]}
 # --- command post ---
 for team, t, n, own, foe in ((AL, "allied", 7, "Allied", "Axis"), (AX, "axis", 7, "Axis", "Allies")):
@@ -153,7 +183,8 @@ for team, t, n, own, foe in ((AL, "allied", 7, "Allied", "Axis"), (AX, "axis", 7
 SEG = segments()
 for i in (1, 2, 3):
     E[f"plaque_{i}"] = {"spawn": [], "trigger stolen": [f"setstate plaque_{i}_mcm invisible"], "trigger returned": [f"setstate plaque_{i}_mcm default"],
-                        "trigger captured": [f"setstate plaque_{i}_mcm invisible"]}
+                        "trigger captured": [f"setstate plaque_{i}_mcm invisible", f"setstate plaque_{i}_bed default"]}
+    E[f"plaque_{i}_bed"] = {"spawn": ["wait 500", "attachtotag truck tag_wback", f"setstate plaque_{i}_bed invisible"]}
 E["truck_load"] = {"death": ["trigger truck loaded"]}
 E["truck"] = {
     "spawn": ["accum 0 set 0", "accum 1 set 0", "accum 3 set 0", "accum 4 set 0", "accum 1 bitset 1", "wait 50", "faceangles 0 270 0 50"],
@@ -209,7 +240,7 @@ ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, blow
           ("Primary", "Bypass the Mantrap Card Reader on the ground floor."),
           ("Primary", "Capture the NOC on the first floor. It becomes your forward spawn and unlocks the Tape Vault."),
           ("Primary", "Steal the Master Tapes from the Tape Vault in the server hall."),
-          ("Primary", "Deliver the Master Tapes to the Uplink Terminal on the roof and protect the transmission for 60 seconds."),
+          ("Primary", "Deliver the Master Tapes to the Uplink Terminal on the roof and stay close to it: the dish only transmits while an Ally is near. 60 seconds are needed."),
           ("Secondary", "Dynamite the Power Distribution to open both basement gates for a shorter way to the vault."),
           ("Secondary", "Build a Command Post on the ground floor and keep the Axis from building theirs."),
           ("Primary", "Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village.")]

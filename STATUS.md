@@ -66,7 +66,23 @@ Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
 - Wünsche für M3: Tafeln in Gold, Silber und Bronze (3D, Inhalt liefert der Autor), sichtbar auf der Ladefläche; LTO-Tapes mit Logo; echte Racks; Oldschool-PC mit grünem WolfDOS; Möbel; Poster mit Levelshots echter Maps.
 
 ### Testversionen
-- Dateiname, Map-Titel und eine Meldung kurz nach Rundenstart nennen die Version (`VERSION` in `generators/layout.py`). a02 = Stand M2, a03 = mit LKW-Finale, a04 = Mängelliste, Monitorraum, neue Berge.
+- Dateiname, Map-Titel und eine Meldung kurz nach Rundenstart nennen die Version (`VERSION` in `generators/layout.py`). a02 = Stand M2, a03 = mit LKW-Finale, a04 = Mängelliste, Monitorraum, neue Berge, a05 = eigene Modelle, Racks, Wald, Regen.
+
+## M3 — Optik (in Arbeit, Zwischenstand a05)
+- Eigene Blender-Modelle (Skripte in `blender/`): Racks mit 3D-Fronten und einzeln blinkenden LEDs, Tapes, Tafeln, WolfDOS-PC, Terminal, Stromverteilung (heil und zerstört), bewegliche Schüssel, Sirenenmasten, Büromöbel, Automaten, Stapler und Alt-Racks, Dach- und Hoftechnik, Einsatzcontainer, Bäume, Büsche, Felsen, Fassadenlogo.
+- Räume im Labyrinth auf -1 haben eigene Wände, davor stehen Rackreihen mit voller Tiefe (44 Units, 88 hoch).
+- Regen im Freien. Die Höhenkarte dafür schreibt `tools/tracemap.py`; nach Änderungen an Dächern oder Gelände neu erzeugen.
+- Poster: bis zu acht Bilder aus `assets_inbox/posters/`, der Dateiname wird zum Titel. Bis dahin Platzhalter.
+- Einsatzcontainer nur in drei Camps: im Südosten fährt der LKW.
+
+### Entscheidung zum Uplink (von mir festgelegt)
+- Nach der Abgabe muss ein Alliierter am Terminal bleiben, insgesamt 60 Sekunden. Geht er weg, pausiert die Übertragung und die Schüssel senkt sich. Wird das Terminal gesprengt, beginnt sie von vorn.
+- Die Schüssel richtet sich auf, wenn die Tapes aus dem Tresor sind und irgendein Alliierter in der Nähe ist. Den Träger selbst kann das Script nicht sicher erkennen.
+
+### Geprüft und offen
+- Bestanden: geocheck, navcheck, playtest (allies, defence, truck), packtest. `etlded` 2.86.2 stürzt beim Start zeitweise mit Signal 11 ab, auch mit der Original-Map radar; es liegt nicht an dieser Map.
+- Noch nicht im Bild geprüft: Beam, Schüsselbewegung, Tafeln auf der Ladefläche, zerstörte Modelle. Sirenen nicht gehört (Tests laufen ohne Ton). Bildrate nicht gemessen.
+- Offen: feinere Wand- und Bodentexturen, Lichtstimmung je Zone, Paketgröße (48 MB, vor allem unkomprimierte Modelltexturen), Lichtberechnung dauert rund 5 Minuten.
 
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?

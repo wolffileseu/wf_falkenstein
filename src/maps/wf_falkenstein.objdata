@@ -16,7 +16,7 @@ wm_objective_allied_desc 1 "Primary Objective:**Break through the perimeter: dyn
 wm_objective_allied_desc 2 "Primary Objective:**Bypass the Mantrap Card Reader on the ground floor."
 wm_objective_allied_desc 3 "Primary Objective:**Capture the NOC on the first floor. It becomes your forward spawn and unlocks the Tape Vault."
 wm_objective_allied_desc 4 "Primary Objective:**Steal the Master Tapes from the Tape Vault in the server hall."
-wm_objective_allied_desc 5 "Primary Objective:**Deliver the Master Tapes to the Uplink Terminal on the roof and protect the transmission for 60 seconds."
+wm_objective_allied_desc 5 "Primary Objective:**Deliver the Master Tapes to the Uplink Terminal on the roof and stay close to it: the dish only transmits while an Ally is near. 60 seconds are needed."
 wm_objective_allied_desc 6 "Secondary Objective:**Dynamite the Power Distribution to open both basement gates for a shorter way to the vault."
 wm_objective_allied_desc 7 "Secondary Objective:**Build a Command Post on the ground floor and keep the Axis from building theirs."
 wm_objective_allied_desc 8 "Primary Objective:**Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village."

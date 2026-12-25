@@ -174,7 +174,7 @@ PLACES = {
     "-2 spawn": b(900, 650, -2), "-2 plant": b(250, 300, -2), "-2 store": b(800, 100, -2),
     "+1 landing": b(1200, 1050, 1), "+1 NOC": b(930, 1640, 1), "+1 canteen": b(1100, 600, 1), "+1 break room": b(1100, 200, 1), "+1 office N": b(680, 650, 1), "+1 office S": b(680, 200, 1),
     "+1 corridor": b(200, 1050, 1), "+1 fire platform": (L.BX - 60, L.BY + 1048, L.Z[1]),
-    "+2 east": b(1200, 1050, 2), "+2 HoF": b(800, 1050, 2), "roof": b(700, 1200, 3), "uplink": b(704, 960, 3),
+    "+2 east": b(1200, 1050, 2), "+2 HoF": b(930, 1050, 2), "roof": b(700, 1200, 3), "uplink": b(704, 960, 3),
 }
 # Every stair and ladder on its own: (from, to, longest acceptable path)
 LINKS = {

@@ -84,7 +84,7 @@ if run == "allies":
     sleep(3)
     go(lb(1080, 1700, -1), 90); shot("vault"); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1); shot("tapes")
     go(lb(704, 1060, 3), 270, 5); shot("terminal"); go(lb(704, 950, 3), 270); sleep(2); shot("uplink")
-    sleep(66)
+    sleep(80)
     shot("end")
 elif run == "truck":
     # Second finale: plaques into the truck, damage and repair, escort to the tunnel.
@@ -97,8 +97,8 @@ elif run == "truck":
     build((*lb(1100, 1052, 0),), 180, 16)
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
-    go(lb(704, 950, 3), 270); sleep(80)                # spare time: game time lags behind on a busy machine
-    go(lb(800, 1050, 2), 0); shot("hall")
+    go(lb(704, 950, 3), 270); sleep(95)                # spare time: game time lags behind on a busy machine
+    go(lb(900, 1050, 2), 0); shot("hall")
     x0, y0 = mid[0]
     for i, y in enumerate((860, 1050, 1240)):
         if i == 2:
@@ -138,11 +138,11 @@ else:
     build((-1960, 64, 66), 0, 14); shot("culvert")
     dynamite((256, 2115, 66), 270); go((256, 2400, 60), 270); sleep(27)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1)
-    go(lb(704, 950, 3), 270); sleep(2)
+    go(lb(704, 950, 3), 270); sleep(14); shot("sending")
     join("r")
     dynamite(lb(704, 985, 3), 270); go(lb(704, 1400, 3), 270)
     join("b"); sleep(14); shot("terminal_down")
-    build(lb(704, 944, 3), 270, 16); shot("terminal_up")
+    build(lb(704, 944, 3), 270, 16); shot("terminal_up"); sleep(12)
     build(lb(150, 660, 0), 180, 14); shot("cp")
     sleep(2)
 cmd("quit")
@@ -154,7 +154,7 @@ cfg.write_text("\n".join(out) + "\n")
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
                       "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
-                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=330)
+                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=420)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
 for p in (H / "legacy" / "screenshots").glob(f"play_{run}_*.jpg"):

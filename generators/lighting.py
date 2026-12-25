@@ -7,7 +7,7 @@ from geom import offset
 from mapfmt import box, prism
 from mats import *
 
-RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1 0.42 0.18", "light_red": "1 0.12 0.06", "light_yellow": "1 0.78 0.42"}
+RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1 0.42 0.18", "light_red": "1 0.12 0.06", "light_yellow": "1 0.78 0.42", "light_warm": "1 0.9 0.74"}
 
 # level: list of (x0, y0, x1, y1, spacing, colour, intensity, long axis)
 ROOMS = {
@@ -21,14 +21,14 @@ ROOMS = {
         (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x")],
     1: [(480, 1262, 1376, 2016, 330, "light_cold", 130, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
         (32, 284, 464, 1764, 300, "light_white", 190, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
-        (880, 480, 1376, 859, 240, "light_yellow", 220, "x"), (880, 32, 1376, 464, 240, "light_yellow", 190, "x"),
+        (880, 480, 1376, 859, 240, "light_warm", 220, "x"), (880, 32, 1376, 464, 240, "light_warm", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
     2: [(290, 32, 1376, 618, 300, "light_white", 200, "x"), (290, 1481, 1376, 1930, 300, "light_white", 200, "x"),
         (32, 270, 470, 1770, 300, "light_white", 190, "y"), (1100, 618, 1376, 1481, 280, "light_white", 190, "y"),
-        (517, 642, 1066, 1457, 270, "light_yellow", 220, "x")],
+        (517, 642, 1066, 1457, 200, "light_white", 200, "x")],
     -2: [(480, 344, 1376, 976, 280, "light_white", 230, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
          (32, 32, 464, 560, 240, "light_yellow", 190, "x"), (480, 32, 1104, 184, 260, "light_red", 150, "x"),
-         (1264, 96, 1376, 320, 220, "light_white", 150, "y")],
+         ],
 }
 # Basement -1: cold aisles and hot stretches, following the labyrinth of sketch 03.
 AISLES = [
@@ -38,12 +38,16 @@ AISLES = [
     (1136, 480, 1248, 930, "light_cold"), (300, 368, 1140, 480, "light_cold"), (176, 200, 296, 480, "light_hot"),
     (176, 96, 1090, 208, "light_cold"),
     (872, 1608, 1288, 1904, "light_white"), (496, 1104, 672, 1552, "light_yellow"), (984, 560, 1120, 1464, "light_yellow"),
-    (216, 672, 784, 792, "light_white"), (608, 224, 816, 352, "light_red"), (270, 1040, 330, 1230, "light_white"),
+    (216, 672, 784, 792, "light_white"), (608, 256, 816, 352, "light_yellow"), (270, 1040, 330, 1230, "light_white"),
 ]
+
+
+LAMPS = []            # (x, y, z of the ceiling) of every ceiling fitting, for tools/geocheck.py
 
 
 def lamp(m, x, y, zc, col, power, along):
     """Ceiling fitting 64 x 16 with the lens facing down, plus a point light."""
+    LAMPS.append((x, y, zc))
     a, b = (32, 8) if along == "x" else (8, 32)
     lens = T(col, fit=(1, 1), rot=along == "y")
     m.add(box(x - a, y - b, zc - 6, x + a, y + b, zc, {"b": lens, "*": METAL_L}, True))
@@ -92,10 +96,13 @@ def build(m, terrain):
     # stairwells: wall-side fittings below every landing
     for y in (L.BL - 140, 140):
         for lvl in (0, 1):
-            lamp(m, L.BX + 80, L.BY + y, L.Z[lvl] + 306 - 0, "light_white", 170, "y") if lvl == 0 else None
+            lamp(m, L.BX + 80, L.BY + y, L.Z[lvl] + 308, "light_white", 170, "y") if lvl == 0 else None
         lamp(m, L.BX + 160, L.BY + y, L.Z[2] + L.CLEAR, "light_white", 200, "x")
         m.ent("light", origin=(L.BX + 300, L.BY + y, L.Z[0] + 150), light=140, spawnflags=3, _color=RGB["light_white"])
         m.ent("light", origin=(L.BX + 300, L.BY + y, L.Z[1] + 150), light=140, spawnflags=3, _color=RGB["light_white"])
+    # shaft from -1 to -2: it is open up to the ceiling of -1
+    lamp(m, L.BX + 1320, L.BY + 208, L.Z[-1] + L.CLEAR, "light_white", 260, "y")
+    m.ent("light", origin=(L.BX + 1320, L.BY + 208, L.Z[-1] + 20), light=130, spawnflags=3, _color=RGB["light_white"])
     # shed, stairs, tunnel
     s = L.SHED
     for x in (s[0] + 120, s[0] + 384, s[2] - 120):
