@@ -1,0 +1,14 @@
+{
+  "downloads": [
+    {"id": "7zr", "file": "7zr.exe", "url": "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe", "sha256": "e80db2dad715a6c5adabe292d31ed54e11f4e9b99ca349827b50573b175891bc"},
+    {"id": "7zip", "file": "7z2606-extra.7z", "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z", "sha256": "396c180f12d2247c24b0b1fcd482c6fc2a2700f61211ffede1061dd971f5e104", "dest": "7zip", "check": "7za.exe"},
+    {"id": "netradiant", "file": "netradiant-custom-20260114-windows-x86_64.zip", "url": "https://github.com/Garux/netradiant-custom/releases/download/20260114/netradiant-custom-20260114-windows-x86_64.zip", "sha256": "25c2e14e2b0bd7a9897b2f943c8821458873c8713973f9c3d68d49f26fe79e35", "dest": "netradiant"},
+    {"id": "etlegacy", "file": "etlegacy-v2.86.2-x86.zip", "url": "https://www.etlegacy.com/download/file/791", "sha256": "9cb1f33a52042531eb612fb6fb246e1e3162fbab045ee7703ae18eed5ef983e3", "dest": "etlegacy"},
+    {"id": "blender", "file": "blender-4.5.18-windows-x64.zip", "url": "https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-x64.zip", "sha256": "a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34", "dest": "blender"},
+    {"id": "pak0", "file": "pak0.pk3", "url": "https://mirror.etlegacy.com/etmain/pak0.pk3", "sha256": "712966b20e06523fe81419516500e499c86b2b4fec823856ddbd333fcb3d26e5", "copy": "etmain"},
+    {"id": "pak1", "file": "pak1.pk3", "url": "https://mirror.etlegacy.com/etmain/pak1.pk3", "sha256": "5610fd749024405b4425a7ce6397e58187b941d22092ef11d4844b427df53e5d", "copy": "etmain"},
+    {"id": "pak2", "file": "pak2.pk3", "url": "https://mirror.etlegacy.com/etmain/pak2.pk3", "sha256": "a48ab749a1a12ab4d9137286b1f23d642c29da59845b2bafc8f64e052cf06f3e", "copy": "etmain"},
+    {"id": "mp_bin", "file": "mp_bin.pk3", "url": "https://mirror.etlegacy.com/etmain/mp_bin.pk3", "sha256": "cf0a7ce662421c766f93cc196841849eb66905b047d209dd5f3ed0b1396cd42e", "copy": "etmain"}
+  ],
+  "python_packages": ["numpy==2.2.6", "pillow==11.3.0", "scipy==1.15.3"]
+}

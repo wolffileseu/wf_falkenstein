@@ -1,0 +1,56 @@
+"""Take in-game screenshots from the positions in cameras.json.
+Usage: screenshot.py [map] [--out M1] [--only regex] [--extra "cmd; cmd"]"""
+import argparse
+import json
+import re
+import shutil
+
+from common import *
+
+ap = argparse.ArgumentParser()
+ap.add_argument("map", nargs="?", default=MAPNAME)
+ap.add_argument("--out", default="work")
+ap.add_argument("--only", default=".")
+ap.add_argument("--extra", default="")
+ap.add_argument("--fov", default="100")
+ap.add_argument("--size", default="1280x720")
+ap.add_argument("--2d", dest="hud", action="store_true")
+a = ap.parse_args()
+cams = [c for c in json.loads((ROOT / "tools" / "cameras.json").read_text())[a.map] if re.search(a.only, c["name"])]
+stage_assets()
+w, h = a.size.split("x")
+lines = ["wait 60", "team s", "wait 25", f"cg_draw2D {int(a.hud)}", "cg_drawGun 0", f"cg_fov {a.fov}", "r_gamma 1.0", "cg_atmosphericEffects 1"]
+lines += [c.strip() for c in a.extra.split(";") if c.strip()]
+for c in cams:
+    x, y, z, pitch, yaw = c["view"]
+    lines += [f"cg_fov {c.get('fov', a.fov)}"]
+    # Repeating the command cancels the push that follows a teleport.
+    for _ in range(4):
+        lines += [f"setviewpos {x} {y} {z} {pitch} {yaw} 0 1", "wait 3"]
+    lines += [f"screenshotJPEG {c['name']}", "wait 3"]
+lines += ["quit"]
+H = home("client")
+cfg = H / "legacy" / "wfshots.cfg"
+cfg.parent.mkdir(parents=True, exist_ok=True)
+cfg.write_text("\n".join(lines) + "\n")
+shots = H / "legacy" / "screenshots"
+for c in cams:
+    (shots / f"{c['name']}.jpg").unlink(missing_ok=True)
+rc, log = run_logged([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1",
+                      "+set", "r_customwidth", w, "+set", "r_customheight", h, "+set", "s_initsound", "0",
+                      "+set", "r_picmip", "0", "+set", "com_maxfps", "60", "+set", "g_gametype", "2",
+                      "+set", "r_ext_texture_filter_anisotropic", "1", "+set", "r_lodbias", "-2",
+                      "+devmap", a.map, "+exec", "wfshots.cfg"], f"{a.map}_client.log", timeout=100, cwd=ETDIR)
+out = BUILD / "screenshots" / a.out
+out.mkdir(parents=True, exist_ok=True)
+done = 0
+for c in cams:
+    p = shots / f"{c['name']}.jpg"
+    if p.exists():
+        shutil.copy2(p, out / p.name)
+        done += 1
+print(f"{done}/{len(cams)} screenshots in {out.relative_to(ROOT)} (exit {rc})")
+for l in list(dict.fromkeys(l for l in log.splitlines() if re.search(r"couldn't find|warning|error|missing", l, re.I)))[:15]:
+    print("  ", l[:200])
+if re.search(r"\*{10,}[^\n]*\n[^\n]*ERROR", log) or done < len(cams) or re.search(r"Couldn't find a spawn point", log):
+    raise SystemExit("client run FAILED, see build/logs/%s_client.log" % a.map)

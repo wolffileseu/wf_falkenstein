@@ -1,0 +1,1 @@
+# Eine Zeile pro Eintrag: Nick;Jahr;Rolle   (Rolle optional)

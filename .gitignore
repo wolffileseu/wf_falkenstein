@@ -1,0 +1,12 @@
+# Werkzeuge und Spielinstallation (werden lokal installiert, gehören nicht ins Repo)
+_tools/
+# Build-Ausgaben, Logs, Screenshots, Downloads
+build/
+# Python / Blender
+__pycache__/
+*.pyc
+*.blend1
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store

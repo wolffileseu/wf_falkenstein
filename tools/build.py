@@ -1,0 +1,47 @@
+"""Generate, stage and compile a map. Usage: build.py [map] [--final] [--no-light] [--only bsp,vis,light]"""
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+from common import *
+
+ap = argparse.ArgumentParser()
+ap.add_argument("map", nargs="?", default=MAPNAME)
+ap.add_argument("--final", action="store_true")
+ap.add_argument("--only", default="gen,bsp,vis,light")
+a = ap.parse_args()
+steps = a.only.split(",")
+gen = {"wf_testbox": "testbox.py", MAPNAME: "build_map.py"}[a.map]
+mapdir = BUILD / "testbox" / "maps" if a.map == "wf_testbox" else ROOT / "src" / "maps"
+
+if "gen" in steps:
+    subprocess.run([sys.executable, str(ROOT / "generators" / gen)], check=True)
+stage_assets()
+if a.map == "wf_testbox":
+    sync_tree(mapdir, GAME / "maps")
+mapfile = GAME / "maps" / f"{a.map}.map"
+base = [Q3MAP2, "-game", "et", "-fs_basepath", ETDIR, "-fs_homepath", STAGE, "-threads", "8"]
+stages = {
+    "bsp": ["-bsp", "-meta", "-samplesize", "16"] + (["-patchmeta"] if a.final else []),
+    "vis": ["-vis", "-saveprt"] + ([] if a.final else ["-fast"]),
+    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast"]),
+}
+for st in ("bsp", "vis", "light"):
+    if st not in steps:
+        continue
+    t = time.time()
+    rc, log = run_logged(base + stages[st] + [mapfile], f"{a.map}_{st}.log")
+    warn = [l for l in log.splitlines() if re.search(r"warning|error|leak|MAX_|Couldn't|unknown", l, re.I)]
+    print(f"{st}: rc={rc} {time.time() - t:.1f}s, {len(warn)} warnings")
+    for l in list(dict.fromkeys(warn))[:12]:
+        print("   ", l.strip()[:200])
+    if re.search(r"\*+ leaked|leaked \*+", log, re.I) or "LEAKED" in log:
+        sys.exit("LEAK: see " + str((GAME / "maps" / f"{a.map}.lin").relative_to(ROOT)))
+    if rc != 0:
+        print("\n".join(log.splitlines()[-8:]))
+        sys.exit(1)
+bsp = GAME / "maps" / f"{a.map}.bsp"
+print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")
