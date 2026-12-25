@@ -240,6 +240,21 @@ textures/wf_falkenstein/roof_felt
 	}
 }
 
+textures/wf_falkenstein/rock
+{
+	qer_editorimage textures/wf_falkenstein/rock.tga
+	surfaceparm gravelsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/rock.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/floor_raised
 {
 	qer_editorimage textures/wf_falkenstein/floor_raised.tga
@@ -435,16 +450,16 @@ textures/wf_falkenstein/power_panel
 	}
 }
 
-textures/wf_falkenstein/terminal
+textures/wf_falkenstein/bypass_box
 {
-	qer_editorimage textures/wf_falkenstein/terminal.tga
+	qer_editorimage textures/wf_falkenstein/bypass_box.tga
 	surfaceparm metalsteps
 	{
 		map $lightmap
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/terminal.tga
+		map textures/wf_falkenstein/bypass_box.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -634,6 +649,192 @@ textures/wf_falkenstein/door_glass
 		map textures/wf_falkenstein/door_glass.tga
 		blendFunc blend
 		rgbGen identityLighting
+	}
+}
+
+textures/wf_falkenstein/terminal
+{
+	qer_editorimage textures/wf_falkenstein/terminal.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 1.5 textures/wf_falkenstein/terminal.tga textures/wf_falkenstein/terminal_b.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p0
+{
+	qer_editorimage textures/wf_falkenstein/term_p0.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p0.tga textures/wf_falkenstein/term_p0_1.tga textures/wf_falkenstein/term_p0_2.tga textures/wf_falkenstein/term_p0_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p1
+{
+	qer_editorimage textures/wf_falkenstein/term_p1.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p1.tga textures/wf_falkenstein/term_p1_1.tga textures/wf_falkenstein/term_p1_2.tga textures/wf_falkenstein/term_p1_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p2
+{
+	qer_editorimage textures/wf_falkenstein/term_p2.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p2.tga textures/wf_falkenstein/term_p2_1.tga textures/wf_falkenstein/term_p2_2.tga textures/wf_falkenstein/term_p2_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p3
+{
+	qer_editorimage textures/wf_falkenstein/term_p3.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p3.tga textures/wf_falkenstein/term_p3_1.tga textures/wf_falkenstein/term_p3_2.tga textures/wf_falkenstein/term_p3_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p4
+{
+	qer_editorimage textures/wf_falkenstein/term_p4.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p4.tga textures/wf_falkenstein/term_p4_1.tga textures/wf_falkenstein/term_p4_2.tga textures/wf_falkenstein/term_p4_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_p5
+{
+	qer_editorimage textures/wf_falkenstein/term_p5.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 3 textures/wf_falkenstein/term_p5.tga textures/wf_falkenstein/term_p5_1.tga textures/wf_falkenstein/term_p5_2.tga textures/wf_falkenstein/term_p5_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/village_view
+{
+	qer_editorimage textures/wf_falkenstein/village_view.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/village_view.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/term_done
+{
+	qer_editorimage textures/wf_falkenstein/term_done.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/term_done.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/mon_status
+{
+	qer_editorimage textures/wf_falkenstein/mon_status.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/mon_status.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/mon_log
+{
+	qer_editorimage textures/wf_falkenstein/mon_log.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/mon_log.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_1
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_1.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_1.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_2
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_2.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_2.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_3
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_3.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_3.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_4
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_4.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_4.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_live
+{
+	qer_editorimage textures/wf_falkenstein/cctv_live.tga
+	portal
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_live.tga
+		blendFunc blend
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/cctv_static.tga
+		blendFunc blend
+		alphaGen portal 1100
+		rgbGen identity
+		tcMod scroll 7 11
 	}
 }
 

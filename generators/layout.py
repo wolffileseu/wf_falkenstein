@@ -6,15 +6,15 @@ The floor plans are used unrotated (north up): sketch 02 shows the entrance on
 the long east side and the gate in front of the narrow south side, which also
 matches the windows in sketches 04 and 05.
 """
-VERSION = "a03"           # shown in file name, map title and at match start
+VERSION = "a04"           # shown in file name, map title and at match start
 
 # --- terrain -----------------------------------------------------------------
 PLAY = 5120              # playable half size (terrain data covers 10240)
-RIM = 1024               # scenery ring around it
+RIM = 2048               # scenery ring around it
 GRID = 64
 HEIGHT_SCALE = 0.30      # author's heights are read as a shape, not to scale
 HEIGHT_BASE = 1230.0
-SKY_TOP = 2560
+SKY_TOP = 3328
 Z_BOTTOM = -512
 
 # --- compound (sketch 01) ------------------------------------------------------
@@ -28,6 +28,7 @@ TOWER = (1072, 1664)                      # centre, rear corner
 OUTPOST_NW = (-1536, 1808)
 OUTPOST_SE = (1152, -864)
 NEXT_VILLAGE = "WOLFSGRUND"               # placeholder name, setting of map 2
+PORTAL_LEN = 620                         # longer than the truck, it disappears completely
 PORTAL_X = 4930                          # tunnel mouth in the south-east corner
 SHED = (-1280, -944, -512, -624)         # outbuilding south of the main building
 

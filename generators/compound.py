@@ -14,6 +14,7 @@ STAIRS = (S[0] + 192, S[1] + 16, S[0] + 640, S[1] + 144)                 # 28 st
 PIT = (S[0] + 48, S[1], S[0] + 656, S[1] + 160)
 TUNNEL = (S[0] + 48, S[1] + 160, S[0] + 208, L.BY)
 HOLES = [(L.BX, L.BY, L.BX + L.BW, L.BY + L.BL), PIT, TUNNEL]
+YARD_HOLES = HOLES[:2]                       # the yard runs across the tunnel
 
 
 def fence_run(o, axis, at, u0, u1):
@@ -41,7 +42,8 @@ def fence_run(o, axis, at, u0, u1):
 
 def yard():
     # The yard floor doubles as part of the sealed hull.
-    o = [box(a, b, -16, c, d, 0, {"t": YARD, "*": CAULK}) for a, b, c, d in subtract(C, HOLES)]
+    o = [box(a, b, -16, c, d, 0, {"t": YARD, "*": CAULK}) for a, b, c, d in subtract(C, YARD_HOLES)]
+    o.append(box(TUNNEL[0], TUNNEL[1], TZ + 144, TUNNEL[2], TUNNEL[3], -16, CAULK))
     return o
 
 
@@ -97,6 +99,10 @@ def tower():
     o += rail(cx - r - 8, cy + 32, cx - r, cy + r, z) + rail(cx - r - 8, cy - r, cx - r, cy - 32, z)
     o += rail(cx - r - 8, cy - 32, cx - r, cy + 32, z)
     o += ladder("x", cx - r - 12 + 4, cy, 0, z + 8, face=1)
+    # nobody climbs over the rail behind the ladder by accident
+    o.append(box(cx - r - 8, cy - 32, z + 40, cx - r, cy + 32, z + 120, "common/clip", True))
+    # mesh plate behind the ladder: it can only be climbed from inside the tower
+    o.append(box(cx - r - 12, cy - 32, 0, cx - r - 8, cy + 32, z - 12, {"e": GRATE, "w": GRATE, "*": METAL}, True))
     rf = r + 24
     o.append(hull([(cx - rf, cy - rf, z + 120), (cx + rf, cy - rf, z + 120), (cx - rf, cy + rf, z + 120), (cx + rf, cy + rf, z + 120),
                    (cx - 16, cy, z + 192), (cx + 16, cy, z + 192)], METAL_L, True))

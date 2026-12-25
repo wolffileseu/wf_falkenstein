@@ -201,8 +201,12 @@ def cabinets(m, x, y, z, yaw, name, health=True, ammo=True):
         "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/limbo/cm_healthammo")
 
 
-def mg(m, x, y, z, yaw, harc=50):
-    m.ent("misc_mg42", origin=(x, y, z), angle=yaw, harc=harc, varc=45)
+def mg(m, x, y, floor, yaw, harc=50):
+    """Gun without tripod resting on a 40 high sill or rail; (x, y) is its pivot.
+    The engine lifts the gun 24 above the entity origin and lets players use it
+    only when it is less than 40 above their own origin (floor + 24)."""
+    m.ent("misc_mg42", origin=(x, y, floor + 28), angle=yaw, harc=harc, varc=45, spawnflags=2)
+    m.add(box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 43, METAL, True))
 
 
 def inside(m):
@@ -211,8 +215,8 @@ def inside(m):
     x = L.CORE_X + 16
     reader = T("reader", fit=(1, 1))
     m.add(lb(x, 1034, z + 30, x + 5, 1070, z + 78, {"e": reader, "*": METAL}, True), lb(x, 1028, z + 78, x + 6, 1076, z + 82, METAL_L, True))
-    m.ent("func_constructible", [lb(x + 5, 1040, z + 34, x + 13, 1064, z + 62, {"e": T("reader_hacked", fit=(1, 1)), "*": METAL}),
-                                 lb(x, 1064, z, x + 3, 1067, z + 40, METAL), lb(x, 1056, z, x + 24, 1080, z + 14, {"t": T("reader_hacked", fit=(1, 1)), "*": YELLOW})],
+    m.ent("func_constructible", [lb(x + 5, 1040, z + 30, x + 8, 1064, z + 78, {"e": T("reader_hacked", fit=(1, 1)), "*": METAL}),
+                                 lb(x, 1064, z, x + 3, 1067, z + 40, METAL), lb(x, 1056, z, x + 16, 1080, z + 22, {"e": T("bypass_box", fit=(1, 1)), "*": METAL_L})],
           targetname="card_reader", scriptname="card_reader", spawnflags=10)
     toi(m, "card_reader_toi", "card_reader", lb(x, 990, z, x + 96, 1114, z + 80, TRIG), "Card Reader", "the Mantrap Card Reader",
         "Stop the Allies from bypassing the Mantrap Card Reader.", "Bypass the Mantrap Card Reader.", 2, objflags=4)
@@ -233,12 +237,17 @@ def inside(m):
         customimage="gfx/limbo/cm_goldbars")
     # objective 2: power distribution of the security systems
     p = T("power_panel", fit=(2, 1))
-    m.ent("func_explosive", [lb(630, 316, vz, 794, 348, vz + 88, {"s": p, "*": METAL}), lb(640, 324, vz + 88, 660, 344, vz + 200, METAL_L),
+    m.ent("func_explosive", [lb(630, 316, vz, 794, 352, vz + 88, {"s": p, "*": METAL}), lb(640, 324, vz + 88, 660, 344, vz + 200, METAL_L),
                              lb(764, 324, vz + 88, 784, 344, vz + 200, METAL_L)],
           targetname="power", scriptname="power", spawnflags=4, type="metal", mass=250, dmg=20)
+    # cable ducts fill the corners next to the cabinet
+    m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
         "Protect the Power Distribution. It feeds the basement security gates.", "Dynamite the Power Distribution to open both basement gates.", 17, objflags=1,
         customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_guncontrols")
+
+
+SCREENS = [f"term_p{i}" for i in range(6)] + ["term_done"]
 
 
 def uplink(m):
@@ -247,6 +256,9 @@ def uplink(m):
     x0, x1, y0 = 664, 744, 896
     m.ent("func_constructible", [lb(x0, y0, z, x1, y0 + 28, z + 40, {"*": METAL}), lb(x0, y0, z + 40, x1, y0 + 14, z + 84, {"n": s, "*": METAL})],
           targetname="uplink_terminal", scriptname="uplink_terminal", spawnflags=9)
+    # one plate per state of the screen, switched by the script
+    for n in SCREENS:
+        m.ent("func_static", [lb(x0, y0 + 14, z + 40, x1, y0 + 15, z + 84, {"n": T(n, fit=(1, 1)), "*": METAL})], targetname=n, scriptname=n)
     m.add(lb(x0 - 8, y0 - 8, z, x1 + 8, y0 + 40, z + 6, HAZARD, True))
     toi(m, "uplink_toi", "uplink_terminal", lb(x0 - 72, y0 - 24, z, x1 + 72, y0 + 120, z + 96, TRIG), "Uplink Terminal", "the Uplink Terminal",
         "Dynamite the Uplink Terminal to interrupt the transmission.", "Deliver the Master Tapes to the Uplink Terminal and keep it running.", 18, objflags=2,
@@ -255,7 +267,7 @@ def uplink(m):
     m.ent("script_mover", [lb(700, 1000, z - 14, 708, 1008, z - 6, CAULK)], targetname="uplink_clock", scriptname="uplink_clock")
 
 
-CP = (76, 660)
+CP = (52, 660)                                # back to the west wall
 
 
 def command_post(m):
@@ -263,8 +275,8 @@ def command_post(m):
     x, y = CP
     r = "models/mapobjects/radios_sd/compost"
     for name, mdl in (("cp_neutral", "neutralclosed"), ("cp_allied_model", "alliedopened"), ("cp_axis_model", "axisopened")):
-        m.ent("misc_gamemodel", origin=at(x, y, z), angle=0, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"{r}{mdl}.skin")
-    b = lambda: [lb(x - 36, y - 40, z, x + 28, y + 40, z + 72, "common/clipweap_metal")]
+        m.ent("misc_gamemodel", origin=at(x, y, z), angle=90, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"{r}{mdl}.skin")
+    b = lambda: [lb(32, y - 44, z, x + 24, y + 44, z + 72, "common/clipweap_metal")]
     m.ent("func_static", b(), targetname="cp_clip", scriptname="cp_clip")
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_axis", spawnflags=4)
@@ -315,16 +327,16 @@ def build(m, terrain):
     sx, sy = L.SPAWN["SW"]
     cabinets(m, round(sx - 60), round(sy + 330), round(terrain.z_at(sx - 60, sy + 330)), 270, "cab_allied")
     cabinets(m, *at(1354, 860, Z[-2]), 180, "cab_base")
-    cabinets(m, *at(486 + 14, 1900, Z[1]), 0, "cab_noc")
+    cabinets(m, *at(700, 2002, Z[1]), 270, "cab_noc")
     cabinets(m, *at(44, 1620, Z[2]), 0, "cab_top_n", health=False)
     cabinets(m, *at(44, 480, Z[2]), 0, "cab_top_s", health=False)
     # machine guns: two windows on +2 (sketch 05) and the watchtower
     for y in (1745, 306):
-        mg(m, *at(1366, y, Z[2] + 52), 0)
-        m.add(lb(1360, y - 6, Z[2], 1372, y + 6, Z[2] + 40, METAL, True))
+        mg(m, *at(1386, y, Z[2]), 0)
+    # one gun on each open side of the watchtower, the fourth side is the ladder
     tx, ty = L.TOWER
-    mg(m, tx - 88, ty + 64, TOWER_Z + 50, 160, 60)
-    m.add(box(tx - 92, ty + 60, TOWER_Z, tx - 84, ty + 68, TOWER_Z + 40, METAL, True))
+    for dx, dy, yaw in ((1, 0, 0), (0, 1, 90), (0, -1, 270)):
+        mg(m, tx + dx * 98, ty + dy * 98, TOWER_Z, yaw, 60)
     cameras(m)
 
 

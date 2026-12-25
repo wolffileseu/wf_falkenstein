@@ -97,7 +97,7 @@ elif run == "truck":
     build((*lb(1100, 1052, 0),), 180, 16)
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
-    go(lb(704, 950, 3), 270); sleep(66)
+    go(lb(704, 950, 3), 270); sleep(80)                # spare time: game time lags behind on a busy machine
     go(lb(800, 1050, 2), 0); shot("hall")
     x0, y0 = mid[0]
     for i, y in enumerate((860, 1050, 1240)):
@@ -122,7 +122,13 @@ elif run == "truck":
             cmd(f"setviewpos {round(px)} {round(py)} {round(t.z_at(px, py)) + 70} 5 {yaw} 0 1"); sleep(1)
         if i % 4 == 1:
             shot(f"drive_{i:02d}")
-    sleep(12)
+    # watch the last metres from the side of the road
+    n = truck.segments()
+    ty = L.SPAWN["SE"][1]
+    zz = t.spawn_z["SE"] + 90
+    for k in range(6):
+        cmd(f"setviewpos {L.PORTAL_X - 330} {round(ty + 190)} {round(zz)} 0 -32 0 1"); sleep(1.5); shot(f"tunnel_{k}")
+    sleep(4)
     shot("end")
 else:
     # Axis destroys the terminal during the transmission, an allied engineer rebuilds it.

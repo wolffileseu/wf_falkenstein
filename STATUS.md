@@ -46,8 +46,27 @@
 - Nachweis: `tools/playtest.py truck` (Uplink, drei Tafeln, Sprengung, Reparatur, Fahrt, Sieg) besteht, ebenso `allies` und `defence`.
 - Offen für M3: eigenes Tafel-Modell (derzeit Platzhalter-Kiste), Tafeln sichtbar auf der Ladefläche.
 
+### Korrekturrunde a04 (Mängelliste des Autors, 25.12.2026, erledigt)
+Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
+- 0037 Lampen: alle Straßen- und Spawnlampen stehen jetzt auf dem Bankett und zeigen zur Straße.
+- 0039 Die gelbe Kiste war die Überbrückung des Kartenlesers. Sie hat jetzt eine eigene Textur ("BYPASS"), der Leser zeigt danach OPEN.
+- 0040/0041 Boden fehlt: Über dem Servicetunnel hatte die Hofplatte ein Loch von 160 x 368 Units. Geschlossen.
+- 0044 Leiter am Wachturm: Gitterplatte dahinter, nur von innen besteigbar.
+- 0045/0069 MGs: standen zu hoch, die Engine lässt höchstens 40 Units Höhenunterschied zu. Turm: je ein MG auf dem Geländer nach Norden, Osten und Süden. +2: MGs liegen auf der Fensterbank.
+- 0001/0046 Spalte an beiden Treppen geschlossen.
+- 0050 Hintere Halle: Treppe nach -1 hat ein gemauertes Treppenhaus, der Block aus Skizze 04 ist ein Pfeiler bis zur Decke. Abweichung von der Skizze: Der nördliche Durchgang liegt neben dem Treppenhaus statt an der Außenwand, weil dort die Treppe nach -1 sitzt.
+- 0052 Command Post steht an der Westwand. 0056 Wand auf +1 versetzt, sie schnitt das Fenster. 0060 Schränke im NOC an die Nordwand. 0063 Rack-Ecke bündig.
+- 0072 Uplink-Terminal animiert: blinkende Aufforderung, Ladebalken in sechs Stufen, Abschlussbild.
+- LKW fuhr am Ziel die Wand hoch: Wegpunkte hinter dem Tunnel lagen auf Berghöhe. Behoben, der Tunnel ist jetzt länger als der LKW.
+- Ränder: Man konnte auf allen vier Seiten bis zur unsichtbaren Wand hochlaufen. Jetzt umlaufender Felshang, Schlucht vor dem Tunnel, zweite Bergkette. Dafür ist die Welt je Seite 1024 Units größer, die Spielfläche ist gleich.
+- Neu: Überwachungskameras und Monitorwand in der Sicherheitszentrale (-2). Der große Schirm zeigt echte Live-Bilder von vier Kameras im Wechsel (Portal-Technik der Engine). Bei `r_fastsky 1` oder `r_noportals 1` bleibt er ohne Bild.
+- Neu: Am Tunnelende sieht man das nächste Dorf. **Platzhalter** (`village_view`), wird durch ein Bild der echten Map 2 ersetzt.
+- Neue Prüfwerkzeuge: `tools/geocheck.py` (Böden, Spalte, Fenster, Türen, MGs, LKW-Strecke, Fluchtwege, Lampen), `tools/featuretest.py` (MGs und Leiter im Spiel), `tools/packtest.py` (nur das fertige pk3 auf einem Server).
+- Nicht geprüft: Live-Monitor unter Vanilla 2.60b (kommt mit M5), Bildrate mit vielen Spielern.
+- Wünsche für M3: Tafeln in Gold, Silber und Bronze (3D, Inhalt liefert der Autor), sichtbar auf der Ladefläche; LTO-Tapes mit Logo; echte Racks; Oldschool-PC mit grünem WolfDOS; Möbel; Poster mit Levelshots echter Maps.
+
 ### Testversionen
-- Dateiname, Map-Titel und eine Meldung kurz nach Rundenstart nennen die Version (`VERSION` in `generators/layout.py`). a02 = Stand M2, a03 = mit LKW-Finale.
+- Dateiname, Map-Titel und eine Meldung kurz nach Rundenstart nennen die Version (`VERSION` in `generators/layout.py`). a02 = Stand M2, a03 = mit LKW-Finale, a04 = Mängelliste, Monitorraum, neue Berge.
 
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?
@@ -56,4 +75,5 @@
 4. Sind die 16 Kreuze auf +2 Axis-Spawnpunkte?
 5. Ist das Feld "AXIS" auf -1 ein begehbarer Raum (gebaut als Sammelraum) oder massiver Rack-Block?
 6. Kompasskarte je Etage? Die Engine kann das, zeigt dann aber nur Symbole und Spawn-Flaggen der eigenen Etage, auch im Limbo-Menü. Bis zur Antwort: eine Karte für alles, dazu Etagenpläne an den Treppenhauswänden (M3).
-7. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.
+7. Welche Levelshots und Texte sollen auf die Poster und in die Hall-of-Fame-Tafeln?
+8. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.

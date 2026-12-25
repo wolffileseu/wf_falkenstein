@@ -27,8 +27,9 @@ for n in ("ext_concrete", "ext_plinth", "ext_trim", "int_wall", "int_white", "in
     lit(n)
 lit("floor_carpet", "carpetsteps")
 lit("roof_felt", "roofsteps")
+lit("rock", "gravelsteps")
 for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
-          "reader_hacked", "power_panel", "terminal", "sign_village"):
+          "reader_hacked", "power_panel", "bypass_box", "sign_village"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
     lit(n, "woodsteps")
@@ -47,6 +48,21 @@ for n, parms in (("metal_grate", ("metalsteps", "trans", "alphashadow", "nomarks
 for n in ("glass", "door_glass"):
     sh(n, f"qer_editorimage {B}{n}.tga", "qer_trans 0.5", "cull disable", "surfaceparm trans", "surfaceparm glass", "surfaceparm nomarks",
        "surfaceparm nolightmap", *stage(n, "blendFunc blend", "rgbGen identityLighting"))
+# screens: self-lit, animated
+def lcd(name, *frames, fps=2):
+    sh(name, f"qer_editorimage {B}{name}.tga", "surfaceparm nolightmap", "surfaceparm nomarks", "{",
+       f"\tanimMap {fps} " + " ".join(f"{B}{f}.tga" for f in frames) if len(frames) > 1 else f"\tmap {B}{name}.tga", "\trgbGen identity", "}")
+
+
+lcd("terminal", "terminal", "terminal_b", fps=1.5)
+for n in range(6):
+    lcd(f"term_p{n}", f"term_p{n}", *(f"term_p{n}_{t}" for t in (1, 2, 3)), fps=3)
+for n in ("village_view", "term_done", "mon_status", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4"):
+    lcd(n, n)
+# live picture (portal view of a misc_portal_camera); fades to static noise with distance
+sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm nolightmap", "surfaceparm nomarks",
+   *stage("cctv_live", "blendFunc blend", "depthWrite", "rgbGen identity"),
+   *stage("cctv_static", "blendFunc blend", "alphaGen portal 1100", "rgbGen identity", "tcMod scroll 7 11"))
 # lamps
 for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 900), ("light_hot", "1 0.5 0.25", 700),
                   ("light_red", "1 0.12 0.08", 500), ("light_yellow", "1 0.8 0.45", 1200)):

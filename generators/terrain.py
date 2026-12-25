@@ -97,7 +97,7 @@ class Terrain:
         far = np.minimum(np.maximum(d - L.ROAD_HALF - L.VERGE, 0), np.maximum(dc - L.STRIP - 40, 0))
         for sx, sy in L.SPAWN.values():
             far = np.minimum(far, np.maximum(np.hypot(X - sx, Y - sy) - 480, 0))
-        hill = 430 * smoothstep(far / 760) + 90 * noise * smoothstep(far / 500)
+        hill = 560 * smoothstep(far / 700) + 90 * noise * smoothstep(far / 500)
         # The massif between compound and north road / east road stays lower so the
         # dish can be seen from the roads.
         h = b * smoothstep(far / 900) + rz * (1 - smoothstep(far / 900)) + hill
@@ -111,10 +111,19 @@ class Terrain:
         # Rim: steep ridge all around the playable area.
         e = np.maximum(np.abs(X), np.abs(Y))
         rim = smoothstep((e - (L.PLAY - 260)) / 640)
-        h = h + rim * (np.maximum(1050 + 160 * noise - h, 200))
+        h = h + rim * (np.maximum(1250 + 160 * noise - h, 200))
+        # A cliff all around that nobody can walk up (tools/geocheck.py: escape).
+        h = h + 480 * smoothstep((e - (L.PLAY - 230)) / 170)
+        # Second, higher range behind the cliff, scenery only.
+        peaks = gaussian_filter(rng.normal(size=X.shape), 9)
+        peaks = peaks / np.abs(peaks).max()
+        h = h + smoothstep((e - L.PLAY - 80) / 1300) * (650 + 420 * peaks)
+        # Gorge in front of the tunnel.
+        gx0, gy0 = L.SPAWN["SE"]
+        h = h + 340 * smoothstep((X - gx0 - 130) / 160) * smoothstep((np.abs(Y - gy0) - 290) / 170) * (np.abs(Y - gy0) < 1400)
         # Cutting for the road tunnel to the next village.
         sx, sy = L.SPAWN["SE"]
-        cut = (X >= sx) & (X <= L.PORTAL_X + 200) & (np.abs(Y - sy) <= 230)
+        cut = (X >= sx) & (X <= L.PORTAL_X + L.PORTAL_LEN + 40) & (np.abs(Y - sy) <= 230)
         h = np.where(cut, self.spawn_z["SE"], h)
         # Texture layers.
         gx, gy = np.gradient(h, L.GRID)
@@ -168,7 +177,7 @@ class Terrain:
                 m = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
                 e = abs(h[m] - (h[a] + h[b]) / 2)
                 r = max(abs(XS[m[0]]), abs(XS[m[1]]))
-                e *= 0.12 if r > L.PLAY - 60 else (0.9 if droad[m] < 380 else 0.4)
+                e *= 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
                 xs, ys = (a[0], b[0], c[0]), (a[1], b[1], c[1])
                 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
                 # Never straddle the compound outline.

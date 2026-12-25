@@ -95,7 +95,9 @@ def level_eg():
     o += slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_T, "b": CEIL_C, "*": CONC}, [DOWN])
     w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
     # core band
-    w("x", BY1, 32 + 128, X1, [(1163, 1283)])
+    # the stairs to -1 fill the north-west corner of the hall, so the passage to the
+    # north rooms sits next to the stairwell instead of at the outer wall
+    w("x", BY1, X0, X1, [(1163, 1283), (344, 464)])
     w("x", BY0 - I, 32 + 128, X1, [(1163, 1283)])
     w("y", L.CORE_X, BY0, BY1, [(888, 952), (1152, 1216)], WALL_W)
     w("y", L.HALL_X, BY0, BY1, [(988, 1116)])
@@ -115,9 +117,12 @@ def level_eg():
     w("x", STAIR_S[3], X0, 400)
     # central stairs
     o += flight(CENTRAL[0], CENTRAL[2], CENTRAL[1], CENTRAL[3], z, L.STEPS, STEP, CONC, solid_to=z)
-    # free-standing block in the rear hall (sketch 04), shields the stair opening
-    o.append(box(264, 984, z, 328, 1128, z + 104, {"t": METAL, "*": WALL_W}, True))
-    o += rail(DOWN[0], DOWN[1] - 8, DOWN[2], DOWN[1], z) + rail(DOWN[0], DOWN[1], DOWN[0] + 8, 1230, z)
+    # massive core behind the top step, no slit towards the mantrap wall
+    o.append(box(CENTRAL[2], CENTRAL[1], z, L.CORE_X, CENTRAL[3], t, WALL))
+    # block in the rear hall (sketch 04): a pillar from floor to ceiling
+    o.append(box(272, 940, z, 336, 1052, t, WALL_W))
+    # walled stairwell to -1, open to the east only
+    o += [box(X0, DOWN[1] - 16, z, DOWN[2], DOWN[1], t, WALL), box(X0, DOWN[1], z, DOWN[0], BY1, t, WALL)]
     DOORS.extend([("mantrap_a", L.CORE_X + 4, 888, z, L.CORE_X + 12, 952, z + D, "glass_n"),
               ("mantrap_b", L.CORE_X + 4, 1152, z, L.CORE_X + 12, 1216, z + D, "glass_s"),
               ("sec_n", L.CORE_X + 4, 1800, z, L.CORE_X + 12, 1928, z + D, "metal_s"),
@@ -155,7 +160,7 @@ def level_p1():
     w("x", STAIR_S[3], X0, 336)
     # offices | canteen | break room
     w("y", 864, Y0, BY0 - I, [(560, 656), (150, 246)])
-    w("x", 384, 880, X1, [(1000, 1096)])
+    w("x", 464, 880, X1, [(1000, 1096)])
     w("x", 384, 480, 864, [(640, 736)])
     o += rail(CENTRAL[0] - 8, CENTRAL[1] - 8, CENTRAL[2], CENTRAL[1], z) + rail(CENTRAL[0] - 8, CENTRAL[3], CENTRAL[2], CENTRAL[3] + 8, z)
     o += rail(CENTRAL[0] - 8, CENTRAL[1], CENTRAL[0], CENTRAL[3], z)
@@ -237,7 +242,7 @@ def roof():
 # (1.106, 1.195) units per pixel, aisles widened to at least 112 units.
 RACKS = [
     ("nw_wall", 32, 1240, 176, 2016), ("n_wall", 176, 1936, 800, 2016),
-    ("w3", 800, 680, 856, 2016), ("sw_wall", 32, 544, 88, 912), ("s_mid", 32, 480, 968, 544),
+    ("w3", 800, 656, 856, 2016), ("sw_wall", 32, 544, 88, 912), ("s_mid", 32, 480, 968, 544),
     ("sw_block", 32, 32, 176, 480), ("s_wall", 176, 32, 1376, 96),
     ("e_wall_n", 1304, 1016, 1376, 2016), ("e_wall_s", 1248, 368, 1376, 1016), ("n_vault", 856, 1920, 1304, 2016),
     ("island_w", 296, 208, 592, 368), ("island_e", 832, 224, 1248, 368), ("island_e2", 1248, 320, 1376, 368),
@@ -286,11 +291,11 @@ def level_m1():
         else:
             o += rack_block(a, b, c, d, z, t)
     # stair shaft from EG: dog-leg, arrives heading east (sketch 03 arrow)
-    o += wall("x", 1016, 16, X0, 336, z, t, CONC) + wall("x", 1232, 8, X0, 176, z, t, CONC)
+    o += wall("x", 1016, 16, X0, 336, z, t, CONC) + wall("x", 1232, 8, X0, 256, z, t, CONC)
     n = L.STEPS // 2
     for i in range(n):
         zt = Z[0] - 12 * (i + 1)
-        o.append(box(256 - 16 * (i + 1), 1136, zt - 24, 256 - 16 * i, 1232, zt, {"t": STEP, "*": CONC}, True))
+        o.append(box(256 - 16 * (i + 1), 1136, z, 256 - 16 * i, 1232, zt, {"t": STEP, "*": CONC}, True))
         zt2 = z + 108 - 12 * (i + 1)
         if zt2 > z:
             o.append(box(112 + 16 * i, 1032, z, 128 + 16 * i, 1128, zt2, {"t": STEP, "*": CONC}, True))
@@ -317,6 +322,7 @@ def level_m1():
             o.append(box(1248 - 16 * i, 216, z2, 1264 - 16 * i, 320, zt2, {"t": STEP, "*": CONC}, True))
     o.append(box(1264, 96, z - 124, 1376, 320, z - 108, {"t": STEP, "*": CONC}, True))
     o.append(box(1120, 208, z2, 1264, 216, z + 40, CONC, True))
+    o.append(box(1120, 320, z2, X1, 328, z - 16, CONC, True))
     o += rail(1112, 224, 1120, 320, z)
     # the rack island continues above the return flight
     o += [box(1112, 216, z - 16, 1264, 224, t, CONC)]

@@ -1,8 +1,10 @@
 """Lamps: every light has a visible fixture. Rooms get a regular grid."""
+import math
+
 import layout as L
 from compound import PIT, STAIRS, TUNNEL, TOWER_Z
 from geom import offset
-from mapfmt import box
+from mapfmt import box, prism
 from mats import *
 
 RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1 0.42 0.18", "light_red": "1 0.12 0.06", "light_yellow": "1 0.78 0.42"}
@@ -10,7 +12,7 @@ RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1
 # level: list of (x0, y0, x1, y1, spacing, colour, intensity, long axis)
 ROOMS = {
     0: [(1064, 875, 1376, 1230, 180, "light_white", 260, "y"), (655, 875, 728, 1230, 200, "light_white", 200, "y"),
-        (330, 875, 639, 1230, 180, "light_white", 230, "y"), (1016, 875, 1048, 1230, 178, "light_white", 150, "y"),
+        (330, 875, 639, 1230, 180, "light_white", 230, "y"), (1016, 875, 1048, 972, 178, "light_white", 150, "y"), (1016, 1132, 1048, 1230, 178, "light_white", 150, "y"),
         (1064, 1246, 1376, 2016, 260, "light_white", 230, "y"), (904, 1246, 1048, 2016, 300, "light_white", 190, "y"),
         (742, 1246, 888, 2016, 300, "light_yellow", 170, "y"), (521, 1246, 726, 2016, 300, "light_white", 190, "y"),
         (32, 1246, 505, 1532, 240, "light_white", 210, "x"), (280, 1548, 505, 1784, 240, "light_white", 190, "x"),
@@ -19,7 +21,7 @@ ROOMS = {
         (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x")],
     1: [(480, 1262, 1376, 2016, 330, "light_cold", 130, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
         (32, 284, 464, 1764, 300, "light_white", 190, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
-        (880, 400, 1376, 859, 240, "light_yellow", 220, "x"), (880, 32, 1376, 384, 240, "light_yellow", 190, "x"),
+        (880, 480, 1376, 859, 240, "light_yellow", 220, "x"), (880, 32, 1376, 464, 240, "light_yellow", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
     2: [(290, 32, 1376, 618, 300, "light_white", 200, "x"), (290, 1481, 1376, 1930, 300, "light_white", 200, "x"),
         (32, 270, 470, 1770, 300, "light_white", 190, "y"), (1100, 618, 1376, 1481, 280, "light_white", 190, "y"),
@@ -58,11 +60,24 @@ def grid(m, x0, y0, x1, y1, step, col, power, along, zc, skip=()):
             lamp(m, L.BX + x, L.BY + y, zc, col, power, along)
 
 
+MASTS = []            # (x, y, dx, dy) of every lamp post, for tools/geocheck.py
+
+
+def obox(cx, cy, z0, z1, length, width, dx, dy, tex):
+    """Box turned towards (dx, dy), corners rounded to the grid."""
+    c = [(a * length / 2, b * width / 2) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    return prism([(round(cx + u * dx - v * dy), round(cy + u * dy + v * dx)) for u, v in c], z0, z1, tex, True)
+
+
 def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
     m.add(box(x - 5, y - 5, z - 24, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True))
-    hx, hy = x + dx * 20, y + dy * 20
-    m.add(box(hx - 20, hy - 20, z + h - 4, hx + 20, hy + 20, z + h + 6, {"b": T(col, fit=(1, 1)), "*": METAL}, True))
-    m.ent("light", origin=(hx + dx * 16, hy + dy * 16, z + h - 30), light=power, spawnflags=3, _color=RGB[col])
+    n = math.hypot(dx, dy)
+    dx, dy = dx / n, dy / n
+    MASTS.append((x, y, dx, dy))
+    # head and arm point along (dx, dy), any angle
+    hx, hy = x + dx * 26, y + dy * 26
+    m.add(obox(hx, hy, z + h - 4, z + h + 6, 44, 30, dx, dy, {"b": T(col, fit=(1, 1)), "*": METAL}))
+    m.ent("light", origin=(round(hx + dx * 16), round(hy + dy * 16), z + h - 30), light=power, spawnflags=3, _color=RGB[col])
 
 
 def build(m, terrain):
@@ -113,28 +128,50 @@ def build(m, terrain):
     for x, y, dx, dy in ((c[0] - e, c[1] - e, 1, 1), (c[2] + e, c[1] - e, -1, 1), (c[0] - e, c[3] + e, 1, -1), (c[2] + e, c[3] + e, -1, -1),
                          (c[0] - e, 400, 1, 0), (c[2] + e, 400, -1, 0), (0, c[3] + e, 0, -1), (-900, c[1] - e, 0, 1), (900, c[1] - e, 0, 1)):
         mast(m, x, y, 0, dx, dy, 1100, 340)
-    # road lamps every ~900 units on alternating sides
+    # road lamps every ~900 units on alternating sides, on the verge, arm towards the road
+    def road(x, y):
+        d, i = terrain.tree.query([x, y])
+        return d, terrain.pts[i]
+
+    def beside(x, y, ux, uy):
+        """Move out along (ux, uy) until the foot stands just off the carriageway."""
+        for k in range(L.ROAD_HALF + 24, L.ROAD_HALF + 90, 4):
+            px, py = round(x + ux * k), round(y + uy * k)
+            d, q = road(px, py)
+            if L.ROAD_HALF + 20 <= d <= L.ROAD_HALF + 70:
+                return px, py, q[0] - px, q[1] - py
+        return None
+
     for name, pts in terrain.roads.items():
         acc, side, nxt = 0.0, 1, 500.0
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            seg = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+            seg = math.hypot(bx - ax, by - ay)
             acc += seg
             if acc < nxt or seg == 0:
                 continue
-            nxt = acc + 950
-            side = -side
             tx, ty = (bx - ax) / seg, (by - ay) / seg
-            px, py = round(bx - ty * side * (L.ROAD_HALF + 40)), round(by + tx * side * (L.ROAD_HALF + 40))
+            f = beside(bx, by, ty * side, -tx * side) or beside(bx, by, -ty * side, tx * side)
+            if f is None:
+                continue                                    # junction: try the next road point
+            px, py, dx, dy = f
             if c[0] - 420 < px < c[2] + 420 and c[1] - 420 < py < c[3] + 420:
                 continue
-            if any((px - q[0]) ** 2 + (py - q[1]) ** 2 < 500 ** 2 for q in L.SPAWN.values()):
+            if any(math.hypot(px - q[0], py - q[1]) < 620 for q in L.SPAWN.values()):
                 continue
-            if terrain.tree.query([px, py])[0] < L.ROAD_HALF + 10:
+            if any(math.hypot(px - q[0], py - q[1]) < 500 for q in MASTS):
                 continue
-            dx, dy = ty * side, -tx * side
-            d2 = (int(round(dx)), 0) if abs(dx) > abs(dy) else (0, int(round(dy)))
-            mast(m, px, py, round(terrain.z_at(px, py)), d2[0], d2[1], 620, 260)
+            nxt, side = acc + 950, -side
+            mast(m, px, py, round(terrain.z_at(px, py)), dx, dy, 620, 260)
+    # spawns: two lamps at the edge of the paved area, off the road, facing the middle
     for k, (sx, sy) in L.SPAWN.items():
-        z = round(terrain.spawn_z[k])
-        for dx, dy in ((-1, 1), (1, -1)):
-            mast(m, round(sx + 300 * dx), round(sy + 300 * dy), z, -dx, 0, 900, 300, "light_white" if k == "SW" else "light_yellow")
+        spots = []
+        for deg in range(0, 360, 10):
+            ux, uy = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+            px, py = round(sx + 370 * ux), round(sy + 370 * uy)
+            if road(px, py)[0] < L.ROAD_HALF + 24 or (k == "SW" and math.hypot(px - sx + 60, py - sy - 330) < 170) \
+                    or max(abs(px), abs(py)) > L.PLAY - 250 or (k == "SE" and abs(py - sy) < 230 and px > sx):
+                continue
+            spots.append((ux, uy, px, py))
+        a, b = min(((a, b) for a in spots for b in spots), key=lambda q: q[0][0] * q[1][0] + q[0][1] * q[1][1])
+        for ux, uy, px, py in (a, b):
+            mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 900, 300, "light_white" if k == "SW" else "light_yellow")

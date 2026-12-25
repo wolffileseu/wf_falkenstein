@@ -10,7 +10,7 @@ import layout as L
 import terrain as terr
 from building import HOF2
 from gameplay import CLIP, D, ORG, TRIG, P, Tex, Z, at, lb, slide, toi
-from mapfmt import box
+from mapfmt import CAULK, box, hull
 from mats import *
 
 YARD = [(760, 820), (760, 500), (750, 180), (640, -140), (420, -440), (170, -720), (20, -1010), (0, -1330), (90, -1640)]
@@ -46,9 +46,29 @@ def segments():
     return next(i for i, p in enumerate(mid) if p[0] > L.PORTAL_X - 100)
 
 
-def build(m, t):
+def road_z(t, p):
+    """Road height; beyond the tunnel mouth the terrain is the hill above the tunnel."""
+    return t.spawn_z["SE"] if p[0] > L.SPAWN["SE"][0] else t.z_at(*p)
+
+
+def spline(t):
+    """Main and control points with heights. The control heights are fitted so that
+    the curve between two main points follows the road surface."""
     mid, ctl = nodes()
-    g = lambda p: (round(p[0]), round(p[1]), round(t.z_at(*p)) + 1)
+    P = [np.array([*p, road_z(t, p)]) for p in mid]
+    C = []
+    s = np.linspace(0.1, 0.9, 17)
+    for a, c, b in zip(P, ctl, P[1:]):
+        xy = [(1 - q) ** 2 * a[:2] + 2 * q * (1 - q) * c + q * q * b[:2] for q in s]
+        w = 2 * s * (1 - s)
+        rest = np.array([road_z(t, p) for p in xy]) - (1 - s) ** 2 * a[2] - s * s * b[2]
+        C.append(np.array([*c, (w * rest).sum() / (w * w).sum()]))
+    return P, C
+
+
+def build(m, t):
+    mid, ctl = spline(t)
+    g = lambda p: (round(p[0]), round(p[1]), round(p[2]) + 1)
     for i, p in enumerate(mid):
         k = dict(target=f"wftr_{i + 1}", control=f"wftc_{i}") if i + 1 < len(mid) else {}
         m.ent("info_train_spline_main", origin=g(p), targetname=f"wftr_{i}", **k)
@@ -91,9 +111,9 @@ def hall(m):
     z = Z[2]
     v = Tex(P + "door_security", fit=(1, 1))
     slide(m, "hof_door", [lb(a + 5, 1002, z, a + 15, 1106, z + D, {"e": v, "w": v, "*": METAL_L})], 90, axis_only=False, key=-1, wait=-1, speed=60)
-    px = c - 60
+    px = c - 46                               # items need 18 units of free space around them
     for i, y in enumerate((860, 1050, 1240)):
-        m.add(lb(px - 10, y - 32, z, px + 10, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
+        m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
         m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=PLAQUE_MODEL)
         m.ent("misc_commandmap_marker", origin=at(px, y, z + 60), targetname=f"plaque_{i + 1}_mcm", scriptname=f"plaque_{i + 1}_mcm")
     toi(m, "hof_toi", "plaque_2_mcm", lb(px - 160, 780, z, px + 30, 1320, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
@@ -104,13 +124,21 @@ def hall(m):
 def portal(m, t):
     """Road tunnel to the next village in the south-east corner."""
     x, cy, z = L.PORTAL_X, round(L.SPAWN["SE"][1]), round(t.spawn_z["SE"])
-    e, hw, h = x + 210, 170, 248
+    e, hw, h = x + L.PORTAL_LEN, 170, 248
     m.add(box(x, cy - 420, z - 60, e, cy - hw, z + 350, CONC, True), box(x, cy + hw, z - 60, e, cy + 420, z + 350, CONC, True),
           box(x, cy - hw, z + h, e, cy + hw, z + 350, CONC, True), box(x - 8, cy - hw - 24, z - 20, x, cy - hw, z + h + 24, METAL_L, True),
           box(x - 8, cy + hw, z - 20, x, cy + hw + 24, z + h + 24, METAL_L, True), box(x - 8, cy - hw, z + h, x, cy + hw, z + h + 24, HAZARD, True),
-          box(e - 8, cy - hw, z - 20, e, cy + hw, z + h, METAL, True), box(x + 60, cy - hw, z - 20, x + 68, cy + hw, z + h, CLIP, True))
+          box(e - 8, cy - hw, z - 20, e, cy + hw, z + h, {"w": T("village_view", fit=(1, 1)), "*": CAULK}, True), box(x + 60, cy - hw, z - 20, x + 68, cy + hw, z + h, CLIP, True))
+    m.add(box(x, cy - 440, z + 350, x + 8, cy + 440, L.SKY_TOP, CLIP, True))
+    # hillside over the tunnel tube
+    up = max(z + 420, round(min(t.z_at(e + 128, cy), t.z_at(e, cy - 420), t.z_at(e, cy + 420))))
+    m.add(hull([(a, b, c) for a, b, c in [(x, cy - 420, z + 350), (x, cy + 420, z + 350), (e, cy - 420, z + 350), (e, cy + 420, z + 350),
+                                          (e, cy - 420, up), (e, cy + 420, up)]], T("rock", 1.5), True))
+    for dx in (120, 330):
+        m.add(box(x + dx - 30, cy - 8, z + h - 6, x + dx + 30, cy + 8, z + h, {"b": T("light_yellow", fit=(1, 1)), "*": METAL_L}, True))
+        m.ent("light", origin=(x + dx, cy, z + h - 30), light=300 if dx < 200 else 150, spawnflags=3, _color="1 0.78 0.42")
     # town exit sign: this village crossed out, the next one ahead
-    sx, sy = x - 260, cy + 250
+    sx, sy = x - 330, cy + 225
     sz = round(t.z_at(sx, sy))
     s = Tex(P + "sign_village", fit=(1, 1))
     m.add(box(sx, sy - 80, sz + 56, sx + 4, sy + 80, sz + 176, {"w": s, "*": METAL_L}, True),

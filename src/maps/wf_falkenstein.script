@@ -49,7 +49,7 @@ game_manager
 		setstate plaque_2_mcm invisible
 		setstate plaque_3_mcm invisible
 		wait 3000
-		wm_announce "wf_falkenstein version a03"
+		wm_announce "wf_falkenstein version a04"
 	}
 
 	trigger perimeter_open
@@ -201,27 +201,115 @@ uplink_clock
 {
 	spawn
 	{
-		wait 50
+		wait 400
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
 	}
 
 	trigger start
 	{
 		wm_announce "Uplink established! Transmission completes in 60 seconds."
-		wait 30000
+		setstate term_p0 default
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
+		wait 10000
+		setstate term_p0 invisible
+		setstate term_p1 default
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
+		wait 10000
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 default
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
+		wait 10000
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 default
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
 		wm_announce "Transmission: 30 seconds remaining."
-		wait 15000
+		wait 10000
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 default
+		setstate term_p5 invisible
+		setstate term_done invisible
+		wait 5000
 		wm_announce "Transmission: 15 seconds remaining."
 		wait 5000
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 default
+		setstate term_done invisible
 		wm_announce "Transmission: 10 seconds remaining."
 		wait 5000
 		wm_announce "Transmission: 5 seconds remaining."
 		wait 5000
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done default
 		trigger game_manager transmission_done
 	}
 
 	trigger stop
 	{
 		wait 100
+	}
+}
+
+cctv_clock
+{
+	spawn
+	{
+		wait 1500
+		setstate cctv_2 invisible
+		setstate cctv_3 invisible
+		setstate cctv_4 invisible
+		trigger cctv_clock loop
+	}
+
+	trigger loop
+	{
+		wait 6000
+		setstate cctv_1 invisible
+		setstate cctv_2 default
+		wait 6000
+		setstate cctv_2 invisible
+		setstate cctv_3 default
+		wait 6000
+		setstate cctv_3 invisible
+		setstate cctv_4 default
+		wait 6000
+		setstate cctv_4 invisible
+		setstate cctv_1 default
+		trigger cctv_clock loop
 	}
 }
 
@@ -375,6 +463,13 @@ uplink_terminal
 	death
 	{
 		setstate uplink_deliver invisible
+		setstate term_p0 invisible
+		setstate term_p1 invisible
+		setstate term_p2 invisible
+		setstate term_p3 invisible
+		setstate term_p4 invisible
+		setstate term_p5 invisible
+		setstate term_done invisible
 		trigger game_manager terminal_down
 	}
 }

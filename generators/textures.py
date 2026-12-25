@@ -575,18 +575,215 @@ def power_panel():
     return painted(i, f)
 
 
-@tex
-def terminal():
+def term_face(rows, frac=None, tick=0):
+    """Terminal screen; frac draws the progress bar, tick moves its highlight."""
     i = metal("#30353b", 216, 256, 256, 0.03)
 
     def f(d, im):
         d.rectangle((12, 12, 243, 190), fill="#04120a", outline="#7d868f", width=4)
-        rows = ["UPLINK TERMINAL", "DISH ......... LOCKED ON", "CARRIER ...... OK", "TAPE DRIVE ... EMPTY", "", "INSERT MASTER TAPES"]
-        for k, r in enumerate(rows):
-            text(d, (24, 34 + k * 26), r, 15, "#40f080" if k != 5 else "#ffd040", "lm")
+        for k, (r, c) in enumerate(rows):
+            text(d, (24, 34 + k * 24), r, 15, c, "lm")
+        if frac is not None:
+            d.rectangle((24, 142, 232, 176), outline="#40f080", width=2)
+            w = int(200 * frac)
+            for x in range(0, w, 10):
+                d.rectangle((28 + x, 146, 28 + min(x + 7, w), 172), fill="#c8ffd8" if (x // 10 + tick) % 4 == 0 else "#28c060")
+            text(d, (232, 130), f"{int(frac * 100)} %", 17, "#c8ffd8", "rm")
         d.rectangle((40, 206, 216, 240), fill="#0a0b0c", outline="#b0b7be", width=3)
-        d.rectangle((50, 218, 206, 226), fill="#000000")
+        d.rectangle((50, 218, 206, 226), fill="#000000" if frac is None else "#20d060")
     return painted(i, f)
+
+
+GR, YE = "#40f080", "#ffd040"
+
+
+def term_idle(on):
+    return term_face([("UPLINK TERMINAL", GR), ("DISH ......... LOCKED ON", GR), ("CARRIER ...... OK", GR), ("TAPE DRIVE ... EMPTY", GR), ("", GR),
+                      ("> INSERT MASTER TAPES <" if on else "", YE)])
+
+
+@tex
+def terminal():
+    return term_idle(True)
+
+
+@tex
+def terminal_b():
+    return term_idle(False)
+
+
+def _progress(n, t):
+    dots = "." * (t % 4)
+    return lambda: term_face([("UPLINK TERMINAL", GR), (f"SENDING TAPE {n // 2 + 1} OF 3 {dots}", YE), ("CARRIER ...... OK", GR), (f"BLOCK {n * 1712 + t * 37 + 208:06d}", GR)],
+                             n / 6 + 0.02 + t * 0.035, t)
+
+
+for _n in range(6):
+    for _t in range(4):
+        REG[f"term_p{_n}" + (f"_{_t}" if _t else "")] = _progress(_n, _t)
+
+
+@tex
+def term_done():
+    return term_face([("UPLINK TERMINAL", GR), ("", GR), ("TRANSMISSION COMPLETE", "#c8ffd8"), ("ALL TAPES RECEIVED", GR)], 1.0)
+
+
+@tex
+def bypass_box():
+    """Improvised box the engineer wires to the card reader."""
+    i = metal("#c9a50a", 88, 128, 128, 0.05)
+
+    def f(d, im):
+        d.rectangle((6, 6, 121, 121), outline="#2a2a28", width=4)
+        d.rectangle((16, 16, 112, 48), fill="#0b1512", outline="#111111", width=2)
+        text(d, (64, 32), "BYPASS", 20, "#30ff70")
+        for k, c in enumerate(("#e03020", "#30a0ff", "#f0d020", "#30c050")):
+            d.ellipse((20 + k * 24, 60, 36 + k * 24, 76), fill="#1a1a1a", outline="#666666")
+            d.line([(28 + k * 24, 68), (22 + k * 26, 96), (30 + k * 22, 127)], fill=c, width=5)
+    return painted(i, f)
+
+
+@tex
+def cctv_live():
+    """Overlay on the live picture: scan lines, dark edge, REC mark (with alpha)."""
+    w, h = 512, 320
+    a = np.zeros((h, w))
+    a[::4] = 0.22
+    yy, xx = np.mgrid[:h, :w]
+    a = np.clip(a + 0.6 * np.clip(np.maximum(abs(xx - w / 2) / (w / 2), abs(yy - h / 2) / (h / 2)) - 0.86, 0, 1) / 0.14, 0, 1)
+    im = Image.new("L", (w, h))
+    d = ImageDraw.Draw(im)
+    d.ellipse((28, 26, 44, 42), fill=255)
+    text(d, (54, 34), "LIVE", 22, 255, "lm")
+    t = np.asarray(im) / 255.0
+    rgb = np.stack([t * 1.0, t * 0.15, t * 0.1], -1)
+    return np.dstack([rgb, np.maximum(a, t)])
+
+
+@tex
+def cctv_static():
+    n = np.random.default_rng(5).random((128, 256))
+    return np.dstack([n * 0.35, n * 0.4, n * 0.45])
+
+
+def _label(n, s):
+    def f(d, im):
+        text(d, (128, 16), f"CAM {n}  {s}", 19, "#ffd040")
+    return lambda: painted(flat(256, 32, "#101418"), f)
+
+
+for _n, _s in enumerate(("MAIN GATE", "EAST YARD", "REAR FENCE", "ROOF UPLINK"), 1):
+    REG[f"cctv_label_{_n}"] = _label(_n, _s)
+
+
+@tex
+def mon_status():
+    def f(d, im):
+        d.rectangle((3, 3, 252, 188), outline="#2a5060", width=2)
+        text(d, (128, 20), "SITE STATUS", 18, "#a0e0ff")
+        for k, (r, c) in enumerate((("MAIN GATE", "#28e060"), ("REAR FENCE", "#28e060"), ("MANTRAP", "#28e060"), ("TAPE VAULT", "#ff4030"), ("UPLINK", "#ffd040"), ("COOLING", "#28e060"))):
+            text(d, (18, 48 + k * 23), r, 15, "#c0d8e0", "lm")
+            d.rectangle((196, 41 + k * 23, 236, 55 + k * 23), fill=c)
+    return painted(flat(256, 192, "#06141c"), f)
+
+
+@tex
+def mon_log():
+    rng = np.random.default_rng(9)
+
+    def f(d, im):
+        d.rectangle((3, 3, 252, 188), outline="#204828", width=2)
+        rows = ("DOOR SEC-N CLOSED", "BADGE 0417 OK", "MOTION STRIP WEST", "PATROL CHECK-IN", "BADGE 0032 DENIED", "RAIN SENSOR ON", "DISH AZ 192.2", "UPS LOAD 61 %")
+        for k, r in enumerate(rows):
+            text(d, (12, 18 + k * 22), f"02:{10 + k * 5:02d}  {r}", 14, "#ff6050" if "DENIED" in r else "#50e080", "lm")
+    return painted(flat(256, 192, "#04100a"), f)
+
+
+@tex
+def village_view():
+    """The next village at night, seen from the far end of the road tunnel."""
+    from PIL import ImageFilter
+    W, H = 2048, 1024
+    rng = np.random.default_rng(42)
+    yy, xx = np.mgrid[:H, :W] / np.array([H, W])[:, None, None]
+    sky = np.stack([0.03 + 0.13 * yy ** 2, 0.05 + 0.19 * yy ** 2, 0.12 + 0.30 * yy ** 2], -1)
+    moon = np.hypot((xx - 0.27) * 2, yy - 0.17)
+    sky += (np.exp(-moon / 0.10) * 0.45)[..., None] * np.array([0.8, 0.9, 1.0])
+    clouds = np.clip(noise(W // 4, H // 4, 1.9, 77), 0, 1).repeat(4, 0).repeat(4, 1)
+    sky = sky * (1 - 0.35 * clouds[..., None]) + clouds[..., None] * 0.035
+    im = Image.fromarray((np.clip(sky, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    for _ in range(260):
+        x, y = rng.integers(0, W), int(H * 0.45 * rng.random() ** 1.3)
+        b = int(rng.integers(90, 220))
+        d.ellipse((x, y, x + 2, y + 2), fill=(b, b, min(255, b + 25)))
+    d.ellipse((0.27 * W - 44, 0.17 * H - 44, 0.27 * W + 44, 0.17 * H + 44), fill="#e8eefa")
+
+    def ridge(base, amp, seed, col):
+        r = np.random.default_rng(seed)
+        x = np.arange(W + 1)
+        y = base * H + sum(amp * H / k ** 1.1 * np.sin(x / W * k * 6.28 + r.random() * 6.28) for k in (1, 2, 3, 5, 9, 17, 31))
+        d.polygon([(0, H), *zip(x.tolist(), y.tolist()), (W, H)], fill=col)
+    ridge(0.40, 0.055, 1, "#1c2a44")
+    ridge(0.50, 0.040, 2, "#142036")
+    ridge(0.58, 0.022, 3, "#0f1a26")
+    # valley floor and the road winding towards the village
+    d.rectangle((0, 0.655 * H, W, H), fill="#0c1512")
+    edge = [(0.5 + 0.045 * np.sin(t * 5.2) * (1 - t), 1 - 0.35 * (1 - (1 - t) ** 1.8), 0.17 * (1 - t) ** 1.7 + 0.004) for t in np.linspace(0, 1, 60)]
+    d.polygon([((c - w) * W, y * H) for c, y, w in edge] + [((c + w) * W, y * H) for c, y, w in edge[::-1]], fill="#2a2d33")
+    for k in range(0, 58, 3):
+        (c0, y0, w0), (c1, y1, w1) = edge[k], edge[k + 1]
+        d.polygon([((c0 - w0 * .03) * W, y0 * H), ((c0 + w0 * .03) * W, y0 * H), ((c1 + w1 * .03) * W, y1 * H), ((c1 - w1 * .03) * W, y1 * H)], fill="#8d8f88")
+    glow = Image.new("RGB", (W, H))
+    g = ImageDraw.Draw(glow)
+
+    def lamp_at(x, y, r, c="#ffca70"):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+        g.ellipse((x - 5 * r, y - 5 * r, x + 5 * r, y + 5 * r), fill="#7a5218")
+
+    def house(x, y, w, h, roof):
+        wall_c = ("#3a3733", "#2f3034", "#40382f")[int(rng.integers(3))]
+        d.rectangle((x, y - h, x + w, y), fill=wall_c)
+        d.polygon([(x - w * .08, y - h), (x + w / 2, y - h - roof), (x + w * 1.08, y - h)], fill="#1a1315")
+        n = max(2, int(w // 22))
+        for i in range(n):
+            for j in range(max(1, int(h // 26))):
+                if rng.random() < 0.62:
+                    a, b = x + (i + 0.3) * w / n, y - h + 7 + j * 24
+                    d.rectangle((a, b, a + 0.42 * w / n, b + 11), fill="#ffd27a" if rng.random() < .8 else "#ffeec0")
+                    g.rectangle((a - 5, b - 5, a + 15, b + 16), fill="#6a4614")
+    # rows of houses, the far ones first
+    for y, n, s in ((0.655, 24, 0.55), (0.675, 17, 0.8), (0.70, 11, 1.1)):
+        for i in range(n):
+            x = W * (0.20 + 0.60 * (i + 0.5 * rng.random()) / n)
+            if abs(x / W + 0.02 - 0.5) < 0.028 and y > 0.66:
+                continue
+            w = s * float(rng.integers(46, 80))
+            house(x, y * H, w, s * float(rng.integers(34, 62)), s * float(rng.integers(24, 40)))
+    # church on the hill side of the village
+    cx, cy = 0.585 * W, 0.665 * H
+    house(cx, cy, 120, 62, 52)
+    d.rectangle((cx - 40, cy - 165, cx + 6, cy), fill="#3b3a3e")
+    d.polygon([(cx - 46, cy - 165), (cx - 17, cy - 285), (cx + 12, cy - 165)], fill="#1c1a22")
+    d.line([(cx - 17, cy - 312), (cx - 17, cy - 283)], fill="#b8b8a8", width=3)
+    d.line([(cx - 26, cy - 303), (cx - 8, cy - 303)], fill="#b8b8a8", width=3)
+    d.ellipse((cx - 31, cy - 148, cx - 3, cy - 120), fill="#ffe7a8")
+    d.rectangle((cx - 25, cy - 100, cx - 9, cy - 66), fill="#ffc860")
+    # street lamps along the road
+    for k in range(6, 58, 5):
+        c, y, w = edge[k]
+        for sgn in (-1, 1):
+            hh = 0.30 * w * W + 8
+            x = (c + sgn * w * 1.25) * W
+            d.line([(x, y * H), (x, y * H - hh)], fill="#4a4d50", width=max(1, int(w * 36)))
+            lamp_at(x, y * H - hh, max(2, w * 42))
+    out = np.asarray(im) / 255.0 + np.asarray(glow.filter(ImageFilter.GaussianBlur(16))) / 255.0 * 0.9
+    mist = np.exp(-((yy - 0.655) / 0.045) ** 2) * 0.16
+    out = out * (1 - mist[..., None]) + mist[..., None] * np.array([0.42, 0.46, 0.58])
+    # the tunnel opening is 340 x 268: keep the middle part so that nothing gets squeezed
+    out = out[:, int(W * 0.18):int(W * 0.82)]
+    im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((1024, 512), Image.LANCZOS)
+    return np.asarray(im) / 255.0
 
 
 @tex

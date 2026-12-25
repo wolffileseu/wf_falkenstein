@@ -36,7 +36,7 @@ def shoot(job):
         # Repeating the command cancels the push that follows a teleport.
         for _ in range(4):
             lines += [f"setviewpos {x} {y} {z} {pitch} {yaw} 0 1", "wait 3"]
-        lines += [f"screenshotJPEG {c['name']}", "wait 3"]
+        lines += [f"wait {c.get('pause', 1)}", f"screenshotJPEG {c['name']}", "wait 3"]
     H = home(f"client{idx}")
     cfg = H / "legacy" / "wfshots.cfg"
     cfg.parent.mkdir(parents=True, exist_ok=True)

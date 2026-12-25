@@ -3,7 +3,7 @@
 A tiny helper language keeps the script readable: every entity is a dict of
 events, every event a list of commands."""
 import layout as L
-from gameplay import BASE, NOC, OUT_N, OUT_S, SW, TOP
+from gameplay import SCREENS, BASE, NOC, OUT_N, OUT_S, SW, TOP
 from mapfmt import ROOT
 from truck import MODEL, segments
 
@@ -74,13 +74,26 @@ E["game_manager"] = {
                        say("The Hall of Fame is open! Carry the three plaques to the Truck in the yard.")],
     "trigger truck_escaped": [*status(8, 1, 2), "wm_setwinner 1", say("The Truck is through the tunnel. Next stop: the next village!"), "wait 1500", "wm_endround"],
 }
+def screen(n=None):
+    """Show one state of the terminal screen (None: the idle picture)."""
+    return [f"setstate {q} {'default' if q == n else 'invisible'}" for q in SCREENS]
+
+
 E["uplink_clock"] = {
-    "spawn": ["wait 50"],
-    "trigger start": [say("Uplink established! Transmission completes in 60 seconds."), "wait 30000", say("Transmission: 30 seconds remaining."), "wait 15000",
-                      say("Transmission: 15 seconds remaining."), "wait 5000", say("Transmission: 10 seconds remaining."), "wait 5000",
-                      say("Transmission: 5 seconds remaining."), "wait 5000", "trigger game_manager transmission_done"],
+    "spawn": ["wait 400", *screen()],
+    # six progress pictures, ten seconds each
+    "trigger start": [say("Uplink established! Transmission completes in 60 seconds."), *screen("term_p0"), "wait 10000", *screen("term_p1"),
+                      "wait 10000", *screen("term_p2"), "wait 10000", *screen("term_p3"), say("Transmission: 30 seconds remaining."),
+                      "wait 10000", *screen("term_p4"), "wait 5000", say("Transmission: 15 seconds remaining."),
+                      "wait 5000", *screen("term_p5"), say("Transmission: 10 seconds remaining."), "wait 5000",
+                      say("Transmission: 5 seconds remaining."), "wait 5000", *screen("term_done"), "trigger game_manager transmission_done"],
     # The wait keeps this event alive long enough to replace the running countdown.
     "trigger stop": ["wait 100"],
+}
+# --- surveillance: the big monitor in the Security Center switches every 6 seconds ---
+E["cctv_clock"] = {
+    "spawn": ["wait 1500", *[f"setstate cctv_{i} invisible" for i in range(2, 5)], "trigger cctv_clock loop"],
+    "trigger loop": [q for i in range(1, 5) for q in ("wait 6000", f"setstate cctv_{i} invisible", f"setstate cctv_{i % 4 + 1} default")] + ["trigger cctv_clock loop"],
 }
 # --- stage 1 ---
 E["main_gate"] = {"spawn": ["wait 200", "constructible_class 3"],
@@ -115,7 +128,7 @@ E["uplink_deliver"] = {"death": ["trigger game_manager tapes_delivered"]}
 E["uplink_terminal"] = {
     "spawn": ["wait 200", "constructible_class 3"],
     "built final": ["setstate uplink_deliver default", "trigger game_manager terminal_up"],
-    "death": ["setstate uplink_deliver invisible", "trigger game_manager terminal_down"],
+    "death": ["setstate uplink_deliver invisible", *screen(), "trigger game_manager terminal_down"],
 }
 # --- secondary: power distribution ---
 E["power"] = {"spawn": ["wait 200", "constructible_class 3"],
