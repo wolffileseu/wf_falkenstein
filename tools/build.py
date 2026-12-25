@@ -21,6 +21,8 @@ if "gen" in steps:
     subprocess.run([sys.executable, str(ROOT / "generators" / gen)], check=True)
     if a.map == MAPNAME:
         subprocess.run([sys.executable, str(ROOT / "generators" / "shaders.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "generators" / "mapscript.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "generators" / "commandmap.py")], check=True)
 stage_assets()
 if a.map == "wf_testbox":
     sync_tree(mapdir, GAME / "maps")

@@ -457,6 +457,123 @@ for _n, _c in (("light_white", "#ffffff"), ("light_cold", "#bfe6ff"), ("light_ho
     REG[_n] = (lambda c: lambda: lamp(c))(_c)
 
 
+def text(d, xy, s, size, fill, anchor="mm"):
+    d.text(xy, s, fill=fill, font=ImageFont.load_default(size), anchor=anchor)
+
+
+def painted(base, fn):
+    """Draw on a float image with PIL and return it as float again."""
+    im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8))
+    fn(ImageDraw.Draw(im), im)
+    return np.asarray(im) / 255.0
+
+
+@tex
+def gate():
+    i = metal("#4b545f", 200, 512, 512, 0.05)
+    m = lines(512, 512, range(0, 512, 64), (), 3, 0.4, 0.25)
+    m[:, :18] = m[:, -18:] = 1.2
+    m[:18] = m[-18:] = 1.2
+    i = mul(mul(i, m), dirt_down(512, 512, 201, 0.35))
+    h = hazard()
+    i[400:448, 18:-18] = np.tile(h, (1, 2, 1))[:48, 18:-18] * 0.85
+
+    def f(d, im):
+        d.rectangle((150, 150, 362, 262), fill="#d8d8d4", outline="#b01414", width=8)
+        text(d, (256, 185), "RESTRICTED AREA", 22, "#b01414")
+        text(d, (256, 220), "SPERRBEREICH", 26, "#222222")
+    return painted(i, f)
+
+
+@tex
+def door_security():
+    i = metal("#6a727b", 204, 256, 512, 0.05)
+    m = np.ones((512, 256))
+    for y in range(0, 512, 128):
+        m[y:y + 4] = 0.5
+        m[y + 4:y + 6] = 1.25
+    m[:, :8] = m[:, -8:] = 0.55
+    i = mul(i, m)
+    i[232:280] = np.asarray(hazard())[:48]
+
+    def f(d, im):
+        d.rectangle((168, 300, 222, 372), fill="#22262b", outline="#9aa2aa", width=2)
+        d.rectangle((178, 310, 212, 322), fill="#e02018")
+        for a in range(3):
+            for b in range(3):
+                d.rectangle((179 + a * 12, 330 + b * 12, 187 + a * 12, 338 + b * 12), fill="#8d959c")
+        for x in (20, 236):
+            for y in (20, 148, 276, 404, 492):
+                d.ellipse((x - 5, y - 5, x + 5, y + 5), fill="#3d434a", outline="#a0a7ae")
+    return painted(i, f)
+
+
+def reader_face(ok):
+    i = metal("#2b3036", 208, 128, 256, 0.03)
+
+    def f(d, im):
+        d.rectangle((3, 3, 124, 252), outline="#7d868f", width=3)
+        c = "#28e060" if ok else "#ff2a18"
+        d.rectangle((18, 18, 110, 62), fill="#0b1512", outline=c, width=2)
+        text(d, (64, 40), "OPEN" if ok else "LOCKED", 22, c)
+        d.rectangle((18, 80, 110, 88), fill="#050505", outline="#69727b")
+        for a in range(3):
+            for b in range(4):
+                d.rectangle((22 + a * 30, 110 + b * 32, 44 + a * 30, 134 + b * 32), fill="#79828b", outline="#1a1d20")
+    return painted(i, f)
+
+
+@tex
+def reader():
+    return reader_face(False)
+
+
+@tex
+def reader_hacked():
+    i = reader_face(True)
+
+    def f(d, im):
+        rng = np.random.default_rng(3)
+        for c in ("#e03020", "#30a0ff", "#f0d020", "#30c050"):
+            y = rng.integers(90, 240)
+            d.line([(0, y), (40, y + rng.integers(-30, 30)), (84, y + rng.integers(-30, 30)), (128, y + rng.integers(-30, 30))], fill=c, width=5)
+    return painted(i, f)
+
+
+@tex
+def power_panel():
+    i = metal("#59626b", 212, 512, 512, 0.04)
+
+    def f(d, im):
+        for k in range(2):
+            x = k * 256
+            d.rectangle((x + 8, 10, x + 248, 500), outline="#23272b", width=5)
+            d.polygon([(x + 128, 40), (x + 178, 126), (x + 78, 126)], fill="#f2c500", outline="#111111")
+            d.line([(x + 134, 62), (x + 118, 92), (x + 138, 90), (x + 122, 118)], fill="#111111", width=6)
+            for r in range(3):
+                for c in range(4):
+                    a, b = x + 30 + c * 52, 160 + r * 76
+                    d.rectangle((a, b, a + 36, b + 54), fill="#1e2226", outline="#9aa2aa")
+                    d.rectangle((a + 12, b + 8, a + 24, b + 30), fill="#d02018" if (r + c + k) % 3 else "#20b048")
+            text(d, (x + 128, 440), "SECURITY POWER", 24, "#e6e6e0")
+            text(d, (x + 128, 470), f"FEED {'AB'[k]}", 20, "#f2c500")
+    return painted(i, f)
+
+
+@tex
+def terminal():
+    i = metal("#30353b", 216, 256, 256, 0.03)
+
+    def f(d, im):
+        d.rectangle((12, 12, 243, 190), fill="#04120a", outline="#7d868f", width=4)
+        rows = ["UPLINK TERMINAL", "DISH ......... LOCKED ON", "CARRIER ...... OK", "TAPE DRIVE ... EMPTY", "", "INSERT MASTER TAPES"]
+        for k, r in enumerate(rows):
+            text(d, (24, 34 + k * 26), r, 15, "#40f080" if k != 5 else "#ffd040", "lm")
+        d.rectangle((40, 206, 216, 240), fill="#0a0b0c", outline="#b0b7be", width=3)
+        d.rectangle((50, 218, 206, 226), fill="#000000")
+    return painted(i, f)
+
+
 @tex
 def sky_clouds():
     n = np.clip(noise(512, 512, 1.9, 170) * 0.5 + 0.45 + 0.12 * noise(512, 512, 1.0, 171), 0, 1)

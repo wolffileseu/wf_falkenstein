@@ -27,7 +27,8 @@ for n in ("ext_concrete", "ext_plinth", "ext_trim", "int_wall", "int_white", "in
     lit(n)
 lit("floor_carpet", "carpetsteps")
 lit("roof_felt", "roofsteps")
-for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead"):
+for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
+          "reader_hacked", "power_panel", "terminal"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
     lit(n, "woodsteps")
@@ -72,6 +73,11 @@ sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm 
    "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
    "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
 sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.05 0.06 0.085 ) 9500")
+
+# command map (limbo menu and compass)
+for suffix, mode in (("automap", ("depthFunc equal", "rgbGen identity")), ("trans", ("blendfunc blend", "rgbGen identity", "alphaGen vertex"))):
+    out.append("\n".join([f"levelshots/wf_falkenstein_cc_{suffix}", "{", "\tnopicmip", "\tnocompress", "\tnomipmaps", "\t{",
+                          "\t\tclampmap levelshots/wf_falkenstein_cc.tga", *("\t\t" + l for l in mode), "\t}", "}"]))
 
 try:
     import shaders_extra

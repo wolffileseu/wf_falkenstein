@@ -66,6 +66,19 @@ def home(name):
     return h
 
 
+def run_client(cmd, homedir, log, timeout):
+    """Run the graphical client. It writes nothing to stdout, so its own console
+    log is evaluated; the old one is removed first."""
+    con = homedir / "legacy" / "etconsole.log"
+    con.unlink(missing_ok=True)
+    rc, _ = run_logged(cmd, log, timeout=timeout, cwd=ETDIR)
+    text = con.read_text("utf-8", "replace") if con.exists() else ""
+    (LOGS / log).write_text(text, encoding="utf-8")
+    if not text:
+        sys.exit("client wrote no console log")
+    return rc, text
+
+
 def engine_args(homedir):
     return ["+set", "fs_basepath", ETDIR, "+set", "fs_homepath", homedir, "+set", "sv_pure", "0",
             "+set", "logfile", "2", "+set", "com_introplayed", "1", "+set", "com_hunkmegs", "512"]

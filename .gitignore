@@ -10,3 +10,5 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+dist/*_preview.pk3

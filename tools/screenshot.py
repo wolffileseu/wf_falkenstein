@@ -44,11 +44,11 @@ def shoot(job):
     shots = H / "legacy" / "screenshots"
     for c in part:
         (shots / f"{c['name']}.jpg").unlink(missing_ok=True)
-    rc, log = run_logged([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1",
+    rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1",
                           "+set", "r_customwidth", w, "+set", "r_customheight", h, "+set", "s_initsound", "0",
                           "+set", "r_picmip", "0", "+set", "com_maxfps", "60", "+set", "g_gametype", "2",
                           "+set", "net_port", str(27960 + idx), "+set", "r_ext_texture_filter_anisotropic", "1", "+set", "r_lodbias", "-2",
-                          "+devmap", a.map, "+exec", "wfshots.cfg"], f"{a.map}_client{idx}.log", timeout=100, cwd=ETDIR)
+                          "+devmap", a.map, "+exec", "wfshots.cfg"], H, f"{a.map}_client{idx}.log", timeout=100)
     done = 0
     for c in part:
         p = shots / f"{c['name']}.jpg"
@@ -64,7 +64,7 @@ with ThreadPoolExecutor(jobs) as ex:
 done = sum(r[0] for r in res)
 log = "\n".join(r[2] for r in res)
 print(f"{done}/{len(cams)} screenshots in {out.relative_to(ROOT)} (exit {[r[1] for r in res]})")
-for l in list(dict.fromkeys(l for l in log.splitlines() if re.search(r"couldn't find|warning|error|missing", l, re.I)))[:15]:
+for l in list(dict.fromkeys(l for l in log.splitlines() if re.search(r"couldn't find|could not find|warning|error|missing", l, re.I)))[:15]:
     print("  ", l[:200])
 if re.search(r"\*{10,}[^\n]*\n[^\n]*ERROR", log) or done < len(cams) or re.search(r"Couldn't find a spawn point", log):
     raise SystemExit(f"client run FAILED, see build/logs/{a.map}_client*.log")

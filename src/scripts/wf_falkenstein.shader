@@ -360,6 +360,96 @@ textures/wf_falkenstein/rack_bulkhead
 	}
 }
 
+textures/wf_falkenstein/gate
+{
+	qer_editorimage textures/wf_falkenstein/gate.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/gate.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/door_security
+{
+	qer_editorimage textures/wf_falkenstein/door_security.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/door_security.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/reader
+{
+	qer_editorimage textures/wf_falkenstein/reader.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/reader.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/reader_hacked
+{
+	qer_editorimage textures/wf_falkenstein/reader_hacked.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/reader_hacked.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/power_panel
+{
+	qer_editorimage textures/wf_falkenstein/power_panel.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/power_panel.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/terminal
+{
+	qer_editorimage textures/wf_falkenstein/terminal.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/terminal.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/door_wood
 {
 	qer_editorimage textures/wf_falkenstein/door_wood.tga
@@ -921,4 +1011,29 @@ textures/wf_falkenstein/fog
 	surfaceparm trans
 	surfaceparm fog
 	fogparms ( 0.05 0.06 0.085 ) 9500
+}
+
+levelshots/wf_falkenstein_cc_automap
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_cc.tga
+		depthFunc equal
+		rgbGen identity
+	}
+}
+
+levelshots/wf_falkenstein_cc_trans
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_cc.tga
+		blendfunc blend
+		rgbGen identity
+		alphaGen vertex
+	}
 }

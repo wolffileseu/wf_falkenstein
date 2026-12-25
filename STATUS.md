@@ -19,9 +19,32 @@
 - **Ergänzt, nicht gezeichnet:** Lücke in der Rack-Wand nördlich von Obj 2 (sonst kämen die Allies ohne die Axis-Tore nicht zu Obj 2), Feuertreppe an der Westseite, Tunnel vom Nebengebäude nach -2.
 - **Süd-Fenster:** Skizze 02 zeigt eins je Etage, Skizze 05 zwei auf +2, Skizze 04 keins im EG. Gebaut: +2 zwei, +1 eins, EG keins.
 
+## M2 — Gameplay (erledigt)
+- Alle Objectives sind geskriptet: Perimeter (3 Wege), Schleuse, NOC als Forward-Spawn, Master Tapes, Uplink mit 60-Sekunden-Übertragung, Stromverteilung, Command Posts beider Teams. Dazu `.objdata`, `.arena`, Limbo-Kameras und Command-Map (`generators/commandmap.py`, aus Gelände und Geometrie gezeichnet).
+- Nachweis: `tools/playtest.py allies` und `defence` spielen die Kette im echten Client durch und prüfen die Ansagen im Log. Beide bestehen. Der Testspieler wird per `setviewpos` versetzt; die Laufwege prüft getrennt `tools/navcheck.py`.
+- `tools/doortest.py` öffnet alle Flügeltüren im Spiel und fotografiert sie.
+- `tools/play.ps1` startet die Map im Fenster. F9 macht einen Screenshot mit eingeblendeten Koordinaten (für ein eigenes ET: `tools/wf_screens.cfg`).
+
+### Entscheidungen und Abweichungen
+- Nach der Abgabe bleiben die Tapes im Terminal. Die Axis können es sprengen, dann stoppt die Übertragung; ein alliierter Techniker baut es wieder auf und die 60 Sekunden beginnen neu.
+- Das NOC ist nicht mehr umkämpfbar, sobald die Allies es halten und die Tapes einmal gestohlen wurden.
+- Mit der Schleuse öffnet auch der Servicetunnel. Der Axis-Spawn auf +2 wird mit dem ersten Tape-Diebstahl aktiv.
+
+### Vom Autor gemeldet
+- Flügeltüren gingen gegenläufig auf: behoben, beide Flügel schwingen zur selben Seite. Griffe sitzen jetzt auf der Seite des Spalts.
+
+### Bekannte Mängel
+- Vorschaulicht: dunkler Fleck auf der Straße südöstlich des Tors (etwa 650, -1700). Mit dem Final-Licht prüfen.
+
+## M2b — LKW-Finale (neue Vorgabe des Autors, 25.12.2026, in Arbeit)
+- Vorgabe: Zusätzliches Objective. 2 bis 3 Stücke aus der Hall of Fame kommen in einen LKW, der LKW fährt zu einer der vier Ecken. Dort deutet etwas das nächste Dorf an, in dem Map 2 spielt. Aus der Map wird eine Serie.
+- Umsetzung (von mir festgelegt): Der Uplink bleibt erstes Finale, danach öffnet die Hall of Fame auf +2 mit drei Tafeln. Ziel ist die Ecke im Südosten, weil die Straße dort direkt vom Haupttor hinführt.
+
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?
 2. Das Rechteck südlich des Gebäudes in Skizze 01 ist als Nebengebäude (Generatorhaus mit Tunnel) gebaut. Richtig?
 3. Blaue Fläche um die Anlage: Flutlichtstreifen (gebaut) oder Wassergraben?
 4. Sind die 16 Kreuze auf +2 Axis-Spawnpunkte?
 5. Ist das Feld "AXIS" auf -1 ein begehbarer Raum (gebaut als Sammelraum) oder massiver Rack-Block?
+6. Kompasskarte je Etage? Die Engine kann das, zeigt dann aber nur Symbole und Spawn-Flaggen der eigenen Etage, auch im Limbo-Menü. Bis zur Antwort: eine Karte für alles, dazu Etagenpläne an den Treppenhauswänden (M3).
+7. Wie heißt das nächste Dorf (Map 2)?

@@ -1,12 +1,350 @@
-"""Spawns, objectives and all scripted entities."""
+"""Spawns, objectives, doors and every other scripted entity."""
 import layout as L
+import building
+from building import AXIS_ROOM, GATE_A, GATE_B, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
+from compound import TOWER_Z
+from geom import offset, wall
+from mapfmt import CAULK, Tex, box
+from mats import *
+
+BX, BY, Z = L.BX, L.BY, L.Z
+D = L.DOOR_H
+TRIG, CWEAP, CLIP, ORG = "common/trigger", "common/clipweap", "common/clip", "common/origin"
+
+SW, NW, NE, SE = "Southwest Staging Area", "Northwest Road", "Northeast Road", "Southeast Road"
+NOC, OUT_N, OUT_S, BASE, TOP = "NOC", "North Outpost", "South Outpost", "Security Center", "Top Floor"
+
+AXD = dict(allowteams="axis,cvops")
+
+
+def lb(x0, y0, z0, x1, y1, z1, tex, detail=False):
+    """Box in building coordinates (z absolute)."""
+    return box(BX + x0, BY + y0, z0, BX + x1, BY + y1, z1, tex, detail)
+
+
+def at(x, y, z):
+    return (round(BX + x), round(BY + y), round(z))
+
+
+def spawn_group(m, team, desc, name, pts, active=True, wobj_state_name=None):
+    """team: 1 axis, 2 allies. pts: (x, y, z, yaw) with z = floor height."""
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    m.ent("team_WOLF_objective", origin=(round(cx), round(cy), round(pts[0][2]) + 72), description=desc, spawnflags=team,
+          targetname=f"{name}_wobj", scriptname=f"{name}_wobj")
+    for x, y, z, yaw in pts:
+        m.ent("team_CTF_redspawn" if team == 1 else "team_CTF_bluespawn", origin=(round(x), round(y), round(z) + 32), angle=yaw,
+              spawnflags=3 if active else 1, targetname=f"{name}_spawns", scriptname=f"{name}_spawns")
+
+
+def spawns(m, t):
+    for key, desc, yaw, n in (("SW", SW, 45, 4), ("NW", NW, 315, 4), ("NE", NE, 225, 4), ("SE", SE, 135, 4)):
+        sx, sy = L.SPAWN[key]
+        pts = []
+        for i in range(n):
+            for j in range(4 if key == "SW" else 3):
+                x, y = sx + (i - 1.5) * 72, sy + (j - 1.5) * 72
+                pts.append((x, y, t.z_at(x, y) + 4, yaw))
+        spawn_group(m, 2, desc, f"allied_{key.lower()}", pts)
+    for (cx, cy), desc, name, dx, yaw in ((L.OUTPOST_NW, OUT_N, "outpost_n", 1, 315), (L.OUTPOST_SE, OUT_S, "outpost_s", -1, 135)):
+        pts = [(cx + dx * (170 + 64 * (i % 4)), cy + (-32 if i < 4 else 32), 0, yaw) for i in range(8)]
+        spawn_group(m, 1, desc, name, pts)
+    pts = [(*at(560 + 80 * i, 430 + 80 * j, 0)[:2], Z[-2], 270) for j in range(4) for i in range(4)]
+    spawn_group(m, 1, BASE, "base", pts)
+    pts = []
+    for x, y in SPAWN_P2:
+        pts.append((BX + x, BY + y, Z[2], 0 if x > 1100 else (90 if y > 1000 else 270)))
+    spawn_group(m, 1, TOP, "top", pts, active=False)
+    # Allied forward spawn along the south side of the NOC
+    pts = [(*at(700 + 64 * i, 1300 + 64 * j, 0)[:2], Z[1], 90) for j in range(2) for i in range(6)]
+    spawn_group(m, 2, NOC, "noc", pts, active=False)
+
+
+def toi(m, name, target, brush, short, track, axis, allied, flags, **k):
+    m.ent("trigger_objective_info", [brush], targetname=name, scriptname=name, target=target, shortname=short, track=track,
+          infoAxis=axis, infoAllied=allied, spawnflags=flags, **k)
+
+
+def slide(m, name, brushes, yaw, axis_only=True, **k):
+    keys = dict(targetname=name, scriptname=name, angle=yaw, speed=180, wait=2, lip=4, type=1)
+    if axis_only:
+        keys.update(AXD)
+    keys.update(k)
+    m.ent("func_door", brushes, **keys)
+
+
+def perimeter(m):
+    g, y = L.GATE, L.C[1]
+    # main gate: two leaves of steel frame with sheet metal, blown up as one
+    leaf = []
+    for a, b in ((g[0], 0), (0, g[1])):
+        leaf += [box(a, y - 3, 6, b, y + 3, 200, {"n": T("gate", fit=(1, 1)), "s": T("gate", fit=(1, 1)), "*": METAL_L})]
+    m.ent("func_explosive", leaf, targetname="main_gate", scriptname="main_gate", spawnflags=4, type="metal", mass=300, dmg=10)
+    toi(m, "main_gate_toi", "main_gate", box(g[0] - 32, y - 96, 0, g[1] + 32, y + 96, 128, TRIG), "Main Gate", "the Main Gate",
+        "Keep the Allies from dynamiting the Main Gate.", "Dynamite the Main Gate.", 17, objflags=1,
+        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_radar_maindoor")
+    b, y = L.BREACH_N, L.C[3]
+    f, w = T("fence", 0.5), T("razorwire", (0.25, 0.5))
+    m.ent("func_explosive", [box(b[0] + 6, y - 1, 0, b[1] - 6, y + 1, 160, {"n": f, "s": f, "*": CAULK}),
+                             box(b[0] + 6, y - 1, 160, b[1] - 6, y + 1, 192, {"n": w, "s": w, "*": CAULK}),
+                             box(b[0] + 6, y - 3, 72, b[1] - 6, y + 3, 78, METAL_L)],
+          targetname="rear_fence", scriptname="rear_fence", spawnflags=4, type="metal", mass=100, dmg=5)
+    toi(m, "rear_fence_toi", "rear_fence", box(b[0], y - 80, 0, b[1], y + 80, 96, TRIG), "Rear Fence", "the Rear Fence",
+        "Keep the Allies from cutting through the Rear Fence.", "Blow a hole into the Rear Fence with a satchel charge or dynamite.", 1, objflags=1,
+        customalliesimage="gfx/limbo/cm_satchel", customaxisimage="gfx/limbo/cm_satchel")
+    b, x = L.BREACH_W, L.C[0]
+    bars = [box(x - 2, yy, 0, x + 2, yy + 4, 112, METAL) for yy in range(b[0] + 8, b[1] - 8, 16)]
+    m.ent("func_static", bars + [box(x - 3, b[0], 50, x + 3, b[1], 56, METAL), box(x - 1, b[0], 0, x + 1, b[1], 112, CLIP)],
+          targetname="culvert_grate", scriptname="culvert_grate")
+    props = []
+    for xx in (x - 72, x + 56):
+        props += [box(xx, b[0], 0, xx + 16, b[0] + 12, 100, WOOD), box(xx, b[1] - 12, 0, xx + 16, b[1], 100, WOOD),
+                  box(xx, b[0], 100, xx + 16, b[1], 112, WOOD)]
+    m.ent("func_constructible", props, targetname="culvert_props", scriptname="culvert_props", spawnflags=10)
+    m.ent("misc_gamemodel", origin=(x - 150, b[1] + 60, 0), angle=0, targetname="culvert_crates", scriptname="culvert_crates",
+          model="models/mapobjects/cmarker/cmarker_crates.md3", skin="models/mapobjects/cmarker/allied_crates.skin")
+    toi(m, "culvert_toi", "culvert_props", box(x - 176, b[0] - 24, 0, x - 8, b[1] + 80, 96, TRIG), "Drainage Culvert", "the Drainage Culvert",
+        "The Allies can clear the Drainage Culvert under the west fence.", "Clear the Drainage Culvert under the west fence.", 2, objflags=4)
+
+
+def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_wood"):
+    """Swing door; (hx, hy) is the hinge in building coordinates, length signed."""
+    # the handle belongs on the side away from the hinge, seen from both sides
+    t, u = (Tex(P + kind, fit=(s, 1)) for s in ((1, -1) if length > 0 else (-1, 1)))
+    if axis == "x":
+        a, b = sorted((hx, hx + length))
+        leaf = lb(a, hy - 3, z + 1, b, hy + 3, z + D, {"n": u, "s": t, "*": METAL})
+    else:
+        a, b = sorted((hy, hy + length))
+        leaf = lb(hx - 3, a, z + 1, hx + 3, b, z + D, {"e": t, "w": u, "*": METAL})
+    k = {"team": team} if team else {}
+    if length < 0:
+        k["spawnflags"] = 16                       # REVERSE: both leaves of a pair swing to the same side
+    m.ent("func_door_rotating", [leaf, lb(hx - 2, hy - 2, z + 40, hx + 2, hy + 2, z + 60, ORG)], type=4 if kind == "door_wood" else 1,
+          speed=160, **k)
+
+
+def doors(m):
+    z = Z[0]
+    # brown door marks of sketch 04
+    y1, y0 = L.BAND[1] + 8, L.BAND[0] - 8
+    for n, y in (("n", y1), ("s", y0)):
+        rotating(m, "lobby", 1163, y, z, "x", 59, f"lobby_{n}"); rotating(m, "lobby", 1283, y, z, "x", -59, f"lobby_{n}")
+    rotating(m, "hall", L.HALL_X + 8, 988, z, "y", 63, "hall"); rotating(m, "hall", L.HALL_X + 8, 1116, z, "y", -63, "hall")
+    rotating(m, "n1", L.WING_X + 8, 1386, z, "y", -93)
+    rotating(m, "n2", 896, 1271, z, "y", 95)
+    rotating(m, "n3", 82, 1540, z, "x", 86)
+    rotating(m, "s1", L.WING_X + 8, 562, z, "y", 96, "wing_s"); rotating(m, "s1", L.WING_X + 8, 757, z, "y", -96, "wing_s")
+    rotating(m, "s2", 880, 648, z, "y", 65, "s2"); rotating(m, "s2", 880, 781, z, "y", -65, "s2")
+    rotating(m, "s3", 111, 468, z, "x", 108)
+    # security doors (mantrap and wing doors), sliding into the wall
+    g = Tex(P + DOOR_G, fit=(1, 1))
+    s = Tex(P + DOOR_M, fit=(1, 1))
+    for name, x0, y0_, z0, x1, y1_, z1, kind in building.DOORS:
+        t = g if kind.startswith("glass") else s
+        slide(m, name, [lb(x0, y0_, z0, x1, y1_, z1, {"e": t, "w": t, "*": METAL_L})], 90 if kind.endswith("n") else 270)
+    # basement gates and the doors of the security centre
+    for name, r, yaw in (("gate_a", GATE_A, 270), ("gate_b", GATE_B, 0)):
+        horizontal = r[2] - r[0] > r[3] - r[1]
+        c = (r[0], r[1] + 4, r[2], r[3] - 4) if horizontal else (r[0] + 4, r[1], r[2] - 4, r[3])
+        t = Tex(P + "door_security", fit=(1, 1))
+        slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + D, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw)
+    z = Z[-2]
+    for name, a, yaw in (("base_door_1", (468, 440, 476, 536), 90), ("base_door_2", (640, 332, 736, 340), 0), ("base_door_3", (1000, 332, 1096, 340), 0)):
+        slide(m, name, [lb(a[0], a[1], z, a[2], a[3], z + D, {"n": s, "s": s, "e": s, "w": s, "*": METAL_L})], yaw)
+    slide(m, "tunnel_door", [lb(64, 12, z, 192, 20, z + 128, {"n": s, "s": s, "*": METAL_L})], 0)
+    v = Tex(P + "door_security", fit=(1, 1))
+    slide(m, "vault_door", [lb(1040, VAULT[1] + 3, Z[-1], 1136, VAULT[1] + 13, Z[-1] + D, {"n": v, "s": v, "*": METAL_L})], 0,
+          axis_only=False, key=-1, wait=-1, speed=40)
+
+
+def windows(m):
+    """Breakable glass; the two machine-gun windows on +2 stay open."""
+    t = T("glass", 0.5)
+    for axis, a, th, u0, u1, z0, z1, _ in building.WINDOWS:
+        frame, n = [], max(1, round((u1 - u0) / 96))
+        mg = axis == "y" and z0 > Z[2] and (u0 > 1500 or u0 < 400)
+        mk = (lambda u, v, za, zb, d0, d1, tex, det=True: lb(a + d0, u, za, a + d1, v, zb, tex, det)) if axis == "y" else \
+             (lambda u, v, za, zb, d0, d1, tex, det=True: lb(u, a + d0, za, v, a + d1, zb, tex, det))
+        frame += [mk(u0, u1, z0, z0 + 3, 4, th - 4, METAL_L), mk(u0, u1, z1 - 3, z1, 4, th - 4, METAL_L)]
+        for i in range(n + 1):
+            u = round(u0 + (u1 - u0 - 3) * i / n)
+            if mg and 0 < i < n:
+                continue
+            frame.append(mk(u, u + 3, z0 + 3, z1 - 3, 8, th - 8, METAL_L))
+        m.add(frame)
+        if mg:
+            continue
+        for i in range(n):
+            a0, a1 = round(u0 + (u1 - u0 - 3) * i / n) + 3, round(u0 + (u1 - u0 - 3) * (i + 1) / n)
+            m.ent("func_explosive", [mk(a0, a1, z0 + 3, z1 - 3, 15, 17, t, False)], type="glass", health=10, mass=50)
+
+
+def cabinets(m, x, y, z, yaw, name, health=True, ammo=True):
+    """Stock cabinets side by side, facing yaw."""
+    along = (0, 1) if yaw in (0, 180) else (1, 0)
+    front = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[yaw]
+    todo = [c for c, on in (("health", health), ("supply", ammo)) if on]
+    for i, c in enumerate(todo):
+        o = (i - (len(todo) - 1) / 2) * 60
+        px, py = round(x + along[0] * o), round(y + along[1] * o)
+        m.ent(f"misc_cabinet_{c}", origin=(px, py, z), angle=yaw, targetname=f"{name}_{c}", scriptname=f"{name}_{c}")
+        cx, cy = px + front[0] * 28, py + front[1] * 28
+        b = box(cx - 26, cy - 26, z + 4, cx + 26, cy + 26, z + 80, TRIG)
+        if c == "health":
+            m.ent("trigger_heal", [b], target=f"{name}_{c}", targetname=f"{name}_{c}_trig", scriptname=f"{name}_{c}_trig", healtotal=400)
+        else:
+            m.ent("trigger_ammo", [b], target=f"{name}_{c}", targetname=f"{name}_{c}_trig", scriptname=f"{name}_{c}_trig", ammototal=20, ammorate=1)
+        m.add(box(px - 12, py - 12, z, px + 12, py + 12, z + 72, CLIP, True))
+    m.ent("misc_commandmap_marker", origin=(x, y, z + 48), targetname=f"{name}_mcm", scriptname=f"{name}_mcm")
+    cx, cy = x + front[0] * 40, y + front[1] * 40
+    toi(m, f"{name}_toi", f"{name}_mcm", box(cx - 60, cy - 60, z + 4, cx + 60, cy + 60, z + 96, TRIG), "Cabinets", "the Supply Cabinets",
+        "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/limbo/cm_healthammo")
+
+
+def mg(m, x, y, z, yaw, harc=50):
+    m.ent("misc_mg42", origin=(x, y, z), angle=yaw, harc=harc, varc=45)
+
+
+def inside(m):
+    z = Z[0]
+    # card reader next to the mantrap, on the lobby side
+    x = L.CORE_X + 16
+    reader = T("reader", fit=(1, 1))
+    m.add(lb(x, 1034, z + 30, x + 5, 1070, z + 78, {"e": reader, "*": METAL}, True), lb(x, 1028, z + 78, x + 6, 1076, z + 82, METAL_L, True))
+    m.ent("func_constructible", [lb(x + 5, 1040, z + 34, x + 13, 1064, z + 62, {"e": T("reader_hacked", fit=(1, 1)), "*": METAL}),
+                                 lb(x, 1064, z, x + 3, 1067, z + 40, METAL), lb(x, 1056, z, x + 24, 1080, z + 14, {"t": T("reader_hacked", fit=(1, 1)), "*": YELLOW})],
+          targetname="card_reader", scriptname="card_reader", spawnflags=10)
+    toi(m, "card_reader_toi", "card_reader", lb(x, 990, z, x + 96, 1114, z + 80, TRIG), "Card Reader", "the Mantrap Card Reader",
+        "Stop the Allies from bypassing the Mantrap Card Reader.", "Bypass the Mantrap Card Reader.", 2, objflags=4)
+    # NOC flag
+    fx, fy = 930, 1500
+    m.ent("team_WOLF_checkpoint", origin=at(fx, fy, Z[1]), targetname="noc_flag", scriptname="noc_flag", target="noc_spawns", spawnflags=1, objflags=4, angle=90)
+    m.ent("misc_gamemodel", origin=at(fx, fy, Z[1]), targetname="noc_flag_locked", scriptname="noc_flag_locked", angle=90, frames=190, spawnflags=2,
+          model="models/mapobjects/cmarker/cmarker_flag.md3", skin="models/mapobjects/cmarker/allied_cflag.skin")
+    # master tapes in the vault
+    vx, vy, vz = 1080, 1850, Z[-1]
+    # pickup range is 36 units from player to item origin, so the plinth stays slim
+    m.add(lb(vx - 40, vy - 10, vz, vx + 40, vy + 10, vz + 40, {"t": METAL_L, "*": METAL}, True))
+    m.ent("team_CTF_redflag", origin=at(vx, vy, vz + 41), angle=270, scriptname="tapes", message="the Master Tapes", count=1,
+          model="models/mapobjects/portable_radar_sd/portable_radar_box.md3")
+    m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 60), targetname="tapes_mcm", scriptname="tapes_mcm")
+    toi(m, "tapes_toi", "tapes_mcm", lb(vx - 100, vy - 100, vz, vx + 100, vy + 60, vz + 100, TRIG), "Master Tapes", "the Master Tapes",
+        "Keep the Allies from stealing the Master Tapes.", "Steal the Master Tapes and take them to the Uplink Terminal on the roof.", 19, objflags=2,
+        customimage="gfx/limbo/cm_goldbars")
+    # objective 2: power distribution of the security systems
+    p = T("power_panel", fit=(2, 1))
+    m.ent("func_explosive", [lb(630, 316, vz, 794, 348, vz + 88, {"s": p, "*": METAL}), lb(640, 324, vz + 88, 660, 344, vz + 200, METAL_L),
+                             lb(764, 324, vz + 88, 784, 344, vz + 200, METAL_L)],
+          targetname="power", scriptname="power", spawnflags=4, type="metal", mass=250, dmg=20)
+    toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
+        "Protect the Power Distribution. It feeds the basement security gates.", "Dynamite the Power Distribution to open both basement gates.", 17, objflags=1,
+        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_guncontrols")
+
+
+def uplink(m):
+    z = Z[3]
+    s = T("terminal", fit=(1, 1))
+    x0, x1, y0 = 664, 744, 896
+    m.ent("func_constructible", [lb(x0, y0, z, x1, y0 + 28, z + 40, {"*": METAL}), lb(x0, y0, z + 40, x1, y0 + 14, z + 84, {"n": s, "*": METAL})],
+          targetname="uplink_terminal", scriptname="uplink_terminal", spawnflags=9)
+    m.add(lb(x0 - 8, y0 - 8, z, x1 + 8, y0 + 40, z + 6, HAZARD, True))
+    toi(m, "uplink_toi", "uplink_terminal", lb(x0 - 72, y0 - 24, z, x1 + 72, y0 + 120, z + 96, TRIG), "Uplink Terminal", "the Uplink Terminal",
+        "Dynamite the Uplink Terminal to interrupt the transmission.", "Deliver the Master Tapes to the Uplink Terminal and keep it running.", 18, objflags=2,
+        customimage="gfx/limbo/cm_radarbox")
+    m.ent("trigger_flagonly_multiple", [lb(x0 - 32, y0 + 28, z + 2, x1 + 32, y0 + 96, z + 90, TRIG)], targetname="uplink_deliver", scriptname="uplink_deliver", spawnflags=1)
+    m.ent("script_mover", [lb(700, 1000, z - 14, 708, 1008, z - 6, CAULK)], targetname="uplink_clock", scriptname="uplink_clock")
+
+
+CP = (76, 660)
+
+
+def command_post(m):
+    z = Z[0]
+    x, y = CP
+    r = "models/mapobjects/radios_sd/compost"
+    for name, mdl in (("cp_neutral", "neutralclosed"), ("cp_allied_model", "alliedopened"), ("cp_axis_model", "axisopened")):
+        m.ent("misc_gamemodel", origin=at(x, y, z), angle=0, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"{r}{mdl}.skin")
+    b = lambda: [lb(x - 36, y - 40, z, x + 28, y + 40, z + 72, "common/clipweap_metal")]
+    m.ent("func_static", b(), targetname="cp_clip", scriptname="cp_clip")
+    m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)
+    m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_axis", spawnflags=4)
+    toi(m, "cp_toi", "cp_built", lb(x - 40, y - 90, z, x + 110, y + 90, z + 90, TRIG), "Command Post", "the Command Post",
+        "Construct a Command Post for faster charge bars.", "Construct a Command Post for faster charge bars.", 64, objflags=48, score=5)
+    for t in ("allied", "axis"):
+        m.ent("target_speaker", origin=at(x, y, z + 60), targetname=f"cp_{t}_sound", scriptname=f"cp_{t}_sound", spawnflags=1, volume=128,
+              noise="sound/world/radio_allies.wav" if t == "allied" else "sound/world/radio_axis.wav")
+
+
+def cameras(m):
+    def cam(pos, look, i=None, target=None):
+        if target:
+            m.ent("info_limbo_camera", origin=pos, target=target)
+        else:
+            m.ent("info_null", origin=look, targetname=f"cam_{i}")
+            m.ent("info_limbo_camera", origin=pos, target=f"cam_{i}", objective=i)
+    for n, (dx, dy) in (("allied_sw", (-300, -200)), ("allied_nw", (-250, 250)), ("allied_ne", (250, 250)), ("allied_se", (250, -250))):
+        e = next(e for e in m.ents if e.keys.get("targetname") == f"{n}_wobj")
+        x, y, z = (int(q) for q in e.keys["origin"].split())
+        cam((x + dx, y + dy, z + 260), None, target=f"{n}_wobj")
+    cam((-1000, 1500, 200), None, target="outpost_n_wobj")
+    cam((700, -400, 200), None, target="outpost_s_wobj")
+    cam(at(1300, 400, Z[-2] + 170), None, target="base_wobj")
+    cam(at(1330, 80, Z[2] + 150), None, target="top_wobj")
+    cam(at(1330, 1960, Z[1] + 160), None, target="noc_wobj")
+    cam((-420, -1600, 260), (0, -1152, 90), 1)
+    cam(at(1350, 1200, Z[0] + 150), at(1064, 1050, Z[0] + 50), 2)
+    cam(at(1330, 1960, Z[1] + 160), at(930, 1500, Z[1] + 40), 3)
+    cam(at(900, 1650, Z[-1] + 150), at(1080, 1850, Z[-1] + 40), 4)
+    cam(at(1000, 1300, Z[3] + 220), at(704, 900, Z[3] + 60), 5)
+    cam(at(712, 130, Z[-1] + 120), at(712, 330, Z[-1] + 40), 6)
+    for i in (7, 8):
+        cam(at(420, 800, Z[0] + 150), at(CP[0], CP[1], Z[0] + 40), i)
 
 
 def build(m, terrain):
-    m.ent("script_multiplayer", origin=(L.BX + 200, L.BY + 1700, L.Z[1] + 100), scriptname="game_manager")
+    m.ent("script_multiplayer", origin=at(200, 1700, Z[1] + 100), scriptname="game_manager")
     m.ent("info_player_intermission", origin=(1100, -1500, 420), angles="8 135 0")
     m.ent("info_player_deathmatch", origin=(0, -900, 60), angle=90)
-    for team, side, (x, y, z) in (("red", 1, (L.BX + 800, L.BY + 600, L.Z[-2] + 40)), ("blue", 2, (*map(round, L.SPAWN["SW"]), round(terrain.spawn_z["SW"]) + 40))):
-        m.ent("team_WOLF_objective", origin=(x, y, z + 20), description=team, spawnflags=side)
-        for i in range(8):
-            m.ent(f"team_CTF_{team}spawn", origin=(x + (i % 4) * 64, y + (i // 4) * 64, z), angle=90, spawnflags=3)
+    spawns(m, terrain)
+    perimeter(m)
+    doors(m)
+    windows(m)
+    inside(m)
+    uplink(m)
+    command_post(m)
+    # cabinets: two at the rear wall of +2 as drawn, one group per spawn
+    sx, sy = L.SPAWN["SW"]
+    cabinets(m, round(sx - 60), round(sy + 330), round(terrain.z_at(sx - 60, sy + 330)), 270, "cab_allied")
+    cabinets(m, *at(1354, 860, Z[-2]), 180, "cab_base")
+    cabinets(m, *at(486 + 14, 1900, Z[1]), 0, "cab_noc")
+    cabinets(m, *at(44, 1620, Z[2]), 0, "cab_top_n", health=False)
+    cabinets(m, *at(44, 480, Z[2]), 0, "cab_top_s", health=False)
+    # machine guns: two windows on +2 (sketch 05) and the watchtower
+    for y in (1745, 306):
+        mg(m, *at(1366, y, Z[2] + 52), 0)
+        m.add(lb(1360, y - 6, Z[2], 1372, y + 6, Z[2] + 40, METAL, True))
+    tx, ty = L.TOWER
+    mg(m, tx - 88, ty + 64, TOWER_Z + 50, 160, 60)
+    m.add(box(tx - 92, ty + 60, TOWER_Z, tx - 84, ty + 68, TOWER_Z + 40, METAL, True))
+    cameras(m)
+
+
+# --- access rules for tools/navcheck.py ------------------------------------------
+PERIM = ("main_gate", "rear_fence", "culvert_grate")
+MANTRAP = ("mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door")
+GATES = ("gate_a", "gate_b")
+BASEDOORS = ("base_door_1", "base_door_2", "base_door_3")
+V = ("vault_door",)
+GO, NO = True, False
+_out = "gate (outside)"
+NAV_RULES = [
+    ("round start, allies", PERIM + MANTRAP + GATES + BASEDOORS + V, _out, {"yard entrance": NO, "culvert outside": GO, "rear outside": GO, "outbuilding": NO, "tower top": NO}),
+    ("gate blown", PERIM[1:] + MANTRAP + GATES + BASEDOORS + V, _out,
+     {"yard entrance": GO, "lobby": GO, "EG N1": GO, "EG S1": GO, "core": NO, "command post": NO, "+1 NOC": NO, "-1 stairs": NO, "-2 plant": NO, "roof": NO}),
+    ("rear fence blown", (PERIM[0], PERIM[2]) + MANTRAP, _out, {"yard entrance": GO}),
+    ("culvert cleared", PERIM[:2] + MANTRAP, _out, {"yard entrance": GO}),
+    ("mantrap bypassed", PERIM[1:] + GATES + BASEDOORS + V, _out,
+     {"core": GO, "command post": GO, "+1 NOC": GO, "-1 Obj2": GO, "roof": GO, "uplink": GO, "-2 plant": GO, "-2 spawn": NO, "-1 Obj1 vault": NO}),
+    ("vault open, gates closed", GATES + BASEDOORS, _out, {"-1 Obj1 vault": GO, "-2 spawn": NO}),
+    ("axis at round start", PERIM + V, "-2 spawn", {"yard entrance": GO, "+1 NOC": GO, "roof": GO, "uplink": GO, "-1 Obj2": GO, "-1 gate B": GO, "tower top": GO, "-1 Obj1 vault": NO, _out: NO}),
+]

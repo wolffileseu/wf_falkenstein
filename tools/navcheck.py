@@ -6,6 +6,8 @@ places that must not be reachable yet. Usage: navcheck.py"""
 import re
 import sys
 
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -48,6 +50,7 @@ class Nav:
     def __init__(self, ents, closed=(), gone=()):
         lo = [[] for _ in range(NX * NY)]
         self.ladders = []
+        self.ents = ents
         for keys, brushes in ents:
             name = keys.get("targetname", "") or keys.get("scriptname", "")
             cn = keys["classname"]
@@ -190,6 +193,23 @@ except ImportError:
     pass
 
 
+def check_rule(rule):
+    title, closed, start, targets = rule
+    nv = Nav(parse(ROOT / "src/maps/wf_falkenstein.map"), closed)
+    dd, bad, out = nv.dist(PLACES.get(start, start)), 0, []
+    names = {k.get("targetname") for k, _ in nv.ents}
+    for c in closed:
+        if c not in names:
+            bad += 1
+            out.append(f"  rule [{title}]: no entity named {c} WRONG")
+    for t, want in targets.items():
+        k = nv.find(PLACES[t])
+        r = k is not None and bool(np.isfinite(dd[k]))
+        bad += r != want
+        out.append(f"  rule [{title}] {start} -> {t}: {'reachable' if r else 'blocked'}{f' {dd[k] / SPEED:.1f} s' if r else ''} {'ok' if r == want else 'WRONG'}")
+    return bad, out
+
+
 def main():
     ents = parse(ROOT / "src/maps/wf_falkenstein.map")
     nav = Nav(ents)
@@ -210,15 +230,10 @@ def main():
         ok = max(r) <= limit
         bad += not ok
         print(f"  link {n:20s} {r[0]:6.0f} / {r[1]:6.0f} {'ok' if ok else 'BROKEN'}")
-    for title, closed, start, targets in RULES:
-        nv = Nav(ents, closed)
-        dd = nv.dist(PLACES.get(start, start))
-        for t, want in targets.items():
-            k = nv.find(PLACES[t])
-            r = k is not None and bool(np.isfinite(dd[k]))
-            if r != want:
-                bad += 1
-            print(f"  rule [{title}] {start} -> {t}: {'reachable' if r else 'blocked'} {'ok' if r == want else 'WRONG'}")
+    with ProcessPoolExecutor(4) as ex:
+        for n, lines in ex.map(check_rule, RULES):
+            bad += n
+            print("\n".join(lines))
     print("navcheck:", "OK" if not bad else f"{bad} PROBLEMS")
     return bad
 
