@@ -14,7 +14,8 @@ terrain = Terrain()
 terrain.build(m, compound.HOLES)
 building.build(m)
 compound.build(m)
-for name in ("props", "lighting", "gameplay", "sounds"):
+for name in ("props", "lighting", "gameplay", "truck", "sounds"):
     if importlib.util.find_spec(name):
         importlib.import_module(name).build(m, terrain)
+importlib.import_module("truck").portal(m, terrain)
 m.save(ROOT / "src" / "maps" / "wf_falkenstein.map")

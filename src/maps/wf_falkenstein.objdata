@@ -9,8 +9,8 @@ wm_objective_axis_desc 3 "Primary Objective:**Hold the NOC on the first floor. Y
 wm_objective_axis_desc 4 "Primary Objective:**Keep the Master Tapes inside the Tape Vault in the server hall."
 wm_objective_axis_desc 5 "Primary Objective:**Interrupt the uplink: destroy the terminal on the roof with dynamite before the transmission completes."
 wm_objective_axis_desc 6 "Secondary Objective:**Protect the Power Distribution that feeds the basement gates."
-wm_objective_axis_desc 7 "Secondary Objective:**Keep the Allies from building a Command Post on the ground floor."
-wm_objective_axis_desc 8 "Secondary Objective:**Build a Command Post on the ground floor."
+wm_objective_axis_desc 7 "Secondary Objective:**Build a Command Post on the ground floor and keep the Allies from building theirs."
+wm_objective_axis_desc 8 "Primary Objective:**Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast."
 
 wm_objective_allied_desc 1 "Primary Objective:**Break through the perimeter: dynamite the Main Gate, blow the Rear Fence or clear the Drainage Culvert."
 wm_objective_allied_desc 2 "Primary Objective:**Bypass the Mantrap Card Reader on the ground floor."
@@ -18,5 +18,5 @@ wm_objective_allied_desc 3 "Primary Objective:**Capture the NOC on the first flo
 wm_objective_allied_desc 4 "Primary Objective:**Steal the Master Tapes from the Tape Vault in the server hall."
 wm_objective_allied_desc 5 "Primary Objective:**Deliver the Master Tapes to the Uplink Terminal on the roof and protect the transmission for 60 seconds."
 wm_objective_allied_desc 6 "Secondary Objective:**Dynamite the Power Distribution to open both basement gates for a shorter way to the vault."
-wm_objective_allied_desc 7 "Secondary Objective:**Build a Command Post on the ground floor."
-wm_objective_allied_desc 8 "Secondary Objective:**Keep the Axis from building a Command Post on the ground floor."
+wm_objective_allied_desc 7 "Secondary Objective:**Build a Command Post on the ground floor and keep the Axis from building theirs."
+wm_objective_allied_desc 8 "Primary Objective:**Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village."

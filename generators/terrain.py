@@ -112,6 +112,10 @@ class Terrain:
         e = np.maximum(np.abs(X), np.abs(Y))
         rim = smoothstep((e - (L.PLAY - 260)) / 640)
         h = h + rim * (np.maximum(1050 + 160 * noise - h, 200))
+        # Cutting for the road tunnel to the next village.
+        sx, sy = L.SPAWN["SE"]
+        cut = (X >= sx) & (X <= L.PORTAL_X + 200) & (np.abs(Y - sy) <= 230)
+        h = np.where(cut, self.spawn_z["SE"], h)
         # Texture layers.
         gx, gy = np.gradient(h, L.GRID)
         slope = np.hypot(gx, gy)
@@ -121,6 +125,7 @@ class Terrain:
         layer[(d < L.ROAD_HALF - 8) & (dc > 0)] = ROAD
         for sx, sy in L.SPAWN.values():
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
+        layer[cut & (np.abs(Y - L.SPAWN["SE"][1]) < 150)] = ROAD
         self.slope = slope
         return h, layer
 

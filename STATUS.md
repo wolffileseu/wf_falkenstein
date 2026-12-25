@@ -36,9 +36,18 @@
 ### Bekannte Mängel
 - Vorschaulicht: dunkler Fleck auf der Straße südöstlich des Tors (etwa 650, -1700). Mit dem Final-Licht prüfen.
 
-## M2b — LKW-Finale (neue Vorgabe des Autors, 25.12.2026, in Arbeit)
+## M2b — LKW-Finale (neue Vorgabe des Autors, 25.12.2026, erledigt)
 - Vorgabe: Zusätzliches Objective. 2 bis 3 Stücke aus der Hall of Fame kommen in einen LKW, der LKW fährt zu einer der vier Ecken. Dort deutet etwas das nächste Dorf an, in dem Map 2 spielt. Aus der Map wird eine Serie.
 - Umsetzung (von mir festgelegt): Der Uplink bleibt erstes Finale, danach öffnet die Hall of Fame auf +2 mit drei Tafeln. Ziel ist die Ecke im Südosten, weil die Straße dort direkt vom Haupttor hinführt.
+- Der LKW fährt nur, solange ein Alliierter in der Nähe ist. Eine Dynamitladung setzt ihn außer Gefecht (zwei gleichzeitige zählen in ET: Legacy nur einmal), ein alliierter Techniker repariert ihn.
+- Beim Start des Finales öffnet sich das Haupttor, falls es noch steht. Der Axis-Spawn wechselt von +2 zurück nach -2, damit niemand direkt neben den Tafeln einsteigt. Der alliierte Spawn im Südosten schließt, weil dort der LKW fährt.
+- Beide Command Posts teilen sich jetzt Objective 7, weil ET nur 8 Objectives erlaubt. Objective 8 ist das LKW-Finale.
+- Im Südosten führt ein Straßentunnel aus der Map, davor steht ein Ortsschild. Der Dorfname "WOLFSGRUND" ist ein Platzhalter (`NEXT_VILLAGE` in `generators/layout.py`).
+- Nachweis: `tools/playtest.py truck` (Uplink, drei Tafeln, Sprengung, Reparatur, Fahrt, Sieg) besteht, ebenso `allies` und `defence`.
+- Offen für M3: eigenes Tafel-Modell (derzeit Platzhalter-Kiste), Tafeln sichtbar auf der Ladefläche.
+
+### Testversionen
+- Dateiname, Map-Titel und eine Meldung kurz nach Rundenstart nennen die Version (`VERSION` in `generators/layout.py`). a02 = Stand M2, a03 = mit LKW-Finale.
 
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?
@@ -47,4 +56,4 @@
 4. Sind die 16 Kreuze auf +2 Axis-Spawnpunkte?
 5. Ist das Feld "AXIS" auf -1 ein begehbarer Raum (gebaut als Sammelraum) oder massiver Rack-Block?
 6. Kompasskarte je Etage? Die Engine kann das, zeigt dann aber nur Symbole und Spawn-Flaggen der eigenen Etage, auch im Limbo-Menü. Bis zur Antwort: eine Karte für alles, dazu Etagenpläne an den Treppenhauswänden (M3).
-7. Wie heißt das nächste Dorf (Map 2)?
+7. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.

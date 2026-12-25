@@ -28,7 +28,7 @@ for n in ("ext_concrete", "ext_plinth", "ext_trim", "int_wall", "int_white", "in
 lit("floor_carpet", "carpetsteps")
 lit("roof_felt", "roofsteps")
 for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
-          "reader_hacked", "power_panel", "terminal"):
+          "reader_hacked", "power_panel", "terminal", "sign_village"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
     lit(n, "woodsteps")

@@ -11,4 +11,4 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-dist/*_preview.pk3
+dist/*_a[0-9][0-9].pk3

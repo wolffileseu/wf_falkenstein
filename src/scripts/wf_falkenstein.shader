@@ -450,6 +450,21 @@ textures/wf_falkenstein/terminal
 	}
 }
 
+textures/wf_falkenstein/sign_village
+{
+	qer_editorimage textures/wf_falkenstein/sign_village.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sign_village.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/door_wood
 {
 	qer_editorimage textures/wf_falkenstein/door_wood.tga

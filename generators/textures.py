@@ -486,6 +486,21 @@ def gate():
 
 
 @tex
+def sign_village():
+    """German town exit sign: next village on top, this one crossed out."""
+    import layout as L
+
+    def f(d, im):
+        d.rounded_rectangle((8, 8, 503, 375), 26, fill="#f2c200", outline="#141414", width=9)
+        d.line((14, 206, 498, 206), fill="#141414", width=8)
+        text(d, (256, 80), L.NEXT_VILLAGE, 58, "#141414")
+        text(d, (256, 152), "3 km", 44, "#141414")
+        text(d, (256, 290), "FALKENSTEIN", 54, "#141414")
+        d.line((40, 350, 472, 230), fill="#c01818", width=14)
+    return painted(flat(512, 384, "#3a3c3e"), f)
+
+
+@tex
 def door_security():
     i = metal("#6a727b", 204, 256, 512, 0.05)
     m = np.ones((512, 256))

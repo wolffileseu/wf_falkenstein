@@ -5,7 +5,10 @@ import zipfile
 from common import *
 
 name = sys.argv[1] if len(sys.argv) > 1 else MAPNAME
-version = sys.argv[2] if len(sys.argv) > 2 else "b1"
+version = sys.argv[2] if len(sys.argv) > 2 else None
+if version is None:
+    sys.path.insert(0, str(ROOT / "generators"))
+    from layout import VERSION as version
 out = (ROOT / "dist" if name == MAPNAME else BUILD / "testbox") / f"{name}_{version}.pk3"
 stage_assets()
 files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_tracemap.tga")]

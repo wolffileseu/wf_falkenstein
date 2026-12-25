@@ -3,11 +3,14 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence]"""
+Usage: playtest.py [allies|defence|truck]"""
 import re
 import sys
 
+import math
+
 from common import *
+import numpy as np
 
 sys.path.insert(0, str(ROOT / "generators"))
 import layout as L
@@ -83,6 +86,44 @@ if run == "allies":
     go(lb(704, 1060, 3), 270, 5); shot("terminal"); go(lb(704, 950, 3), 270); sleep(2); shot("uplink")
     sleep(66)
     shot("end")
+elif run == "truck":
+    # Second finale: plaques into the truck, damage and repair, escort to the tunnel.
+    import truck
+    from terrain import Terrain
+    expect = ["Transmission complete", "Hall of Fame is open", "first plaque", "second plaque", "Truck has been damaged", "Truck has been repaired", "All plaques",
+              "through the tunnel"]
+    t, (mid, _) = Terrain(), truck.nodes()
+    join("b")
+    build((*lb(1100, 1052, 0),), 180, 16)
+    go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5)
+    go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
+    go(lb(704, 950, 3), 270); sleep(66)
+    go(lb(800, 1050, 2), 0); shot("hall")
+    x0, y0 = mid[0]
+    for i, y in enumerate((860, 1050, 1240)):
+        if i == 2:
+            cmd("team r 2 3"); sleep(8); cmd("god")
+            dynamite((round(x0 + 100), round(y0 - 80), 66), 180); shot("bomb"); go((round(x0), -700, 66), 90); sleep(34); shot("wreck")
+            cmd("team b 2 8"); sleep(13); cmd("god")
+            build((round(x0 + 105), round(y0 - 80), 66), 180, 12); shot("repaired")
+        if i == 2 and "short" in sys.argv: break
+        walk(lb(960, y, 2), 0); sleep(0.5)
+        go((round(x0 - 200), round(y0 + 60), 66), 0); shot(f"load_{i}"); cmd("+forward"); sleep(1.2); cmd("-forward"); sleep(1)
+    # walk along next to the truck, at about the same speed
+    side = 150
+    for i in range(0 if "short" in sys.argv else truck.segments()):
+        a, b = mid[i], mid[i + 1]
+        n = max(1, int(np.hypot(*(b - a)) / 97))
+        for j in range(n):
+            d = (b - a) / np.hypot(*(b - a))
+            q = a + (b - a) * j / n + d * 110
+            px, py = q[0] + d[1] * -side, q[1] + d[0] * side
+            yaw = round(math.degrees(math.atan2(-d[0], d[1])))
+            cmd(f"setviewpos {round(px)} {round(py)} {round(t.z_at(px, py)) + 70} 5 {yaw} 0 1"); sleep(1)
+        if i % 4 == 1:
+            shot(f"drive_{i:02d}")
+    sleep(12)
+    shot("end")
 else:
     # Axis destroys the terminal during the transmission, an allied engineer rebuilds it.
     expect = ["Drainage Culvert has been cleared", "Rear Fence has been breached", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
@@ -106,8 +147,8 @@ cfg.parent.mkdir(parents=True, exist_ok=True)
 cfg.write_text("\n".join(out) + "\n")
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
-                      "+set", "net_port", "2797" + ("1" if run == "allies" else "2"), "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
-                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=200)
+                      "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
+                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=330)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
 for p in (H / "legacy" / "screenshots").glob(f"play_{run}_*.jpg"):
