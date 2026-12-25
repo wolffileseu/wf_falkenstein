@@ -19,6 +19,8 @@ mapdir = BUILD / "testbox" / "maps" if a.map == "wf_testbox" else ROOT / "src" /
 
 if "gen" in steps:
     subprocess.run([sys.executable, str(ROOT / "generators" / gen)], check=True)
+    if a.map == MAPNAME:
+        subprocess.run([sys.executable, str(ROOT / "generators" / "shaders.py")], check=True)
 stage_assets()
 if a.map == "wf_testbox":
     sync_tree(mapdir, GAME / "maps")
@@ -27,7 +29,7 @@ base = [Q3MAP2, "-game", "et", "-fs_basepath", ETDIR, "-fs_homepath", STAGE, "-t
 stages = {
     "bsp": ["-bsp", "-meta", "-samplesize", "16"] + (["-patchmeta"] if a.final else []),
     "vis": ["-vis", "-saveprt"] + ([] if a.final else ["-fast"]),
-    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast"]),
+    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", "2"]),
 }
 for st in ("bsp", "vis", "light"):
     if st not in steps:

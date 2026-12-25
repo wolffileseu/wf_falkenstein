@@ -1,0 +1,156 @@
+"""Yard, fence, gate, watchtower, outposts, outbuilding with service tunnel."""
+import layout as L
+from building import ladder, rail
+from geom import flight, slab, subtract, wall
+from mapfmt import CAULK, box, hull
+from mats import *
+
+C = L.C
+S = L.SHED
+FENCE_H, WIRE_H = 160, 200
+TZ = L.Z[-2]
+# Underground voids that the hull and the yard slab must leave open.
+STAIRS = (S[0] + 192, S[1] + 16, S[0] + 640, S[1] + 144)                 # 28 steps of 16
+PIT = (S[0] + 48, S[1], S[0] + 656, S[1] + 160)
+TUNNEL = (S[0] + 48, S[1] + 160, S[0] + 208, L.BY)
+HOLES = [(L.BX, L.BY, L.BX + L.BW, L.BY + L.BL), PIT, TUNNEL]
+
+
+def fence_run(o, axis, at, u0, u1):
+    """Chain link with razor wire on top; posts every 256 units."""
+    f = T("fence", 0.5)
+    w = T("razorwire", (0.25, 32 / 64))
+    if axis == "x":
+        o.append(box(u0, at - 1, 0, u1, at + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
+        o.append(box(u0, at - 1, FENCE_H, u1, at + 1, FENCE_H + 32, {"n": w, "s": w, "*": CAULK}, True))
+    else:
+        o.append(box(at - 1, u0, 0, at + 1, u1, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
+        o.append(box(at - 1, u0, FENCE_H, at + 1, u1, FENCE_H + 32, {"e": w, "w": w, "*": CAULK}, True))
+    n = max(1, round((u1 - u0) / 256))
+    for i in range(n + 1):
+        u = round(u0 + (u1 - u0) * i / n)
+        u = min(max(u, u0 + 4), u1 - 4)
+        o.append(box(u - 4, at - 4, 0, u + 4, at + 4, WIRE_H, METAL_L, True) if axis == "x"
+                 else box(at - 4, u - 4, 0, at + 4, u + 4, WIRE_H, METAL_L, True))
+    clip = "common/clip"
+    o.append(box(u0, at - 4, FENCE_H, u1, at + 4, 480, clip, True) if axis == "x"
+             else box(at - 4, u0, FENCE_H, at + 4, u1, 480, clip, True))
+    # low kerb
+    o.append(box(u0, at - 8, 0, u1, at + 8, 8, YARD, True) if axis == "x" else box(at - 8, u0, 0, at + 8, u1, 8, YARD, True))
+
+
+def yard():
+    # The yard floor doubles as part of the sealed hull.
+    o = [box(a, b, -16, c, d, 0, {"t": YARD, "*": CAULK}) for a, b, c, d in subtract(C, HOLES)]
+    return o
+
+
+def fences():
+    o = []
+    g, bn, bw = L.GATE, L.BREACH_N, L.BREACH_W
+    fence_run(o, "x", C[1], C[0], g[0] - 32); fence_run(o, "x", C[1], g[1] + 32, C[2])
+    fence_run(o, "x", C[3], C[0], bn[0]); fence_run(o, "x", C[3], bn[1], C[2])
+    fence_run(o, "y", C[0], C[1], bw[0] - 16); fence_run(o, "y", C[0], bw[1] + 16, C[3])
+    fence_run(o, "y", C[2], C[1], C[3])
+    # gate portal with a beam that carries the logo
+    y = C[1]
+    for x in (g[0] - 32, g[1]):
+        o.append(box(x, y - 16, 0, x + 32, y + 16, 256, {"*": EXT}, True))
+    o.append(box(g[0] - 32, y - 16, 208, g[1] + 32, y + 16, 288, {"*": METAL}, True))
+    o.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, 520, "common/clip", True))
+    # breach N: posts stay when the segment is gone
+    for x in bn:
+        o.append(box(x - 6, C[3] - 6, 0, x + 6, C[3] + 6, WIRE_H, METAL_L, True))
+    o.append(box(bn[0], C[3] - 4, 168, bn[1], C[3] + 4, 480, "common/clip", True))
+    # breach W: concrete culvert through the fence line, 96 high
+    x = C[0]
+    o += [box(x - 96, bw[0] - 16, 0, x + 96, bw[0], 112, PLINTH, True), box(x - 96, bw[1], 0, x + 96, bw[1] + 16, 112, PLINTH, True),
+          box(x - 96, bw[0] - 16, 112, x + 96, bw[1] + 16, 128, {"t": YARD, "*": PLINTH}, True)]
+    f = T("fence", 0.5)
+    o.append(box(x - 1, bw[0] - 16, 128, x + 1, bw[1] + 16, FENCE_H + 32, {"e": f, "w": f, "*": CAULK}, True))
+    o.append(box(x - 4, bw[0] - 16, 192, x + 4, bw[1] + 16, 480, "common/clip", True))
+    return o
+
+
+TOWER_Z = 288
+
+
+def tower():
+    cx, cy = L.TOWER
+    r, z = 96, TOWER_Z
+    o = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            o.append(box(cx + sx * r - 8, cy + sy * r - 8, 0, cx + sx * r + 8, cy + sy * r + 8, z + 120, METAL, True))
+    # X bracing
+    for k in range(2):
+        za, zb = 8 + k * 136, 136 + k * 136
+        for s in (-1, 1):
+            o.append(hull([(cx - r, cy + s * r - 2, za), (cx - r, cy + s * r + 2, za), (cx - r, cy + s * r - 2, za + 10), (cx - r, cy + s * r + 2, za + 10),
+                           (cx + r, cy + s * r - 2, zb - 10), (cx + r, cy + s * r + 2, zb - 10), (cx + r, cy + s * r - 2, zb), (cx + r, cy + s * r + 2, zb)], METAL, True))
+            if s > 0:
+                o.append(hull([(cx + s * r - 2, cy - r, za), (cx + s * r + 2, cy - r, za), (cx + s * r - 2, cy - r, za + 10), (cx + s * r + 2, cy - r, za + 10),
+                               (cx + s * r - 2, cy + r, zb - 10), (cx + s * r + 2, cy + r, zb - 10), (cx + s * r - 2, cy + r, zb), (cx + s * r + 2, cy + r, zb)], METAL, True))
+    hole = (cx - r - 8, cy - 32, cx - r + 56, cy + 32)
+    o += slab(cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8, z - 12, z, {"t": GRATE, "b": GRATE, "*": METAL}, [hole], True)
+    o += rail(cx - r, cy + r, cx + r, cy + r + 8, z) + rail(cx - r, cy - r - 8, cx + r, cy - r, z) + rail(cx + r, cy - r, cx + r + 8, cy + r, z)
+    o += rail(cx - r - 8, cy + 32, cx - r, cy + r, z) + rail(cx - r - 8, cy - r, cx - r, cy - 32, z)
+    o += rail(cx - r - 8, cy - 32, cx - r, cy + 32, z)
+    o += ladder("x", cx - r - 12 + 4, cy, 0, z + 8, face=1)
+    rf = r + 24
+    o.append(hull([(cx - rf, cy - rf, z + 120), (cx + rf, cy - rf, z + 120), (cx - rf, cy + rf, z + 120), (cx + rf, cy + rf, z + 120),
+                   (cx - 16, cy, z + 192), (cx + 16, cy, z + 192)], METAL_L, True))
+    return o
+
+
+def outposts():
+    """Small guard posts at the two red circles near the fence (sketch 01)."""
+    o = []
+    for (cx, cy), dx in ((L.OUTPOST_NW, 1), (L.OUTPOST_SE, -1)):
+        a, b, c, d, h = cx - 112, cy - 80, cx + 112, cy + 80, 128
+        o.append(box(a, b, 0, c, d, 4, {"t": FLOOR_C, "*": PLINTH}, True))
+        ops_long = [(cx - 40, cx + 40, 48, 96)]
+        # door towards the yard centre, slits to the fence
+        o += wall("x", b, 12, a, c, 4, h, EXT, ops_long if dx < 0 else [(cx - 32, cx + 32, 4, 108)], True)
+        o += wall("x", d - 12, 12, a, c, 4, h, EXT, ops_long if dx > 0 else [(cx - 32, cx + 32, 4, 108)], True)
+        o += wall("y", a, 12, b + 12, d - 12, 4, h, EXT, [(cy - 32, cy + 32, 48, 96)] if dx > 0 else [(cy - 28, cy + 28, 4, 108)], True)
+        o += wall("y", c - 12, 12, b + 12, d - 12, 4, h, EXT, [(cy - 32, cy + 32, 48, 96)] if dx < 0 else [(cy - 28, cy + 28, 4, 108)], True)
+        o.append(box(a - 12, b - 12, h, c + 12, d + 12, h + 12, {"t": ROOF, "*": EXT_TRIM, "b": CEIL_C}, True))
+    return o
+
+
+def shed():
+    """Generator house with the stairs down to the service tunnel."""
+    x0, y0, x1, y1 = S
+    h = 176
+    o = []
+    e = {"*": EXT}
+    ox = {"s": EXT, "n": CONC, "*": EXT_TRIM}
+    o += wall("x", y0, 16, x0, x1, 0, h, {"s": EXT, "n": CONC, "*": EXT_TRIM})
+    o += wall("x", y1 - 16, 16, x0, x1, 0, h, {"n": EXT, "s": CONC, "*": EXT_TRIM}, [(x0 + 336, x0 + 432, 0, D_ := 112)])
+    o += wall("y", x0, 16, y0 + 16, y1 - 16, 0, h, {"w": EXT, "e": CONC, "*": EXT_TRIM}, [(y1 - 144, y1 - 48, 0, 112)])
+    o += wall("y", x1 - 16, 16, y0 + 16, y1 - 16, 0, h, {"e": EXT, "w": CONC, "*": EXT_TRIM}, [(y0 + 32, y0 + 128, 0, 112)])
+    o.append(box(x0 - 8, y0 - 8, h, x1 + 8, y1 + 8, h + 16, {"t": ROOF, "b": CEIL_C, "*": EXT_TRIM}))
+    # shaft walls below ground
+    p, st = PIT, STAIRS
+    z = TZ
+    o.append(box(p[0], p[1], L.Z_BOTTOM, p[2], p[3], z, {"t": FLOOR_C, "*": CAULK}))
+    o += wall("x", p[1], 16, p[0], p[2], z, 0, CONC)
+    o += wall("x", p[3] - 16, 16, p[0], p[2], z, -16, CONC, [(p[0] + 16, p[0] + 144, z, z + 128)])
+    o += wall("y", p[0], 16, p[1] + 16, p[3] - 16, z, 0, CONC)
+    o += wall("y", p[2] - 16, 16, p[1] + 16, p[3] - 16, z, 0, CONC)
+    # yard-level floor over the parts of the pit that are not stairs
+    o.append(box(p[0], p[3] - 16, -16, p[2], p[3], 0, {"t": FLOOR_C, "*": CONC}))
+    o.append(box(p[0] + 16, p[1] + 16, -16, st[0] - 32, p[3] - 16, 0, {"t": FLOOR_C, "*": CONC}))
+    o += flight(st[0], st[2], st[1], st[3], z, 28, STEP, CONC, solid_to=None, thick=32)
+    o += rail(st[0] - 32, p[3] - 16, st[2] - 40, p[3] - 8, 0) + rail(st[0] - 40, p[1] + 16, st[0] - 32, p[3] - 8, 0)
+    # tunnel to the plant room on -2
+    t = TUNNEL
+    o.append(box(t[0], t[1], z - 16, t[2], t[3], z, {"t": FLOOR_C, "*": CONC}))
+    o.append(box(t[0], t[1], z + 128, t[2], t[3], z + 144, {"b": CONC, "*": CAULK}))
+    o += wall("y", t[0], 16, t[1], t[3], z, z + 128, CONC) + wall("y", t[2] - 16, 16, t[1], t[3], z, z + 128, CONC)
+    return o
+
+
+def build(m):
+    m.add(yard(), fences(), tower(), outposts(), shed())

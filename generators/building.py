@@ -1,0 +1,349 @@
+"""Main building, all levels. Built in local coordinates, then moved to (BX, BY)."""
+import layout as L
+from geom import flight, offset, slab, subtract, wall
+from mapfmt import CAULK, Tex, box, hull, prism
+from mats import *
+
+W, H = L.BW, L.BL
+O, I = L.OW, L.IW
+X0, X1, Y0, Y1 = O, W - O, O, H - O          # interior bounds: 32..1376, 32..2016
+D = L.DOOR_H
+BY0, BY1 = L.BAND
+Z = L.Z
+
+# Openings are (u0, u1, z0, z1); windows are collected so glass can be added.
+WINDOWS = []          # (axis, at, thick, u0, u1, z0, z1, breakable)
+DOORS = []            # (name, x0, y0, z0, x1, y1, z1, kind) consumed by gameplay.py
+
+
+def win(axis, at, u0, u1, lvl, sill=40, top=136, breakable=True):
+    WINDOWS.append((axis, at, O, u0, u1, Z[lvl] + sill, Z[lvl] + top, breakable))
+    return (u0, u1, Z[lvl] + sill, Z[lvl] + top)
+
+
+def shell():
+    """Outer walls from -2 up to the parapet."""
+    out = []
+    lo, hi = Z[-2] - 16, Z[3] + 40
+    east = [(920, 1176, Z[0], Z[0] + 144),                                    # entrance (sketch 04)
+            win("y", W - O, 1519, 1755, 0), win("y", W - O, 152, 329, 0),      # sketch 04
+            win("y", W - O, 1628, 1863, 2), win("y", W - O, 876, 1116, 2), win("y", W - O, 166, 447, 2),  # sketch 05
+            win("y", W - O, 1628, 1863, 1), win("y", W - O, 920, 1112, 1), win("y", W - O, 166, 447, 1)]   # sketch 02
+    south = [win("x", 0, 317, 474, 2), win("x", 0, 1104, 1275, 2),             # sketch 05
+             win("x", 0, 1040, 1232, 1)]                                       # sketch 02
+    west = [(1000, 1096, Z[1], Z[1] + D)]                                      # fire exit on +1
+    south_basement = [(64, 192, Z[-2], Z[-2] + 128)]                           # service tunnel
+
+    def side(axis, at, u0, u1, ops, out_key, in_key, below=()):
+        res = []
+        # below ground: concrete both sides; above: facade outside, paint inside
+        res += wall(axis, at, O, u0, u1, lo, -16, {out_key: CAULK, in_key: CONC, "*": CONC}, below)
+        res += wall(axis, at, O, u0, u1, -16, Z[0] - 16, {out_key: PLINTH, in_key: CONC, "*": PLINTH})
+        res += wall(axis, at, O, u0, u1, Z[0] - 16, Z[3] - 16, {out_key: EXT, in_key: WALL, "*": EXT_TRIM}, ops)
+        res += wall(axis, at, O, u0, u1, Z[3] - 16, hi, {out_key: EXT_TRIM, in_key: EXT_TRIM, "t": EXT_TRIM, "*": EXT_TRIM})
+        return res
+    out += side("y", 0, 0, H, west, "w", "e")
+    out += side("y", W - O, 0, H, east, "e", "w")
+    out += side("x", 0, O, W - O, south, "s", "n", south_basement)
+    out += side("x", H - O, O, W - O, [], "n", "s")
+    return out
+
+
+def corner_stairs(z_from, levels):
+    """Dog-leg stairs in both rear corners (sketch 04 arrows, sketch 05 two flights)."""
+    out = []
+    n = L.STEPS // 2
+    for south in (False, True):
+        for k in range(levels):
+            z = z_from + k * L.FH
+            solid = z if k == 0 else None
+            # outer lane climbs west, landing at the west wall, inner lane climbs back east
+            oy = (Y1 - 104, Y1) if not south else (Y0, Y0 + 104)
+            iy = (Y1 - 216, Y1 - 112) if not south else (Y0 + 112, Y0 + 216)
+            for i in range(n):
+                zt = z + (i + 1) * 12
+                x1 = 272 - i * 16
+                out.append(box(x1 - 16, oy[0], solid if solid is not None else zt - 24, x1, oy[1], zt,
+                               {"t": STEP, "*": CONC}, True))
+                zt2 = z + 108 + (i + 1) * 12
+                xa = 128 + i * 16
+                out.append(box(xa, iy[0], zt2 - 24, xa + 16, iy[1], zt2, {"t": STEP, "*": CONC}, True))
+            ya, yb = (Y1 - 216, Y1) if not south else (Y0, Y0 + 216)
+            out.append(box(X0, ya, z + 92, 128, yb, z + 108, {"t": STEP, "*": CONC}, True))
+            # divider between the lanes
+            dy = (Y1 - 112, Y1 - 104) if not south else (Y0 + 104, Y0 + 112)
+            out.append(box(128, dy[0], z, 272, dy[1], z + 216 + (40 if k == levels - 1 else 0),
+                           {"*": CONC}, True))
+    return out
+
+
+STAIR_N = (X0, Y1 - 216, 272, Y1)
+STAIR_S = (X0, Y0, 272, Y0 + 216)
+CENTRAL = (728, 972, 1016, 1132)
+DOWN = (72, 1136, 256, 1232)                 # upper flight to -1
+HATCH = (760, Y1 - 80, 840, Y1 - 8)           # roof hatch above the ladder
+
+
+def rail(x0, y0, x1, y1, z, h=40):
+    """Railing: solid low panel with a bar on top."""
+    return [box(x0, y0, z, x1, y1, z + h - 6, GRATE, True), box(x0, y0, z + h - 6, x1, y1, z + h, YELLOW, True)]
+
+
+def level_eg():
+    z, t = Z[0], Z[0] + L.CLEAR
+    o = []
+    o += slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_T, "b": CEIL_C, "*": CONC}, [DOWN])
+    w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
+    # core band
+    w("x", BY1, 32 + 128, X1, [(1163, 1283)])
+    w("x", BY0 - I, 32 + 128, X1, [(1163, 1283)])
+    w("y", L.CORE_X, BY0, BY1, [(888, 952), (1152, 1216)], WALL_W)
+    w("y", L.HALL_X, BY0, BY1, [(988, 1116)])
+    # north wing
+    w("y", WING := L.WING_X, BY1 + I, Y1, [(1292, 1386)])
+    w("y", 726, BY1 + I, 1824)
+    w("y", 888, BY1 + I, Y1, [(1271, 1367)])
+    w("y", L.CORE_X, BY1 + I, Y1, [(1800, 1928)])
+    w("x", 1532, X0, WING, [(82, 169)])
+    w("x", STAIR_N[1] - I, X0, 400)
+    # south wing
+    w("y", WING, Y0, BY0 - I, [(562, 757)])
+    w("y", 710, 157, BY0 - I)
+    w("y", 872, Y0, BY0 - I, [(648, 781)])
+    w("y", L.CORE_X, Y0, BY0 - I, [(64, 192)])
+    w("x", 460, X0, WING, [(111, 220)])
+    w("x", STAIR_S[3], X0, 400)
+    # central stairs
+    o += flight(CENTRAL[0], CENTRAL[2], CENTRAL[1], CENTRAL[3], z, L.STEPS, STEP, CONC, solid_to=z)
+    # free-standing block in the rear hall (sketch 04), shields the stair opening
+    o.append(box(264, 984, z, 328, 1128, z + 104, {"t": METAL, "*": WALL_W}, True))
+    o += rail(DOWN[0], DOWN[1] - 8, DOWN[2], DOWN[1], z) + rail(DOWN[0], DOWN[1], DOWN[0] + 8, 1230, z)
+    DOORS.extend([("mantrap_a", L.CORE_X + 4, 888, z, L.CORE_X + 12, 952, z + D, "glass_n"),
+              ("mantrap_b", L.CORE_X + 4, 1152, z, L.CORE_X + 12, 1216, z + D, "glass_s"),
+              ("sec_n", L.CORE_X + 4, 1800, z, L.CORE_X + 12, 1928, z + D, "metal_s"),
+              ("sec_s", L.CORE_X + 4, 64, z, L.CORE_X + 12, 192, z + D, "metal_n")])
+    return o
+
+
+def entrance():
+    """Outside stairs up to the entrance on the east face."""
+    z = Z[0]
+    o = [box(W, 904, 0, W + 96, 1192, z, {"t": YARD, "*": PLINTH})]
+    for i in range(7):
+        o.append(box(W + 96 + i * 16, 920, 0, W + 112 + i * 16, 1176, z - 12 * (i + 1), {"t": STEP, "*": PLINTH}, True))
+    for y in (904, 1176):
+        o.append(hull([(W + 96, y, 0), (W + 96, y + 16, 0), (W + 224, y, 0), (W + 224, y + 16, 0),
+                       (W + 96, y, z + 32), (W + 96, y + 16, z + 32), (W + 224, y, 32), (W + 224, y + 16, 32)], PLINTH, True))
+        o.append(box(W, y, z, W + 96, y + 16, z + 32, PLINTH, True))
+    # canopy
+    o.append(box(W, 888, z + 152, W + 144, 1208, z + 168, {"t": ROOF, "b": METAL_L, "*": METAL}, True))
+    for y in (904, 1176):
+        o.append(box(W + 120, y, 24, W + 136, y + 16, z + 152, METAL, True))
+    return o
+
+
+def level_p1():
+    z, t = Z[1], Z[1] + L.CLEAR
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": CONC}, [STAIR_N, STAIR_S, CENTRAL])
+    w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
+    # NOC takes the whole north half (sketch: not drawn, build brief allows +1)
+    w("x", BY1, 480, X1, [(1100, 1228), (560, 656)])
+    w("y", 464, BY1, Y1, [(1400, 1528), (1840, 1936)])
+    w("x", BY0 - I, 480, X1, [(1100, 1228)])
+    w("y", 464, Y0, BY0, [(600, 696)])
+    w("x", STAIR_N[1] - I, X0, 336)
+    w("x", STAIR_S[3], X0, 336)
+    # offices | canteen | break room
+    w("y", 864, Y0, BY0 - I, [(560, 656), (150, 246)])
+    w("x", 384, 880, X1, [(1000, 1096)])
+    w("x", 384, 480, 864, [(640, 736)])
+    o += rail(CENTRAL[0] - 8, CENTRAL[1] - 8, CENTRAL[2], CENTRAL[1], z) + rail(CENTRAL[0] - 8, CENTRAL[3], CENTRAL[2], CENTRAL[3] + 8, z)
+    o += rail(CENTRAL[0] - 8, CENTRAL[1], CENTRAL[0], CENTRAL[3], z)
+    return o
+
+
+def fire_escape():
+    """Exterior platform on the west face with a ladder to the roof."""
+    z = Z[1]
+    o = [box(-112, 976, z - 8, 0, 1120, z, {"t": GRATE, "b": GRATE, "*": METAL}, True)]
+    o += rail(-112, 976, -104, 1120, z) + rail(-104, 976, 0, 984, z) + rail(-104, 1112, 0, 1120, z)
+    for y in (984, 1104):
+        o.append(hull([(-104, y, z - 8), (-104, y + 8, z - 8), (-92, y, z - 8), (-92, y + 8, z - 8),
+                       (0, y, z - 112), (0, y + 8, z - 112), (0, y, z - 96), (0, y + 8, z - 96)], METAL, True))
+    o += ladder("x", -12, 1048 - 80, z, Z[3] + 40, face=-1)
+    return o
+
+
+def ladder(axis, at, c, z0, z1, face):
+    """Ladder flat against a wall. 'at' is the wall-side plane, face the free side."""
+    o = []
+    for du in (-20, 16):
+        if axis == "x":
+            o.append(box(at + 4, c + du, z0, at + 8, c + du + 4, z1, METAL, True))
+        else:
+            o.append(box(c + du, at + 4, z0, c + du + 4, at + 8, z1, METAL, True))
+    for z in range(z0 + 8, z1, 16):
+        if axis == "x":
+            o.append(box(at + 4, c - 16, z, at + 7, c + 16, z + 3, METAL, True))
+        else:
+            o.append(box(c - 16, at + 4, z, c + 16, at + 7, z + 3, METAL, True))
+    if axis == "x":
+        o.append(box(at, c - 20, z0, at + 12, c + 20, z1, "common/ladder", True))
+    else:
+        o.append(box(c - 20, at, z0, c + 20, at + 12, z1, "common/ladder", True))
+    return o
+
+
+HOF2 = (493, 618, 1090, 1481)                 # hall of fame on +2 (sketch 05)
+SPAWN_P2 = [(588, 1562), (640, 540), (678, 1562), (747, 540), (777, 1562), (877, 540), (867, 1562), (948, 540),
+            (976, 1562), (1024, 540), (1150, 1370), (1150, 1218), (1150, 1075), (1150, 941), (1150, 830), (1150, 720)]
+
+
+def level_p2():
+    z, t = Z[2], Z[2] + L.CLEAR
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": CONC}, [STAIR_N, STAIR_S])
+    a, b, c, d = HOF2
+    ops = [(1002, 1106, z, z + D)]
+    o += wall("y", a, 24, b, d, z, t, WALL_W, ops) + wall("y", c - 24, 24, b, d, z, t, WALL_W)
+    o += wall("x", b, 24, a + 24, c - 24, z, t, WALL_W) + wall("x", d - 24, 24, a + 24, c - 24, z, t, WALL_W)
+    # stair enclosures: walls towards the room, open to the east (sketch 05)
+    o += wall("x", STAIR_N[1] - 8, 8, X0, 272, z, z + 48, WALL, detail=True) + wall("x", STAIR_S[3], 8, X0, 272, z, z + 48, WALL, detail=True)
+    o += rail(272, Y1 - 104, 280, Y1, z) + rail(272, Y0, 280, Y0 + 104, z)
+    o += ladder("y", Y1 - 12, 800, z, Z[3] + 8, face=-1)
+    return o
+
+
+PYR = (384, 240, 1024, 880)
+
+
+def roof():
+    z = Z[3]
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": ROOF, "b": CEIL, "*": METAL}, [HATCH])
+    o += wall("y", HATCH[0] - 8, 8, HATCH[1] - 8, HATCH[3], z, z + 16, YELLOW, detail=True)
+    o += wall("y", HATCH[2], 8, HATCH[1] - 8, HATCH[3], z, z + 16, YELLOW, detail=True)
+    o += wall("x", HATCH[1] - 8, 8, HATCH[0], HATCH[2], z, z + 16, YELLOW, detail=True)
+    # tiled pyramid at the gate end (sketch 02), slightly concave like the drawing
+    cx, cy = (PYR[0] + PYR[2]) // 2, (PYR[1] + PYR[3]) // 2
+    prof = [(0, 320), (64, 256), (176, 168), (320, 92), (480, 40)]
+    for (z0, r0), (z1, r1) in zip(prof, prof[1:]):
+        pts = [(cx + sx * r, cy + sy * r, z + zz) for zz, r in ((z0, r0), (z1, r1)) for sx in (-1, 1) for sy in (-1, 1)]
+        o.append(hull(pts, PYRAMID, True))
+    o.append(box(cx - 24, cy - 24, z + 480, cx + 24, cy + 24, z + 528, METAL, True))
+    return o
+
+
+# --- basement -1: rack labyrinth (sketch 03) -----------------------------------
+# Solid blocks; whatever is left over is aisle. Coordinates from the sketch scale
+# (1.106, 1.195) units per pixel, aisles widened to at least 112 units.
+RACKS = [
+    ("nw_wall", 32, 1240, 176, 2016), ("n_wall", 176, 1936, 800, 2016),
+    ("w3", 800, 680, 856, 2016), ("sw_wall", 32, 544, 88, 912), ("s_mid", 32, 480, 968, 544),
+    ("sw_block", 32, 32, 176, 480), ("s_wall", 176, 32, 1376, 96),
+    ("e_wall_n", 1304, 1016, 1376, 2016), ("e_wall_s", 1248, 368, 1376, 1016), ("n_vault", 856, 1920, 1304, 2016),
+    ("island_w", 296, 208, 592, 368), ("island_e", 832, 224, 1248, 368), ("island_e2", 1248, 320, 1376, 368),
+]
+# Hollow blocks: hall of fame, axis assembly room, museum inside the double rack, vault, obj 2.
+HOF1 = (480, 1088, 688, 1568)
+AXIS_ROOM = (200, 656, 800, 808)
+MUSEUM = (968, 544, 1136, 1480)
+VAULT = (856, 1592, 1304, 1920)
+OBJ2 = (592, 208, 832, 368)
+GAP = (608, 672)                              # service gap through the rack wall s_mid
+GATE_A = (1096, 96, 1112, 208)                # by the stairs to -2
+GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
+
+
+def rack_block(x0, y0, x1, y1, z, t):
+    """Structural block: racks up to 144, bulkhead panel above."""
+    face = {"n": RACK_F, "s": RACK_B, "e": RACK_B, "w": RACK_F, "*": RACK_S}
+    return [box(x0, y0, z, x1, y1, z + 144, {**face, "t": METAL}), box(x0, y0, z + 144, x1, y1, t, BULK)]
+
+
+def room(x0, y0, x1, y1, z, t, inner, outer_rack, ops=None, th=16):
+    """Hollow room whose outside looks like racks."""
+    ops = ops or {}
+    o = []
+    for side in "wesn":
+        inside = {"w": "e", "e": "w", "s": "n", "n": "s"}[side]
+        for lo, hi, tex in ((z, z + 144, outer_rack), (z + 144, t, BULK)):
+            tx = {side: tex, inside: inner, "*": METAL}
+            op = [(a, b, max(lo, c), min(hi, d)) for a, b, c, d in ops.get(side, []) if max(lo, c) < min(hi, d)]
+            if side in "we":
+                o += wall("y", x0 if side == "w" else x1 - th, th, y0, y1, lo, hi, tx, op)
+            else:
+                o += wall("x", y0 if side == "s" else y1 - th, th, x0 + th, x1 - th, lo, hi, tx, op)
+    return o
+
+
+def level_m1():
+    z, t = Z[-1], Z[-1] + L.CLEAR
+    stair2 = (1120, 96, 1376, 320)
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_R, "b": CEIL_C, "*": CONC}, [stair2])
+    for n, a, b, c, d in RACKS:
+        if n == "s_mid":
+            o += rack_block(a, b, GAP[0], d, z, t) + rack_block(GAP[1], b, c, d, z, t)
+            o.append(box(GAP[0], b, z + 104, GAP[1], d, t, BULK))
+        else:
+            o += rack_block(a, b, c, d, z, t)
+    # stair shaft from EG: dog-leg, arrives heading east (sketch 03 arrow)
+    o += wall("x", 1016, 16, X0, 336, z, t, CONC) + wall("x", 1232, 8, X0, 176, z, t, CONC)
+    n = L.STEPS // 2
+    for i in range(n):
+        zt = Z[0] - 12 * (i + 1)
+        o.append(box(256 - 16 * (i + 1), 1136, zt - 24, 256 - 16 * i, 1232, zt, {"t": STEP, "*": CONC}, True))
+        zt2 = z + 108 - 12 * (i + 1)
+        if zt2 > z:
+            o.append(box(112 + 16 * i, 1032, z, 128 + 16 * i, 1128, zt2, {"t": STEP, "*": CONC}, True))
+    o.append(box(X0, 1032, z + 92, 112, 1232, z + 108, {"t": STEP, "*": CONC}, True))
+    o.append(box(112, 1128, z, 256, 1136, Z[0] - 16, CONC, True))
+    # rack mass south of the shaft and around the hall of fame (U shape, open east)
+    o += rack_block(32, 912, 688, 1016, z, t) + rack_block(336, 1016, 688, 1088, z, t)
+    o += rack_block(336, 1088, 480, 1568, z, t) + rack_block(336, 1568, 688, 1824, z, t)
+    o += room(*HOF1, z, t, WALL_W, RACK_F, {"e": [(1424, 1504, z, z + D)]})
+    o += room(*AXIS_ROOM, z, t, CONC, RACK_B, {"s": [(320, 416, z, z + D), (600, 696, z, z + D)]})
+    o += room(*MUSEUM, z, t, CONC, RACK_F, {"e": [(700, 764, z, z + 96)]})
+    o += room(*VAULT, z, t, WALL_W, RACK_S, {"s": [(1040, 1136, z, z + D)]})
+    o += room(*OBJ2, z, t, CONC, RACK_B, {"s": [(664, 760, z, z + D)]})
+    # gate portals
+    for (a, b, c, d) in (GATE_A, GATE_B):
+        o.append(box(a, b, z + D, c, d, t, HAZARD))
+    # stairs to -2: east-bound flight, landing, return flight below the rack island
+    z2 = Z[-2]
+    for i in range(n):
+        zt = z - 12 * (i + 1)
+        o.append(box(1120 + 16 * i, 96, zt - 24, 1136 + 16 * i, 208, zt, {"t": STEP, "*": CONC}, True))
+        zt2 = z - 108 - 12 * (i + 1)
+        if zt2 > z2:
+            o.append(box(1248 - 16 * i, 216, z2, 1264 - 16 * i, 320, zt2, {"t": STEP, "*": CONC}, True))
+    o.append(box(1264, 96, z - 124, 1376, 320, z - 108, {"t": STEP, "*": CONC}, True))
+    o.append(box(1120, 208, z2, 1264, 216, z + 40, CONC, True))
+    o += rail(1112, 224, 1120, 320, z)
+    # the rack island continues above the return flight
+    o += [box(1112, 216, z - 16, 1264, 224, t, CONC)]
+    return o
+
+
+# --- basement -2 (free design): axis spawn, plant room ---------------------------
+def level_m2():
+    z, t = Z[-2], Z[-2] + L.CLEAR
+    o = [box(X0, Y0, z - 16, X1, 1000, z, {"t": FLOOR_C, "*": CONC})]
+    w = lambda ax, at, u0, u1, ops=(), tex=CONC, th=I: o.extend(wall(ax, at, th, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
+    w("x", 976, X0, X1)
+    w("y", 464, Y0, 976, [(208, 320), (440, 536)])            # plant room | corridor, spawn
+    w("x", 560, X0, 464)
+    o.append(box(X0, 576, z, 464, 976, t, CONC))              # unused rock
+    w("x", 328, 480, X1, [(640, 736), (1000, 1096)])           # corridor | spawn room
+    w("x", 184, 480, 1120, [(760, 856)])                      # corridor | store
+    w("y", 1104, Y0, 184)
+    w("x", 80, 1120, X1)
+    o.append(box(1120, Y0, z, X1, 80, t, CONC))
+    # spawn room subdivision: armoury, break corner
+    w("y", 736, 760, 976, [(820, 916)])
+    w("y", 1120, 704, 976, [(760, 856)])
+    return o
+
+
+def build(m):
+    parts = shell() + corner_stairs(Z[0], 2) + level_eg() + entrance() + level_p1() + fire_escape() + level_p2() \
+        + roof() + level_m1() + level_m2()
+    m.add(offset(parts, L.BX, L.BY))
