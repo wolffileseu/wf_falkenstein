@@ -23,7 +23,7 @@ def cuts(boom):
                ("f_racks", 3), ("aisle_red", 3), ("power", 2, 20, 1.5), ("f_steal", 6), ("tunnel_red", 4, 0, 1.4), ("north", 3), ("f_yard2", 4), ("f_yard3", 3))[0]
     c += beats(68, ("terminal", 4, 0, 1.6))[0] + [(60.47, "card:TRANSMIT IT TO THE WORLD.", 0, 1)]
     c += beats(76, ("hof_pc", 8, 0, 1.1), ("gold", 8), ("testers", 4), ("tester_board", 4, 60), ("cctv", 3, 0, 1))[0] + [(b(103), "card:THEN RUN.", 0, 1)]
-    c += beats(108, ("c_uplink", 5), ("f_roof", 5), ("c_roof", 5), ("f_uplink", 4, 20), ("c_roof2", 5), ("f_roof2", 6), ("f_beam", 3), ("facade", 3), ("f_yard", 3), ("c_burn", 7),
+    c += beats(108, ("c_uplink", 5), ("f_roof", 5), ("c_roof", 5), ("f_uplink", 4, 20), ("c_roof2", 5), ("f_roof2", 6), ("f_beam", 3, 0, .94), ("facade", 3), ("f_yard", 3), ("c_burn", 7),
                ("f_truck", 4), ("f_burn", 4), ("f_yard3", 3, 78), ("f_yard4", 6), ("f_yard2", 4, 64), ("c_yard", 3, 100), ("f_hall", 3, 130), ("aisle_cold", 3, 0, 1.4), ("storm", 3, 120),
                ("north", 2, 90), ("f_blast", 3, 100), ("f_noc", 3, 100), ("c_steps", 3, 112), ("c_roof", 3, 130), ("f_roof2", 2.7, 120))[0]
     c += [(b(203.7), "card:", 0, 1), (118.4, "card:GET TO THE TRUCK.", 0, 1)]
