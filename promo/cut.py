@@ -65,7 +65,7 @@ def expose():
     """One exposure per take: the night stays dark and the white rooms do not burn out."""
     for k, f in FILES.items():
         m = np.median([cv2.imread(str(q), cv2.IMREAD_REDUCED_GRAYSCALE_8).mean() for q in f[::8]]) if f else 80
-        EXPOSURE[k] = float(np.clip(.72 * (80 / m) ** .6, .5, 1.0)) * {"c_truck2": 1.45, "c_truck": 1.2, "f_escort": 1.15}.get(k, 1)
+        EXPOSURE[k] = float(np.clip(.72 * (80 / m) ** .6, .5, 1.0)) * {"c_truck2": 1.45, "c_truck": 1.2, "f_escort": 1.15, "tunnel_red": .5}.get(k, 1)
 
 
 def check():

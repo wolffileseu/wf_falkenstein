@@ -144,9 +144,9 @@ def build(m, terrain):
     print(count[0], "cable bundles to racks")
     battery_room(m)
     plant_room(m)
-    for sign, x, y, h, yaw in (("co2_entry", 1088, 1592, 187, 270), ("power_entry", 712, 208, 116, 270)):    # the first one above the lock board of the vault
-        model(m, sign, x, y, Z[-1] + h, yaw)              # outside: what is behind the door; inside: leave the room
-        model(m, "co2_warning", x, y + building.RACK_D, Z[-1] + 124, 90)
+    for sign, inside, x, y, h, yaw in (("co2_entry", "vault_exit", 1088, 1592, 187, 270), ("power_entry", "hall_exit", 712, 208, 116, 270)):    # the first one above the lock board of the vault
+        model(m, sign, x, y, Z[-1] + h, yaw)              # outside: what is behind the door; inside: this room or the way out
+        model(m, inside, x, y + building.RACK_D, Z[-1] + 124, 90)
     props.cover(m, "crac_unit", L.BX + CRAC[0], L.BY + CRAC[1], Z[-1], 270)     # cools the first cold aisle, flush with the racks
     # outside: low pressure tank with its pipe through the wall of the plant room, transformer by the generator, fibre by the wall
     props.cover(m, "co2_tank", L.BX - 62, L.BY + 230, 0, 180)

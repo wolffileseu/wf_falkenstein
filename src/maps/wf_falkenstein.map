@@ -104914,7 +104914,7 @@
 "classname" "misc_model"
 "origin" "-192 1220 4"
 "angle" "90"
-"model" "models/mapobjects/wf_falkenstein/co2_warning.md3"
+"model" "models/mapobjects/wf_falkenstein/vault_exit.md3"
 "_cs" "0"
 }
 // entity 2083
@@ -104930,7 +104930,7 @@
 "classname" "misc_model"
 "origin" "-568 -164 4"
 "angle" "90"
-"model" "models/mapobjects/wf_falkenstein/co2_warning.md3"
+"model" "models/mapobjects/wf_falkenstein/hall_exit.md3"
 "_cs" "0"
 }
 // entity 2085

@@ -15,7 +15,7 @@ if version is None:
     from layout import VERSION as version
 out = (ROOT / "dist" if name == MAPNAME else BUILD / "testbox") / f"{name}_{version}.pk3"
 stage_assets()
-files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_tracemap.tga")]
+files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_tracemap.tga", "_loc.dat")]
 if name == MAPNAME:
     for d, exts in (("textures", (".tga", ".jpg")), ("models", (".md3", ".tga", ".jpg", ".skin")),
                     ("sound", (".wav",)), ("levelshots", (".tga", ".jpg")), ("gfx", (".tga", ".jpg"))):

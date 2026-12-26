@@ -154,6 +154,11 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.4 (26.12.2026)
+Innen über den Türen von Bandtresor und Stromverteilung hing "CO2-Raum verlassen" (Fund des Autors). Dort steht jetzt "Bandarchiv" und "Serverhalle, Ausgang". Im USV-Raum und außen am Tresor bleiben die CO2-Schilder.
+
+Ortsnamen: `tools/locations.py` erzeugt `maps/wf_falkenstein_loc.dat` aus den begehbaren Stellen, `tools/loctest.py` prüft sie im Spiel. Teamnachrichten, Sprachbefehle und die Trupp-Anzeige von ET: Legacy nennen damit den Ort, auch bei Bots. Vanilla 2.60b zeigt weiter das Planquadrat.
+
 ## Version 1.0.3 (26.12.2026)
 Die 1.0.2 wurde nie veröffentlicht: Zwei neue Schilder hatten die gemeinsame Textur `dctech_a` verschoben, Rauchmelder, Brandmeldezentrale und CO2-Anlage trugen falsche Bilder (Fund des Autors). Alle Modelle dieser Textur sind neu exportiert, `tools/texcheck.py` vergleicht ab jetzt jedes Modell mit der letzten Version.
 Funde und Wünsche des Autors:
