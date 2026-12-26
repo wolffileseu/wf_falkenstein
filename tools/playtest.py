@@ -44,8 +44,8 @@ def dynamite(p, yaw):
     cmd("+attack"); sleep(0.4); cmd("-attack"); sleep(2)
     cmd("weaponbank 5"); sleep(1.2)
     cmd("+attack")
-    for dy, pitch in ((-15, 45), (-30, 45)):  # longer would defuse it again
-        cmd(f"setviewpos {p[0]} {p[1]} {p[2]} {pitch} {yaw + dy} 0 1"); sleep(3)
+    for dy, pitch, secs in ((-15, 45, 1.6), (-30, 45, 1.2)):  # armed after 2 seconds of game time; much longer defuses it again
+        cmd(f"setviewpos {p[0]} {p[1]} {p[2]} {pitch} {yaw + dy} 0 1"); sleep(secs)
     cmd("-attack")
 
 

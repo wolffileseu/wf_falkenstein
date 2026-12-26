@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.2)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.3)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -26,7 +26,7 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.2: vending machines sell cans and crisps that heal, gate in
+New       1.0.3: vending machines sell cans and crisps that heal, gate in
           the server hall opens completely after the blast, only the Allies
           build the Command Post, correct signs at the UPS and the power
           room, better close thunder, monitors of the testers repaired.
@@ -62,7 +62,7 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.2: Automaten geben Dosen und Chips aus, die heilen; das
+Neu           1.0.3: Automaten geben Dosen und Chips aus, die heilen; das
               Tor in der Serverhalle geht nach der Sprengung ganz auf; nur
               die Alliierten bauen den Command Post; richtige Schilder an
               USV und Stromverteilung; naher Donner klingt besser; Monitore

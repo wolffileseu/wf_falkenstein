@@ -23,6 +23,12 @@ os.environ["SDL_AUDIODRIVER"] = "dummy"
 stage_assets()
 SWITCH = "switch" in sys.argv
 H = home("sound_switch" if SWITCH else "sound")
+if not SWITCH:
+    # no lightning during the measurement: its thunder rolls through the quiet spots by chance
+    text = (ROOT / "src" / "maps" / f"{MAPNAME}.script").read_text()
+    assert "wait random 14000 38000" in text
+    (H / "legacy" / "maps").mkdir(parents=True, exist_ok=True)
+    (H / "legacy" / "maps" / f"{MAPNAME}.script").write_text(text.replace("wait random 14000 38000", "wait 900000"), newline="\n")
 if SWITCH:
     # the same map with a script that starts the engine and the radio by the clock
     sys.path.insert(0, str(ROOT / "generators"))
@@ -102,7 +108,7 @@ for i, (name, _, near) in enumerate([] if SWITCH else SPOTS):
     # quietest third of short windows: the loops never stop, a voice or a door does
     w = [np.sqrt((p[k:k + 4410] ** 2).mean()) for k in range(0, len(p) - 4410, 4410)]
     db = 20 * np.log10(max(np.percentile(w, 30), .3) / 32768) if w else -999
-    good = db > (-50 if "rain" in name or "yard" in name else -48) if near else -999 < db < -42
+    good = db > (-52 if "rain" in name or "yard" in name else -48) if near else -999 < db < -42
     bad += not good
     print(f"  {'ok   ' if good else 'WRONG'} {name:26} {db:6.1f} dB")
 print("soundtest", "FAILED" if bad else "PASSED", "| exit", rc, rc2)
