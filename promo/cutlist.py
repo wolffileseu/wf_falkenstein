@@ -27,7 +27,7 @@ def cuts(boom):
                ("f_truck", 4), ("f_burn", 4), ("f_yard3", 3, 78), ("f_yard4", 6), ("f_yard2", 4, 64), ("c_yard", 3, 100), ("f_hall", 3, 130), ("aisle_cold", 3, 0, 1.4), ("storm", 3, 120),
                ("north", 2, 90), ("f_blast", 3, 100), ("f_noc", 3, 100), ("c_steps", 3, 112), ("c_roof", 3, 130), ("f_roof2", 2.7, 120))[0]
     c += [(b(203.7), "card:", 0, 1), (118.4, "card:GET TO THE TRUCK.", 0, 1)]
-    c += beats(212, ("c_truck", 10, 0, 1.15), ("f_escort", 10, 20), ("c_truck2", 9), ("f_tunnel", 2, 0, .85), ("sign", 4.4))[0]
+    c += beats(212, ("c_truck", 6, 60, 1.5), ("f_yard4", 3, 20), ("f_escort", 7, 60), ("road", 4, 120), ("c_truck2", 9), ("f_tunnel", 2, 0, .85), ("sign", 4.4, 0, .5))[0]
     c += [(b(247.4), "stand", 0, .9), (140.2, "card:", 0, 1), (140.7, "card:PLAY IT IN ENEMY TERRITORY.", 0, 1), (143.7, "card:", 0, 1), (LAST, None, 0, 1)]
     return c
 

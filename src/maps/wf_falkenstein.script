@@ -43,7 +43,6 @@ game_manager
 		setstate noc_wobj invisible
 		setstate top_wobj invisible
 		disablespeaker cp_allied_sound
-		disablespeaker cp_axis_sound
 		setstate hof_toi_1 invisible
 		setstate hof_toi_2 invisible
 		setstate hof_toi_3 invisible
@@ -1400,6 +1399,334 @@ wc_sound13
 	}
 }
 
+vm_use0
+{
+	activate axis
+	{
+		trigger vm_drop0a buy
+		trigger vm_drop0b buy
+	}
+
+	activate allies
+	{
+		trigger vm_drop0a buy
+		trigger vm_drop0b buy
+	}
+}
+
+vm_take0
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take0 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop0a taken
+		trigger vm_drop0b taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop0a taken
+		trigger vm_drop0b taken
+	}
+}
+
+vm_heal0
+{
+	spawn
+	{
+		wait 100
+		setstate vm_heal0 invisible
+	}
+
+	trigger once
+	{
+		setstate vm_heal0 default
+		wait 500
+		setstate vm_heal0 invisible
+	}
+}
+
+vm_sound0
+{
+	spawn
+	{
+	}
+
+	trigger vend_can
+	{
+		playsound sound/wf_falkenstein/vend_can.wav volume 110
+	}
+
+	trigger take_can
+	{
+		playsound sound/wf_falkenstein/take_can.wav volume 110
+	}
+}
+
+vm_drop0a
+{
+	spawn
+	{
+		accum 0 set 0
+		wait 50
+		setstate vm_drop0a invisible
+	}
+
+	trigger ready
+	{
+		accum 0 set 0
+	}
+
+	trigger buy
+	{
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		trigger vm_sound0 vend_can
+		wait 900
+		setstate vm_drop0a default
+		gotomarker vm_lip0 60 wait
+		gotomarker vm_floor0 90 wait
+		gotomarker vm_end0 46
+		faceangles 250 0 0 150
+		faceangles 140 0 0 150
+		faceangles 30 0 0 150
+		faceangles 280 0 0 150
+		faceangles 170 0 0 150
+		faceangles 100 0 0 260
+		wait 100
+		accum 0 set 2
+		setstate vm_take0 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop0a invisible
+		setstate vm_take0 invisible
+		trigger vm_sound0 take_can
+		trigger vm_heal0 once
+		gotomarker vm_in0 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		trigger vm_drop0b ready
+	}
+}
+
+vm_drop0b
+{
+	spawn
+	{
+		accum 0 set 1
+		wait 50
+		setstate vm_drop0b invisible
+	}
+
+	trigger ready
+	{
+		accum 0 set 0
+	}
+
+	trigger buy
+	{
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		trigger vm_sound0 vend_can
+		wait 900
+		setstate vm_drop0b default
+		gotomarker vm_lip0 60 wait
+		gotomarker vm_floor0 90 wait
+		gotomarker vm_end0 46
+		faceangles 250 0 0 150
+		faceangles 140 0 0 150
+		faceangles 30 0 0 150
+		faceangles 280 0 0 150
+		faceangles 170 0 0 150
+		faceangles 100 0 0 260
+		wait 100
+		accum 0 set 2
+		setstate vm_take0 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop0b invisible
+		setstate vm_take0 invisible
+		trigger vm_sound0 take_can
+		trigger vm_heal0 once
+		gotomarker vm_in0 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		trigger vm_drop0a ready
+	}
+}
+
+vm_use1
+{
+	activate axis
+	{
+		trigger vm_drop1a buy
+		trigger vm_drop1b buy
+	}
+
+	activate allies
+	{
+		trigger vm_drop1a buy
+		trigger vm_drop1b buy
+	}
+}
+
+vm_take1
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take1 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop1a taken
+		trigger vm_drop1b taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop1a taken
+		trigger vm_drop1b taken
+	}
+}
+
+vm_heal1
+{
+	spawn
+	{
+		wait 100
+		setstate vm_heal1 invisible
+	}
+
+	trigger once
+	{
+		setstate vm_heal1 default
+		wait 500
+		setstate vm_heal1 invisible
+	}
+}
+
+vm_sound1
+{
+	spawn
+	{
+	}
+
+	trigger vend_bag
+	{
+		playsound sound/wf_falkenstein/vend_bag.wav volume 110
+	}
+
+	trigger take_bag
+	{
+		playsound sound/wf_falkenstein/take_bag.wav volume 110
+	}
+}
+
+vm_drop1a
+{
+	spawn
+	{
+		accum 0 set 0
+		wait 50
+		setstate vm_drop1a invisible
+	}
+
+	trigger ready
+	{
+		accum 0 set 0
+	}
+
+	trigger buy
+	{
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		trigger vm_sound1 vend_bag
+		wait 900
+		setstate vm_drop1a default
+		gotomarker vm_lip1 60 wait
+		gotomarker vm_floor1 90 wait
+		gotomarker vm_end1 46
+		faceangles 0 14 0 200
+		wait 100
+		accum 0 set 2
+		setstate vm_take1 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop1a invisible
+		setstate vm_take1 invisible
+		trigger vm_sound1 take_bag
+		trigger vm_heal1 once
+		gotomarker vm_in1 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		trigger vm_drop1b ready
+	}
+}
+
+vm_drop1b
+{
+	spawn
+	{
+		accum 0 set 1
+		wait 50
+		setstate vm_drop1b invisible
+	}
+
+	trigger ready
+	{
+		accum 0 set 0
+	}
+
+	trigger buy
+	{
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		trigger vm_sound1 vend_bag
+		wait 900
+		setstate vm_drop1b default
+		gotomarker vm_lip1 60 wait
+		gotomarker vm_floor1 90 wait
+		gotomarker vm_end1 46
+		faceangles 0 14 0 200
+		wait 100
+		accum 0 set 2
+		setstate vm_take1 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop1b invisible
+		setstate vm_take1 invisible
+		trigger vm_sound1 take_bag
+		trigger vm_heal1 once
+		gotomarker vm_in1 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		trigger vm_drop1a ready
+	}
+}
+
 egg_phone
 {
 	activate axis
@@ -1715,70 +2042,6 @@ cp_allied
 		sethqstatus 1 0
 		disablespeaker cp_allied_sound
 		wm_announce "The Allied Command Post has been destroyed!"
-		wm_objective_status 7 1 0
-		wm_objective_status 7 0 0
-	}
-}
-
-cp_axis
-{
-	spawn
-	{
-		wait 400
-		constructible_class 2
-		setchargetimefactor 0 soldier 1
-		setchargetimefactor 0 lieutenant 1
-		setchargetimefactor 0 medic 1
-		setchargetimefactor 0 engineer 1
-		setchargetimefactor 0 covertops 1
-		sethqstatus 0 0
-		setstate cp_axis_model invisible
-	}
-
-	buildstart final
-	{
-		setstate cp_axis_model underconstruction
-		setstate cp_clip invisible
-		setstate cp_neutral invisible
-	}
-
-	built final
-	{
-		setstate cp_axis_model default
-		setstate cp_clip invisible
-		setstate cp_neutral invisible
-		setchargetimefactor 0 soldier 0.75
-		setchargetimefactor 0 lieutenant 0.75
-		setchargetimefactor 0 medic 0.75
-		setchargetimefactor 0 engineer 0.75
-		setchargetimefactor 0 covertops 0.75
-		sethqstatus 0 1
-		enablespeaker cp_axis_sound
-		wm_announce "Axis Command Post constructed. Charge speed increased!"
-		wm_objective_status 7 1 2
-		wm_objective_status 7 0 1
-	}
-
-	decayed final
-	{
-		setstate cp_axis_model invisible
-		setstate cp_clip default
-		setstate cp_neutral default
-	}
-
-	death
-	{
-		setstate cp_axis_model invisible
-		setstate cp_clip default
-		setstate cp_neutral default
-		setchargetimefactor 0 soldier 1
-		setchargetimefactor 0 lieutenant 1
-		setchargetimefactor 0 medic 1
-		setchargetimefactor 0 engineer 1
-		setchargetimefactor 0 covertops 1
-		sethqstatus 0 0
-		disablespeaker cp_axis_sound
-		wm_announce "The Axis Command Post has been destroyed!"
 		wm_objective_status 7 1 0
 		wm_objective_status 7 0 0
 	}

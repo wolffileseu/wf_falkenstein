@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.1)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.2)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -26,7 +26,11 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.1: clear night sky with thunderstorm, rock faces no longer
+New       1.0.2: vending machines sell cans and crisps that heal, gate in
+          the server hall opens completely after the blast, only the Allies
+          build the Command Post, correct signs at the UPS and the power
+          room, better close thunder, monitors of the testers repaired.
+          1.0.1: clear night sky with thunderstorm, rock faces no longer
           stretched, only one flag in the Control Room, cables and glowing
           lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
@@ -58,7 +62,12 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.1: freier Nachthimmel mit Gewitter, Felsen nicht mehr
+Neu           1.0.2: Automaten geben Dosen und Chips aus, die heilen; das
+              Tor in der Serverhalle geht nach der Sprengung ganz auf; nur
+              die Alliierten bauen den Command Post; richtige Schilder an
+              USV und Stromverteilung; naher Donner klingt besser; Monitore
+              im Testerbuero repariert.
+              1.0.1: freier Nachthimmel mit Gewitter, Felsen nicht mehr
               verzerrt, nur noch eine Flagge im Kontrollraum, Kabel und
               leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu

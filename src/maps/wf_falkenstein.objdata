@@ -9,7 +9,7 @@ wm_objective_axis_desc 3 "Primary Objective:**Hold the Control Room (NOC) on the
 wm_objective_axis_desc 4 "Primary Objective:**Keep the Master Tapes inside the Tape Vault in the server hall."
 wm_objective_axis_desc 5 "Primary Objective:**Interrupt the uplink: destroy the terminal on the roof with dynamite before the transmission completes."
 wm_objective_axis_desc 6 "Primary Objective:**Protect the Power Distribution. As long as it works, the Tape Vault stays locked and the basement gates stay shut."
-wm_objective_axis_desc 7 "Secondary Objective:**Build a Command Post on the ground floor and keep the Allies from building theirs."
+wm_objective_axis_desc 7 "Secondary Objective:**Keep the Allies from building the Command Post on the ground floor, or blow it up."
 wm_objective_axis_desc 8 "Primary Objective:**Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast."
 
 wm_objective_allied_desc 1 "Primary Objective:**Break through the perimeter: dynamite the Main Gate, blow the Rear Turnstile or clear the Drainage Culvert."
@@ -18,5 +18,5 @@ wm_objective_allied_desc 3 "Primary Objective:**Capture the Control Room (NOC) o
 wm_objective_allied_desc 4 "Primary Objective:**Steal the Master Tapes from the Tape Vault in the server hall."
 wm_objective_allied_desc 5 "Primary Objective:**Deliver the Master Tapes to the Uplink Terminal on the roof and stay close to it: the dish only transmits while an Ally is near. 60 seconds are needed."
 wm_objective_allied_desc 6 "Primary Objective:**Dynamite the Power Distribution in the server hall. It opens the second lock of the Tape Vault and both basement gates."
-wm_objective_allied_desc 7 "Secondary Objective:**Build a Command Post on the ground floor and keep the Axis from building theirs."
+wm_objective_allied_desc 7 "Secondary Objective:**Build the Command Post on the ground floor: your charge bars fill faster. Keep the Axis from blowing it up."
 wm_objective_allied_desc 8 "Primary Objective:**Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village."

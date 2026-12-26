@@ -2,7 +2,7 @@
 
 ![Falkenstein – Operation: Uplink](docs/images/levelshot.jpg)
 
-**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.1.
+**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.2.
 
 A datacenter in the hills, at night, in the rain. The Allies raid the compound to save the archive of "Project Wolffiles". The Axis defend their workplace.
 

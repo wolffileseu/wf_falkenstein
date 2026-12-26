@@ -115,6 +115,7 @@ def model(name, img=None, glow=None, wave=None, moving=False, ambient=None):
     out.append(f"{MODEL}{name}\n{{\n" + "\n".join("\t" + q for q in b) + "\n}")
 
 
+model("vending_drop", moving=True)
 for n in ("rack_a", "rack_b"):                      # every LED has its own blinking pattern, see blink.py
     out.append(f"{MODEL}{n}\n{{\n\tqer_editorimage {MODEL}{n}.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}{n}_off.tga\n\t\trgbGen vertex\n\t}}\n\t{{\n"
                f"\t\tanimMap 5 {' '.join(f'{MODEL}{n}_led_{f}.jpg' for f in range(8))}\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t}}\n}}")

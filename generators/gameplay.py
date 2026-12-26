@@ -201,11 +201,10 @@ def doors(m):
         if yaw >= 0:
             slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + D, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw)
             continue
-        # no room beside the opening (hot aisle and museum behind the walls): two panels that lift into the lintel
-        for k, (z0, travel) in enumerate(((D // 2, D // 2 + 2), (0, D + 2))):
-            t = Tex(P + "door_security", fit=(1, .5), shift=(0, k * tex_size(P + "door_security")[1] / 2))
-            slide(m, name, [lb(c[0], c[1], Z[-1] + z0, c[2], c[3], Z[-1] + z0 + D // 2, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw,
-                  lip=D // 2 - travel, speed=round(130 * travel / D), team=name)
+        # no room beside the opening (hot aisle and museum behind the walls): it lifts into the lintel. One piece on purpose:
+        # of two doors in a team the game can only take away the first, the other would stay shut after the blast
+        h = building.GATE_B_H
+        slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + h, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw, lip=1)
     ya, yb = building.HOT_EXIT
     hx = building.HOT[0] - building.RACK_D // 2
     slide(m, "hot_door", [lb(hx - 4, ya, Z[-1], hx + 4, yb, Z[-1] + D, {"e": t, "w": t, "*": METAL_L})], 270)
@@ -390,17 +389,17 @@ CP = (52, 660)                                # back to the west wall
 
 
 def command_post(m):
+    """Only the Allies can build it, the Axis can blow it up again."""
     z = Z[0]
     x, y = CP
     r = "models/mapobjects/radios_sd/compost"
-    for name, mdl in (("cp_neutral", "neutralclosed"), ("cp_allied_model", "alliedopened"), ("cp_axis_model", "axisopened")):
+    for name, mdl in (("cp_neutral", "neutralclosed"), ("cp_allied_model", "alliedopened")):
         m.ent("misc_gamemodel", origin=at(x, y, z), angle=90, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"{r}{mdl}.skin")
     b = lambda: [lb(32, y - 44, z, x + 24, y + 44, z + 72, "common/clipweap_metal")]
     m.ent("func_static", b(), targetname="cp_clip", scriptname="cp_clip")
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)
-    m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_axis", spawnflags=4)
     toi(m, "cp_toi", "cp_built", lb(x - 40, y - 90, z, x + 110, y + 90, z + 90, TRIG), "Command Post", "the Command Post",
-        "Construct a Command Post for faster charge bars.", "Construct a Command Post for faster charge bars.", 64, objflags=48, score=5,
+        "Stop the Allies from constructing the Command Post.", "Construct the Command Post for faster charge bars.", 64, objflags=48, score=5,
         customimage="gfx/wf_falkenstein/cm_command_post")
 
 

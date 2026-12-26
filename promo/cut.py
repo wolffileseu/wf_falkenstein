@@ -27,7 +27,7 @@ W, H, FPS = (1280, 720, 30) if FAST else (2560, 1440, 60)
 BOOM = int((P / "boom_frame.txt").read_text()) if (P / "boom_frame.txt").exists() else 60       # frame of the take in which the gate goes off
 CUTS = cuts(BOOM)
 HARD = hard(CUTS)
-FLASH = {DROP: 1.6, LAST: .5, b(108): .5, **{q: .2 for q in HARD}}                                # white flashes that fade quickly
+FLASH = {DROP: 1.6, LAST: .5, b(108): .3, **{q: .05 for q in HARD}}                                # white flashes that fade quickly
 SHAKE = {DROP: 1.0, LAST: .7, b(108): .5, b(9.6): .6, b(150.4): .8, b(154): .5, **{q: .22 for q in HARD if q != b(108)}}
 HITS = {DROP: 1, LAST: .7, b(108): .5, b(9.6): .5, b(150.4): .7}                                  # deep explosions under the song
 fall = lambda t, t0, k: np.exp(-(t - t0) * k) if t >= t0 else 0.
@@ -65,7 +65,7 @@ def expose():
     """One exposure per take: the night stays dark and the white rooms do not burn out."""
     for k, f in FILES.items():
         m = np.median([cv2.imread(str(q), cv2.IMREAD_REDUCED_GRAYSCALE_8).mean() for q in f[::8]]) if f else 80
-        EXPOSURE[k] = float(np.clip(.72 * (80 / m) ** .6, .5, 1.0))
+        EXPOSURE[k] = float(np.clip(.72 * (80 / m) ** .6, .5, 1.0)) * {"c_truck2": 1.45, "c_truck": 1.2, "f_escort": 1.15}.get(k, 1)
 
 
 def check():
@@ -83,7 +83,7 @@ def card(text, u, length):
     im = np.zeros((H, W, 3), np.uint8)
     if text:
         s = H / 1440 * (1 + .012 * u)
-        f = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", round(92 * s))
+        f = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", round(108 * s))
         f.set_variation_by_name("SemiBold Condensed")
         gap = 20 * s * (1 + .10 * u)
         w = sum(f.getlength(q) + gap for q in text) - gap
@@ -110,7 +110,7 @@ def prepare(i):
         f = c[2] + (t - c[0]) * 60 * c[3]
         files = FILES[c[1]]
         lo = min(int(f), len(files) - 1); hi = min(lo + 1, len(files) - 1); m = f - int(f)
-        rd = lambda q: cv2.resize(cv2.imread(str(files[q])), (W, H), interpolation=cv2.INTER_AREA)
+        rd = lambda q: np.zeros((H, W, 3), np.uint8) if not files else cv2.resize(cv2.imread(str(files[q])), (W, H), interpolation=cv2.INTER_AREA)
         im = rd(lo)
         if m > .02 and hi != lo:
             im = cv2.addWeighted(im, 1 - m, rd(hi), m, 0)

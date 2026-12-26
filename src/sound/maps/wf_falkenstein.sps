@@ -2226,16 +2226,6 @@ speakerScript
 	}
 
 	speakerDef {
-		noise "sound/world/radio_axis.wav"
-		origin -1228.00 244.00 156.00
-		targetname "cp_axis_sound"
-		looped "off"
-		broadcast "no"
-		volume 90
-		range 420
-	}
-
-	speakerDef {
 		noise "sound/wf_falkenstein/thunder_near_1.wav"
 		origin 0.00 0.00 2400.00
 		targetname "thunder_near_1"

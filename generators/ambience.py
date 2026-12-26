@@ -87,7 +87,7 @@ def outside():
 
 def radios():
     """The set of the command post: silent until a team has built it (enablespeaker in the map script)."""
-    return [(f"sound/world/radio_{n}", (-1228, 244, 156), 90, 420, f"cp_{t}_sound") for n, t in (("allies", "allied"), ("axis", "axis"))]
+    return [(f"sound/world/radio_{n}", (-1228, 244, 156), 90, 420, f"cp_{t}_sound") for n, t in (("allies", "allied"),)]
 
 
 def height(z):

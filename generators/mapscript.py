@@ -4,6 +4,7 @@ A tiny helper language keeps the script readable: every entity is a dict of
 events, every event a list of commands."""
 import layout as L
 import storm
+import vending
 import washroom
 from gameplay import STATUS_ROWS, SCREENS, BASE, NOC, OUT_N, OUT_S, SW, TOP
 from mapfmt import ROOT
@@ -42,7 +43,7 @@ E["game_manager"] = {
               *[c for n in range(1, 9) for c in status(n, 0, 0)],
               "wm_set_main_objective 1 0", "wm_set_main_objective 1 1",
               "wait 500", auto(SW, AL), auto(OUT_S, AX), "setstate noc_wobj invisible", "setstate top_wobj invisible",
-              "disablespeaker cp_allied_sound", "disablespeaker cp_axis_sound",
+              "disablespeaker cp_allied_sound",
               *[f"setstate {t} invisible" for t in ("hof_toi_1", "hof_toi_2", "hof_toi_3", "truck_toi", "truck_load", "plaque_1_mcm", "plaque_2_mcm", "plaque_3_mcm")],
               *[f"setstate {n} invisible" for n in [f"st_{q}" for q in STATUS_ROWS] + ["lock_noc", "lock_power", "hint_noc", "hint_power"]],
               *(["wait 3000", say(f"wf_falkenstein version {L.VERSION}")] if TEST else [])],
@@ -155,6 +156,7 @@ for _i, (_kind, _x, _y) in enumerate(washroom.WATER):
     E[f"wc_water{_i}"] = {"spawn": ["wait 50", "setstate wc_water%d invisible" % _i],
                           "trigger run": [f"setstate wc_water{_i} default", f"trigger wc_sound{_i} run", "wait 4000", f"setstate wc_water{_i} invisible"]}
     E[f"wc_sound{_i}"] = {"spawn": [], "trigger run": [f"playsound sound/wf_falkenstein/{_kind}.wav volume 127"]}
+E.update(vending.script())
 # easter egg: the red telephone in the LAN party camp dials into the internet
 E["egg_phone"] = {f"activate {t}": ["trigger egg_phone_sound ring"] for t in ("axis", "allies")}
 E["egg_phone_sound"] = {"spawn": [], "trigger ring": ["playsound sound/wf_falkenstein/modem.wav volume 127"]}
@@ -202,8 +204,8 @@ E["power"] = {"spawn": ["wait 200", "constructible_class 3", "setstate power_wre
               "death": ["disablespeaker power_hum", "trigger power_toi done", "setstate power_model invisible", "setstate power_wreck default", "setstate power_smoke default", "setstate gate_a invisible", "setstate gate_b invisible", *status(6, 1, 2),
                         "setstate st_power default", say("The Power Distribution has been destroyed! Both basement gates are open."),
                         "trigger game_manager power_down"]}
-# --- command post ---
-for team, t, n, own, foe in ((AL, "allied", 7, "Allied", "Axis"), (AX, "axis", 7, "Axis", "Allies")):
+# --- command post, for the Allies only ---
+for team, t, n, own in ((AL, "allied", 7, "Allied"),):
     good = lambda a: status(n, a, 3 - a if a else 0) if team == AL else status(n, 3 - a if a else 0, a)
     E[f"cp_{t}"] = {
         "spawn": ["wait 400", "constructible_class 2", *charge(team, 1), f"sethqstatus {team} 0", f"setstate cp_{t}_model invisible"],
@@ -275,7 +277,7 @@ AXIS = [("Primary", "Hold the perimeter: Main Gate, Rear Turnstile and Drainage 
         ("Primary", "Keep the Master Tapes inside the Tape Vault in the server hall."),
         ("Primary", "Interrupt the uplink: destroy the terminal on the roof with dynamite before the transmission completes."),
         ("Primary", "Protect the Power Distribution. As long as it works, the Tape Vault stays locked and the basement gates stay shut."),
-        ("Secondary", "Build a Command Post on the ground floor and keep the Allies from building theirs."),
+        ("Secondary", "Keep the Allies from building the Command Post on the ground floor, or blow it up."),
         ("Primary", "Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast.")]
 ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, blow the Rear Turnstile or clear the Drainage Culvert."),
           ("Primary", "Bypass the Mantrap Card Reader on the ground floor."),
@@ -283,7 +285,7 @@ ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, blow
           ("Primary", "Steal the Master Tapes from the Tape Vault in the server hall."),
           ("Primary", "Deliver the Master Tapes to the Uplink Terminal on the roof and stay close to it: the dish only transmits while an Ally is near. 60 seconds are needed."),
           ("Primary", "Dynamite the Power Distribution in the server hall. It opens the second lock of the Tape Vault and both basement gates."),
-          ("Secondary", "Build a Command Post on the ground floor and keep the Axis from building theirs."),
+          ("Secondary", "Build the Command Post on the ground floor: your charge bars fill faster. Keep the Axis from blowing it up."),
           ("Primary", "Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village.")]
 DESC = {
     "axis": "You are the in-house security crew of the Falkenstein datacenter. Hold the building until the relief arrives and keep the Master Tapes off the air.",

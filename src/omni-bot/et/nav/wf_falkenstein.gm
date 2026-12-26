@@ -139,7 +139,7 @@ global Map =
 		Map.Log( "mantrap" );
 
 		Map.Off( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "PLANT_Power_Distribution", "ATTACK_control_.*", "ATTACK_power_.*", "BUILD_Command_Post", "PLANT_Command_Post" } );
+		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "PLANT_Power_Distribution", "ATTACK_control_.*", "ATTACK_power_.*", "BUILD_Command_Post" } );
 
 		Map.Off( TEAM.AXIS, "DEFEND_mantrap_.*" );
 		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "DEFEND_power_.*", "PLANT_Command_Post" } );

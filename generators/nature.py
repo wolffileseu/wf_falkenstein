@@ -64,7 +64,16 @@ def build(m, t):
         yaw = int(rng.integers(360))
         if name == "log":                                    # climb over it or walk around it
             c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-            m.add(hull([(round(x + u * c - v * s), round(y + u * s + v * c), round(z) + h) for u in (-100, 100) for v in (-12, 12) for h in (-16, 24)], "common/clip", True))
+            u = np.arange(-90, 91, 15)                       # it lies on the slope: the best line through the ground below it
+            g = np.array([t.z_at(x + q * c, y + q * s) for q in u])
+            rise, z = np.polyfit(u, g, 1)
+            if np.abs(g - rise * u - z).max() > 9:           # hollow or hump: half of it would be buried
+                return None
+            z -= 3
+            m.add(hull([(round(x + q * c - v * s), round(y + q * s + v * c), round(z + q * rise) + h) for q in (-100, 100) for v in (-12, 12) for h in (-16, 24)], "common/clip", True))
+            m.ent("misc_model", origin=(round(x), round(y), round(z)), angles=f"{-math.degrees(math.atan(rise)):.1f} {yaw} 0", modelscale=round(scale, 2), model=f"{REL}{name}.md3", _cs=0)
+            count[name] = count.get(name, 0) + 1
+            return round(z)
         m.ent("misc_model", origin=(round(x), round(y), round(z)), angle=yaw, modelscale=round(scale, 2), model=f"{REL}{name}.md3", _cs=0)
         count[name] = count.get(name, 0) + 1
         return round(z)
@@ -95,6 +104,8 @@ def build(m, t):
             if name.startswith("tree_spruce") and t.tree.query([x, y])[0] > 900 and max(abs(x - (L.C[0] + L.C[2]) / 2), abs(y - (L.C[1] + L.C[3]) / 2)) > 2400:
                 name = ("tree_far_a", "tree_far_b")[n % 2]
             z = put(name, x, y, 6 if solid else 4, s)
+            if z is None:
+                continue
             placed = np.vstack([placed, (x, y)])
             n += 1
             a, b = round(x), round(y)

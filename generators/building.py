@@ -270,6 +270,7 @@ HOT = (1292, 424, 1376, 1592)
 HOT_STAIR = 400                               # y of the first step on -2, 18 steps of 16
 HOT_HOLE = (1292, 456, 1376, 688)
 HOT_EXIT = (1496, 1576)
+GATE_B_H = 108                                # low enough to disappear completely in the lintel and the slab above
 GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
 
 
@@ -355,8 +356,8 @@ def level_m1():
         y = HOT_STAIR + 16 * i
         o.append(box(HOT[0], y, Z[-2], HOT[2], y + 16, Z[-2] + 12 * (i + 1), {"t": STEP, "*": CONC}, True))
     # gate portals
-    for (a, b, c, d) in (GATE_A, GATE_B):
-        o.append(box(a, b, z + D, c, d, t, HAZARD))
+    for (a, b, c, d), h in ((GATE_A, D), (GATE_B, GATE_B_H)):
+        o.append(box(a, b, z + h, c, d, t, HAZARD))
     o.append(box(GATE_A[0], GATE_A[3], z, GATE_A[2], 224, t, BULK))        # post between gate A and the racks
     # stairs to -2: east-bound flight, landing, return flight below the rack island
     z2 = Z[-2]

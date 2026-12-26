@@ -86,6 +86,8 @@ if run == "allies":
     go(lb(1088, 1520, -1), 90); shot("vault_locked")
     dynamite(lb(712, 262, -1), 90); shot("power"); go(lb(712, 60, -1), 90); sleep(30)
     go(lb(712, 200, -1), 90); shot("power_wreck")
+    # both panels of gate B have to be gone: walk through it
+    go(lb(1192, 1030, -1), 270); shot("gate_b"); walk(lb(1192, 1030, -1), 270, 1.2); cmd("viewpos"); sleep(1); through = (L.BX + 1192, L.BY + 936)
     go(lb(1088, 1520, -1), 90); shot("vault_open")
     go(lb(1080, 1700, -1), 90); shot("vault"); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1); shot("tapes")
     go(lb(700, 1300, 1), 45, 5); sleep(2); shot("noc_locked")
@@ -208,6 +210,13 @@ for e in globals().get("forbid", []):
     if e in log:
         ok = False
         print("  WRONG  ", e)
+if "through" in globals():
+    at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) -?\d+\) :", log)]
+    if not any(abs(x - through[0]) < 48 and through[1] - 500 < y < through[1] - 20 for x, y in at):
+        ok = False
+        print("  BLOCKED gate B, positions", at)
+    else:
+        print("  gate B is open")
 for e in globals().get("once", []):
     if log.count(e) > 1:
         ok = False

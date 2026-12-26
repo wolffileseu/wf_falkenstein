@@ -2479,6 +2479,17 @@ textures/wf_falkenstein/fog
 	fogparms ( 0.13 0.15 0.18 ) 4400
 }
 
+models/mapobjects/wf_falkenstein/vending_drop
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/vending_drop.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/vending_drop.tga
+		rgbGen lightingDiffuse
+	}
+}
+
 models/mapobjects/wf_falkenstein/rack_a
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/rack_a.tga

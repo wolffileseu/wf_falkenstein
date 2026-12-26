@@ -19,8 +19,8 @@ def build(m, terrain):
                    "e": ((c, a, LOW, c + 2, b, top), "w"), "w": ((-c - 2, a, LOW, -c, b, top), "e")}[side]
         m.ent("func_static", [box(*r, {face: Tex(f"wf_falkenstein/bolt_{pic}", fit=(flip, 1)), "*": "common/nodraw"})], targetname=f"bolt_{i}", scriptname=f"bolt_{i}")
     # as on Radar: a light with direction reaches the whole land outside; nobody deep in the building sees its entity
-    for k, (style, ang) in enumerate((("zavzka", "-50 60 0"), ("nakea", "-40 215 0")), 1):
-        m.ent("dlight", origin=(-1900 if k == 1 else 1900, -2600 if k == 1 else 2600, 2600), targetname=f"flash_{k}", angles=ang, stylestring=style, _color="1 1 1", spawnflags=6)
+    for k, (style, ang) in enumerate((("pampga", "-50 60 0"), ("nakea", "-40 215 0")), 1):
+        m.ent("dlight", origin=(-1900 if k == 1 else 1900, -2600 if k == 1 else 2600, 2600), targetname=f"flash_{k}", angles=ang, stylestring=style, _color="1 1 1", spawnflags=6)      # brighter letters than p burn out the floors behind the windows
     m.ent("script_mover", [box(0, 0, 2300, 8, 8, 2308, CAULK)], targetname="storm", scriptname="storm")
 
 

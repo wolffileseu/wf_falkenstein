@@ -154,6 +154,17 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.2 (26.12.2026)
+Funde und Wünsche des Autors:
+- **Automaten** (`generators/vending.py`, `generators/sound_vend.py`): Die beiden Automaten in der Kantine (+1) geben mit der Benutzen-Taste abwechselnd zwei Sorten Dosen oder Chips aus. Die Dose rollt über den Boden, benutzen heilt einmal 20 Punkte, danach 15 Sekunden Pause. Die Heilung macht ein kurz eingeschaltetes `trigger_heal`; `target_give` mit `item_health` wirkt nicht. Test: `tools/vendtest.py` (Gesundheit vorher und nachher).
+- **Tor B in der Serverhalle:** Nach der Sprengung der Stromverteilung blieb eine der zwei Torhälften stehen. Von zwei verbundenen Türen kann das Skript nur die erste entfernen (`setstate` und `remove` wirken bei der zweiten nicht). Das Tor ist jetzt aus einem Stück und fährt ganz in den Sturz, `tools/playtest.py allies` läuft hindurch.
+- **Command Post** nur noch für die Alliierten (Entscheidung des Autors), die Achse kann ihn sprengen.
+- **Schilder** an USV-Anlage und Stromverteilung, dort stand "CO2-Raum". Am Tape Vault bleibt das CO2-Schild.
+- **Naher Donner** neu: Die kurzen Rauschstöße am Anfang klangen wie Tastenklimpern.
+- **Büro der Map-Tester:** Flächen an Monitor und Maus zeigten nach innen, Kabel verlängert. Neuer Prüfer `tools/insideout.py`.
+- **Baumstämme** folgen dem Hang. Einer steckte fast ganz im Boden.
+- **Blitz:** eine der beiden Aufhellungen gedämpft, sie überstrahlte Böden hinter Fenstern.
+
 ## Blender-Dateien (26.12.2026)
 Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `blender/`, 184 Modelle, nach Themen sortiert. Jedes Modell wurde mit seiner MD3 verglichen (Dreiecke, Maße, Materialien: keine Abweichung). Die Python-Skripte dazu gehören nicht mehr ins Repo. Vom Generator abgeleitete Varianten (`*_ent`, `*_bed`, `crt_compile`, `logo_letters`, `turnstile_n`) und das ungenutzte `battery_rack` fehlen dort absichtlich.
 
