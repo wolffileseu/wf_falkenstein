@@ -3,7 +3,7 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence|truck|order]"""
+Usage: playtest.py [allies|defence|truck|order|inside|lock]"""
 import re
 import sys
 
@@ -103,6 +103,16 @@ elif run == "order":
     go(door, 90, -12); sleep(1.5); shot("1_noc"); go(lb(1088, 1490, -1), 90, -28); shot("1_board")
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(8)
     go(door, 90, -12); sleep(1.5); shot("2_open")
+elif run == "lock":
+    # the flag changes hands, then the tapes are taken while Axis hold it: the next Allied capture is final, and only one flag is left
+    expect = ["captured the Control Room", "Axis have reclaimed the Control Room", "stolen the Master Tapes", "captured the Control Room"]
+    once = ["Axis have reclaimed the Control Room"]
+    flag = lambda: (go(lb(1000, 1300, 1), 180), walk(lb(930, 1440, 1), 90), sleep(3))
+    join("b"); flag(); shot("0_allies")
+    join("r"); flag(); go(lb(1000, 1300, 1), 90); shot("1_axis")
+    join("b"); go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
+    flag(); go(lb(1000, 1300, 1), 90); shot("2_final")
+    join("r"); flag(); flag(); go(lb(1000, 1300, 1), 90); sleep(1); shot("3_axis_tries")
 elif run == "inside":
     # culvert built from the yard side; the truck must not take damage before the finale; the telephone rings
     import truck
@@ -187,7 +197,7 @@ cfg.parent.mkdir(parents=True, exist_ok=True)
 cfg.write_text("\n".join(out) + "\n")
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
-                      "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
+                      "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "lock": "7"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
                       "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=420)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
@@ -198,6 +208,10 @@ for e in globals().get("forbid", []):
     if e in log:
         ok = False
         print("  WRONG  ", e)
+for e in globals().get("once", []):
+    if log.count(e) > 1:
+        ok = False
+        print("  TWICE  ", e, log.count(e))
 for e in expect:
     i = log.find(e, pos)
     print(f"  {'ok     ' if i >= 0 else 'MISSING'} {e}")

@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink                 (wf_falkenstein, version 1.0)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.1)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -9,8 +9,8 @@ ENGLISH
 A datacenter in the hills, at night, in the rain. The Allies raid the compound
 to save the archive of "Project Wolffiles"; the Axis defend their workplace.
 
-Install   Copy the pk3 into the folder "etmain". Delete all test versions
-          (wf_falkenstein_a02 ... a08) first.
+Install   Copy the pk3 into the folder "etmain". Delete all older versions
+          (wf_falkenstein_1.0 and wf_falkenstein_a02 ... a08) first.
 Start     /map wf_falkenstein
 
 Allies    1. Get into the compound: blow up the main gate or the rear
@@ -26,7 +26,11 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
+New       1.0.1: clear night sky with thunderstorm, rock faces no longer
+          stretched, only one flag in the Control Room, cables and glowing
+          lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
+Tested by =WF= Dennis
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
           the source repository.
 
@@ -37,7 +41,7 @@ Anlage, um das Archiv von "Project Wolffiles" zu retten; die Achse verteidigt
 ihren Arbeitsplatz.
 
 Installation  Die pk3 in den Ordner "etmain" kopieren. Vorher aeltere
-              Testversionen (wf_falkenstein_a02 ... a08) loeschen.
+              Versionen (wf_falkenstein_1.0 und a02 ... a08) loeschen.
 Start         /map wf_falkenstein
 
 Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
@@ -54,6 +58,10 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
+Neu           1.0.1: freier Nachthimmel mit Gewitter, Felsen nicht mehr
+              verzerrt, nur noch eine Flagge im Kontrollraum, Kabel und
+              leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu
+Getestet von  =WF= Dennis
 Credits       Siehe wf_falkenstein_sound_credits.txt in dieser pk3 und
               CREDITS.md im Quell-Repository.

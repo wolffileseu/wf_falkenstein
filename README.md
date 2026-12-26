@@ -2,7 +2,7 @@
 
 ![Falkenstein – Operation: Uplink](docs/images/levelshot.jpg)
 
-**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.
+**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.1.
 
 A datacenter in the hills, at night, in the rain. The Allies raid the compound to save the archive of "Project Wolffiles". The Axis defend their workplace.
 
@@ -23,7 +23,7 @@ The Axis win if they stop this within 30 minutes.
 
 ## Play
 
-Copy the pk3 into `etmain` and enter `/map wf_falkenstein` in the console. Remove all test versions (`wf_falkenstein_a*.pk3`) first.
+Copy the pk3 into `etmain` and enter `/map wf_falkenstein` in the console. Remove all older versions (`wf_falkenstein_1.0.pk3`, `wf_falkenstein_a*.pk3`) first.
 
 With bots (ET: Legacy with Omni-Bot): unpack `dist/wf_falkenstein_bots.zip` into the `legacy` folder of the game and enter `/exec falkenbots`.
 

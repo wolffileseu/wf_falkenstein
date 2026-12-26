@@ -84,6 +84,9 @@ def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
     # head and arm point along (dx, dy), any angle
     hx, hy = x + dx * 26, y + dy * 26
     m.add(obox(hx, hy, z + h - 4, z + h + 6, 44, 30, dx, dy, {"b": T(col, fit=(1, 1)), "*": METAL}))
+    # glow of the wet air around the lamp: two crossed faces that turn to the player
+    gx, gy = round(hx), round(hy)
+    m.ent("misc_model", origin=(gx, gy, z + h - 10), angle=0, model="models/mapobjects/wf_falkenstein/lamp_glow.md3")
     m.ent("light", origin=(round(hx + dx * 16), round(hy + dy * 16), z + h - 30), light=round(power * 0.8), spawnflags=3, _color=RGB[col])
 
 
@@ -120,6 +123,9 @@ def build(m, terrain):
         lamp(m, L.BX + L.BW + 72, L.BY + y, L.Z[0] + 152, "light_white", 260, "y")
     m.add(box(L.BX - 12, L.BY + 1032, L.Z[1] + 128, L.BX, L.BY + 1064, L.Z[1] + 144, {"b": T("light_red", fit=(1, 1)), "*": METAL}, True))
     m.ent("light", origin=(L.BX - 40, L.BY + 1048, L.Z[1] + 120), light=200, spawnflags=3, _color=RGB["light_red"])
+    # testers' office on +2 and the corridor in front of it
+    lamp(m, L.BX + 110, L.BY + 1020, L.Z[2] + L.CLEAR, "light_warm", 170, "y")
+    lamp(m, L.BX + 398, L.BY + 1054, L.Z[2] + L.CLEAR, "light_white", 170, "y")
     lamp(m, L.TOWER[0], L.TOWER[1], TOWER_Z + 120, "light_yellow", 150, "x")
     for cx, cy in (L.OUTPOST_NW, L.OUTPOST_SE):
         lamp(m, cx, cy, 128, "light_white", 170, "x")
@@ -134,6 +140,11 @@ def build(m, terrain):
                          (-500, c[3] - 40, 0, -1), (c[0] + k, c[3] - 40, 0, -1), (c[0] + 40, 1000, 1, 0), (c[0] + 40, -300, 1, 0),
                          (400, 1000, 1, 0), (400, 0, 1, 0)):
         mast(m, x, y, 24 - 24, dx, dy, 900, 300)
+    # wires from post to post along the south and north side of the yard
+    for y, xs in ((c[1] + 40, (c[0] + k, -400, 400, c[2] - k)), (c[3] - 40, (c[0] + k, -500, 400, c[2] - k))):
+        for a, b in zip(xs, xs[1:]):
+            for x, yaw in ((a + (b - a) // 4, 0), (b - (b - a) // 4, 180)):
+                m.ent("misc_model", origin=(x, y, 292), angle=yaw, model=f"models/mapobjects/wf_falkenstein/yard_wire_{b - a}.md3")
     e = L.STRIP - 40
     for x, y, dx, dy in ((c[0] - e, c[1] - e, 1, 1), (c[2] + e, c[1] - e, -1, 1), (c[0] - e, c[3] + e, 1, -1), (c[2] + e, c[3] + e, -1, -1),
                          (c[0] - e, 400, 1, 0), (c[2] + e, 400, -1, 0), (0, c[3] + e, 0, -1), (-900, c[1] - e, 0, 1), (900, c[1] - e, 0, 1)):

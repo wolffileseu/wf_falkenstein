@@ -78,16 +78,16 @@ for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 90
        *stage(n, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *stage(n, "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
 
 # terrain (index map layers: 0 grass, 1 road, 2 rock, 3 dirt), same scheme as Radar
-sh("terrain", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
-base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48",
-        "q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )", "q3map_shadeAngle 70"]
 IMG = ("grass", "asphalt", "rock", "dirt", "path")
 STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps", "gravelsteps")
-for i in range(5):
-    sh(f"terrain_{i}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
+for k, vec in (("", "( 384 0 0 ) ( 0 384 0 )"), ("x", "( 0 384 0 ) ( 0 0 384 )"), ("y", "( 384 0 0 ) ( 0 0 384 )")):      # seen from above, from the east, from the north
+  sh(f"terrain{k}", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
+  base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48", f"q3map_tcGen ivector {vec}", "q3map_shadeAngle 70"]
+  for i in range(5):
+    sh(f"terrain{k}_{i}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
        "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
     for j in range(i + 1, 5):
-        sh(f"terrain_{i}to{j}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
+        sh(f"terrain{k}_{i}to{j}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
            *stage(IMG[j], "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen identity", "alphaGen vertex"),
            "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
 
@@ -96,6 +96,9 @@ sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm 
    "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 15 3", "skyparms - 512 -",
    "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
    "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
+for n in range(1, 4):
+    sh(f"bolt_{n}", f"qer_editorimage {B}bolt_{n}.tga", "surfaceparm nolightmap", "surfaceparm nomarks", "surfaceparm nonsolid", "surfaceparm noimpact", "surfaceparm trans", "cull none", "nocompress",
+       *stage(f"bolt_{n}", "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
 sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.13 0.15 0.18 ) 4400")
 
 # models baked into the map are lit per vertex, moving ones by the light grid
@@ -157,14 +160,26 @@ out.append(f"{MODEL}foliage\n{{\n\tqer_editorimage {MODEL}foliage.tga\n\tq3map_b
 out.append(f"{MODEL}water_run\n{{\n\tcull disable\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}water_run.tga\n"
            f"\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t\ttcMod scroll 0.15 1.6\n\t}}\n}}\n")
 model("author")
-out.append(f"{MODEL}author_hair\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
-           f"\t{{\n\t\tmap {MODEL}author_hair.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
+for n in ("author_hair", "tester_hair"):
+    out.append(f"{MODEL}{n}\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
+               f"\t{{\n\t\tmap {MODEL}{n}.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
 for n in range(1, N_POSTERS + 1):
     lit(f"poster_{n}")
 lit("keyboard")
+lit("tester_board")
+lit("tester_sign")
+for n in "123":                               # the testers play the map
+    pics = " ".join(f"{B}tester_play_{n}{k}.tga" for k in "1234")
+    out.append(f"{B}tester_screen_{n}\n{{\n\tqer_editorimage {B}tester_play_{n}1.tga\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 0.{int(n) + 2} {pics}\n\t\trgbGen identity\n\t}}\n}}")
+model("tester")
+model("tester_office")
+out.append(f"{MODEL}tester_smoke\n{{\n\tcull none\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n"
+           f"\tdeformVertexes autosprite2\n\t{{\n\t\tclampmap {MODEL}tester_smoke.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.8 0.15 0 0.3\n\t\ttcMod turb 0 0.05 0 0.22\n\t}}\n}}")
 for n in MODS:
     lit(f"mod_{n}")
 model("sat_dish", glow="sat_dish_glow", wave="square 0.5 0.5 0 0.7", moving=True, ambient=0.4)
+out.append(f"{MODEL}lamp_glow\n{{\n\tcull none\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\tq3map_notjunc\n"
+           f"\tdeformVertexes autosprite\n\t{{\n\t\tmap {MODEL}lamp_glow.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t}}\n}}")
 out.append(f"{MODEL}dish_beam\n{{\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\tnofog\n\t{{\n"
            f"\t\tmap {MODEL}dish_beam.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.8 0.2 0 2\n\t\ttcMod scroll 0 -1.5\n\t}}\n}}")
 for n in ("power_panel", "power_panel_wreck", "uplink_terminal", "uplink_terminal_wreck"):

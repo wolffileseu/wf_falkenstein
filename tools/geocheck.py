@@ -412,7 +412,7 @@ def md3_bounds(path, cache={}):
 
 
 def overlap(ents):
-    skip = ("water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
+    skip = ("tester_a.", "tester_b.", "tester_c.", "tester_tower", "yard_wire", "transformer_lines", "lamp_glow", "water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
     items = []
     for keys, _ in ents:
         cn, mdl = keys["classname"], keys.get("model", keys.get("model2", ""))
@@ -476,7 +476,7 @@ def placed_model(k, cache={}):
 
 
 # made to go through or into something: pipes and trays through walls, posts and trees in the ground, built-in lamps
-THROUGH = ("tree_", "bush", "grass", "rock_", "cable_", "fence_", "nato_", "co2_pipe", "co2_nozzle", "antenna", "siren", "town_sign", "log.", "rain_", "water_", "lamp_", "author_", "crac_unit", "flagpole")      # the last one stands flush in the rack row
+THROUGH = ("yard_wire", "transformer_lines", "tree_", "bush", "grass", "rock_", "cable_", "fence_", "nato_", "co2_pipe", "co2_nozzle", "antenna", "siren", "town_sign", "log.", "rain_", "water_", "lamp_", "author_", "crac_unit", "flagpole")      # the last one stands flush in the rack row
 
 
 def in_walls(ents, depth=2.5, share=.01):

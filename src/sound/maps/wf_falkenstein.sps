@@ -794,7 +794,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
-		origin -720.00 1314.00 784.00
+		origin -747.00 1314.00 784.00
 		looped "on"
 		broadcast "no"
 		volume 110
@@ -803,7 +803,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
-		origin -1080.00 484.00 784.00
+		origin -693.00 1314.00 784.00
 		looped "on"
 		broadcast "no"
 		volume 110
@@ -812,7 +812,34 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
-		origin -900.00 1700.00 40.00
+		origin -1080.00 457.00 784.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
+		origin -1080.00 511.00 784.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
+		origin -927.00 1700.00 40.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/rooftop_hvac_loop.wav"
+		origin -873.00 1700.00 40.00
 		looped "on"
 		broadcast "no"
 		volume 110
@@ -2206,6 +2233,60 @@ speakerScript
 		broadcast "no"
 		volume 90
 		range 420
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_near_1.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_near_1"
+		looped "no"
+		broadcast "global"
+		volume 200
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_near_2.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_near_2"
+		looped "no"
+		broadcast "global"
+		volume 200
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_mid_1.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_mid_1"
+		looped "no"
+		broadcast "global"
+		volume 150
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_mid_2.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_mid_2"
+		looped "no"
+		broadcast "global"
+		volume 150
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_far_1.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_far_1"
+		looped "no"
+		broadcast "global"
+		volume 150
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/thunder_far_2.wav"
+		origin 0.00 0.00 2400.00
+		targetname "thunder_far_2"
+		looped "no"
+		broadcast "global"
+		volume 150
 	}
 
 }

@@ -223,7 +223,7 @@ def outside(m):
             m.add(box(x - c[0], y - c[1], 0, x + c[0], y + c[1], c[2], SOLID, True))
 
 
-COVER = {"roof_ac": (16, 25, 68), "ac_unit": (24, 48, 56), "roof_vent": (12, 12, 44), "antenna_mast": (12, 12, 230), "generator": (26, 60, 68), "container_hq": (46, 112, 98),
+COVER = {"roof_ac": (16, 25, 68), "roof_vent": (12, 12, 44), "antenna_mast": (12, 12, 230), "generator": (26, 60, 68), "container_hq": (46, 112, 98),
          "cable_drum": (32, 20, 62), "crate_wf": (24, 24, 40), "barrel": (12, 12, 36), "barrier": (12, 48, 40),
          "van": (100, 40, 84), "dumpster": (24, 40, 50), "boom_barrier": (12, 12, 46), "bollard": (7, 7, 36), "bike_stand": (30, 40, 30), "floodlight_trailer": (34, 24, 60),
          "pallet_tarp": (25, 32, 54), "pallet_boxes": (24, 32, 44), "pipe_stack": (36, 58, 60), "gas_bottles": (12, 30, 58), "sandbags": (14, 55, 38), "crt_pile": (28, 36, 30),
@@ -245,8 +245,10 @@ def machine(m, name, x, y, z, yaw):
 
 def cover(m, name, x, y, z, yaw):
     """Technical prop at world coordinates that gives cover; yaw in steps of 90 degrees."""
-    if name == "ac_unit":
-        return machine(m, name, x, y, z, yaw)
+    if name == "ac_pair":                                     # two outdoor units as on the author's reference pictures
+        for k in (-27, 27):
+            machine(m, "roof_ac", x + (k if yaw % 180 else 0), y + (0 if yaw % 180 else k), z, yaw)
+        return
     a, b, h = COVER[name]
     if yaw % 180:
         a, b = b, a
@@ -262,13 +264,13 @@ def cover(m, name, x, y, z, yaw):
 
 def technics(m, t):
     zr = Z[3]
-    for n, x, y, yaw in (("ac_unit", 560, 1730, 90), ("ac_unit", 200, 900, 180),
+    for n, x, y, yaw in (("ac_pair", 560, 1730, 90), ("ac_pair", 200, 900, 180),
                          ("roof_vent", 980, 1760, 0), ("roof_vent", 430, 1400, 0), ("roof_vent", 1250, 700, 0), ("roof_vent", 860, 1560, 0),
                          ("antenna_mast", 1290, 1880, 0), ("antenna_mast", 170, 200, 90), ("crate_wf", 520, 1260, 0), ("crate_wf", 930, 1200, 90)):
         cover(m, n, L.BX + x, L.BY + y, zr, yaw)
     for n, x, y, yaw in (("generator", -1420, 640, 180), ("barrel", -1430, 540, 0), ("barrel", -1404, 526, 90), ("barrel", -1436, 512, 270), ("cable_drum", -1480, 250, 0),
                          ("cable_drum", -1420, 180, 90), ("crate_wf", -440, -690, 0), ("crate_wf", -440, -636, 90), ("barrier", -340, -960, 90), ("barrier", 330, -960, 90),
-                         ("barrier", 420, 1840, 90), ("barrier", -700, 1840, 90), ("ac_unit", -900, 1700, 90), ("crate_wf", 300, 1500, 0),
+                         ("barrier", 420, 1840, 90), ("barrier", -700, 1840, 90), ("ac_pair", -900, 1700, 90), ("crate_wf", 300, 1500, 0),
                          # vehicles and work places; the road of the truck stays free
                          ("van", 1180, 1240, 270), ("van", -860, -1040, 0), ("bike_stand", 172, 900, 0), ("dumpster", -1322, 1350, 180), ("dumpster", -1322, 1256, 180),
                          ("crt_pile", -1326, 1160, 180), ("boom_barrier", 215, -1060, 0), *[("bollard", 240, 440 - 110 * i, 0) for i in range(5)],

@@ -2,7 +2,7 @@
 
 Prints the loudness per spot: near a machine it must be heard, at the quiet spots nearly not. Usage: soundtest.py
 
-"soundtest.py switch" checks what the script turns on and off: engine of the truck and radio of the command post."""
+"soundtest.py switch" checks what the script turns on and off: engine of the truck and radio of the command post, and one clap of thunder."""
 import os
 import re
 import struct
@@ -29,9 +29,11 @@ if SWITCH:
     import truck
     x0, y0 = truck.nodes()[0][0]
     text = (ROOT / "src" / "maps" / f"{MAPNAME}.script").read_text()
+    assert "wait random 14000 38000" in text
+    text = text.replace("wait random 14000 38000", "wait 900000")          # no other thunder in between
     head = re.search(r"(?m)^truck_smoke\n\{\n\tspawn\n\t\{\n(?:\t\t.*\n)+", text)
     steps = ["wait 12000", 'wm_announce "SND engine"', "trigger truck_engine start", "wait 6000", 'wm_announce "SND idle"', "trigger truck_engine stop",
-             "wait 11000", 'wm_announce "SND radio"', "enablespeaker cp_allied_sound"]
+             "wait 11000", 'wm_announce "SND radio"', "enablespeaker cp_allied_sound", "wait 4500", 'wm_announce "SND thunder"', "togglespeaker thunder_near_1"]
     text = text[:head.end()] + "".join(f"\t\t{q}\n" for q in steps) + text[head.end():]
     (H / "legacy" / "maps").mkdir(parents=True, exist_ok=True)
     (H / "legacy" / "maps" / f"{MAPNAME}.script").write_text(text, newline="\n")
@@ -42,7 +44,7 @@ out = ["wait 200", "record soundtest", "wait 30"]
 for _, v, _ in [] if SWITCH else SPOTS:
     out += ["setviewpos " + " ".join(map(str, v)) + " 0 1", "wait 200"]
 if SWITCH:
-    out += [f"setviewpos {round(x0 + 220)} {round(y0 + 120)} 66 0 180 0 1", "wait 2250", "setviewpos -1100 300 162 0 180 0 1", "wait 10", "viewpos", "wait 1250"]
+    out += [f"setviewpos {round(x0 + 220)} {round(y0 + 120)} 66 0 180 0 1", "wait 2250", "setviewpos -1100 300 162 0 180 0 1", "wait 10", "viewpos", "wait 1600"]
 (H / "legacy").mkdir(parents=True, exist_ok=True)
 (H / "legacy" / "wfsnd.cfg").write_text("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n")
 for d, g in (("videos", "*.avi"), ("demos", "soundtest*")):
@@ -85,9 +87,10 @@ if SWITCH:
         return 20 * np.log10(max(np.sqrt((p ** 2).mean()), .3) / 32768) if len(p) else -999
     print("  events", ms)
     parked, drive, idle = level(ms["engine"] - 4000, ms["engine"] - 500), level(ms["engine"] + 2500, ms["idle"] - 300), level(ms["idle"] + 2000, ms["idle"] + 3800)
-    before, radio = level(ms["post"] + 700, ms["radio"] - 300), level(ms["radio"] + 700, stamps[-1] - 300)
+    before, radio = level(ms["post"] + 700, ms["radio"] - 300), level(ms["radio"] + 700, ms["thunder"] - 200)
+    thunder = level(ms["thunder"] + 200, ms["thunder"] + 2200)
     for name, db, good in (("truck parked", parked, parked > -999), ("engine driving", drive, drive > parked + 6), ("engine idling", idle, idle > parked + 3),
-                           ("command post not built", before, before > -999), ("command post radio", radio, radio > before + 3)):
+                           ("command post not built", before, before > -999), ("command post radio", radio, radio > before + 3), ("thunder", thunder, thunder > radio + 3)):
         bad += not good
         print(f"  {'ok   ' if good else 'WRONG'} {name:26} {db:6.1f} dB")
 end = len(a) / rate * 1000

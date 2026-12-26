@@ -1,9 +1,9 @@
 """Visibility: hint planes in the open, area portals in the opaque doors.
 
 Area portals only make sense where closed doors separate two spaces completely, and only in doors
-that the mover code opens and closes. Doors which the script makes invisible never get one."""
+that the mover code opens and closes. Doors which the script makes invisible never get one,
+nor do the washrooms: spectators fly through the wall and would see black rooms."""
 import building
-import washroom
 import layout as L
 from layout import Z
 from mapfmt import box
@@ -16,7 +16,6 @@ _v, _h = building.VAULT, building.HOT[0] - building.RACK_D // 2
 PORTALS = {
     "n1": (0, "x", L.WING_X + 8, 1292, 1386), "n2": (0, "x", 896, 1271, 1367),
     "s1": (0, "x", L.WING_X + 8, 562, 757), "s2": (0, "x", 880, 648, 781),
-    **{n: (1, "x", washroom.X1 + 4, y, y + 64) for n, y in washroom.DOORS.items()},
     "vault": (-1, "y", _v[1] + 8, 1040, 1136), "hot": (-1, "x", _h, *building.HOT_EXIT),
     "base1": (-2, "x", 472, 440, 536), "base2": (-2, "y", 336, 640, 736), "base3": (-2, "y", 336, 1000, 1096),
 }

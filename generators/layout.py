@@ -6,7 +6,7 @@ The floor plans are used unrotated (north up): sketch 02 shows the entrance on
 the long east side and the gate in front of the narrow south side, which also
 matches the windows in sketches 04 and 05.
 """
-VERSION = "1.0"           # shown in file name, map title and at match start
+VERSION = "1.0.1"           # shown in file name, map title and at match start
 
 # --- terrain -----------------------------------------------------------------
 PLAY = 5120              # playable half size (terrain data covers 10240)
@@ -14,7 +14,7 @@ RIM = 2048               # scenery ring around it
 GRID = 64
 HEIGHT_SCALE = 0.30      # author's heights are read as a shape, not to scale
 HEIGHT_BASE = 1230.0
-SKY_TOP = 3328
+SKY_TOP = 5888                            # high enough for lightning above the rim of the mountains (up to 3100)
 Z_BOTTOM = -512
 
 # --- compound (sketch 01) ------------------------------------------------------

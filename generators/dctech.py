@@ -154,6 +154,7 @@ def build(m, terrain):
     m.add(props.lb(-60, 182, 0, -41, 190, 179, "common/ladder", True))         # the ladder of the tank can be climbed
     m.add(props.lb(690, 204, Z[-1] + L.CLEAR - 32, 734, 208, Z[-1] + L.CLEAR - 4, METAL_L, True))     # collar where the tray enters the power room
     props.cover(m, "transformer", -1420, 790, 0, 180)
+    m.ent("misc_model", origin=(-1420, 790, 0), angle=180, model="models/mapobjects/wf_falkenstein/transformer_lines.md3")     # three phases into the wall
     props.cover(m, "fiber_cabinet", -260, L.BY + L.BL + 13, 0, 90)
     # a smoke detector beside every second lamp inside the building
     n, done = 0, []

@@ -497,6 +497,136 @@ uplink_clock
 	}
 }
 
+storm
+{
+	spawn
+	{
+		wait 400
+		setstate bolt_1 invisible
+		setstate bolt_2 invisible
+		setstate bolt_3 invisible
+		setstate bolt_4 invisible
+		setstate bolt_5 invisible
+		setstate bolt_6 invisible
+		accum 0 set 0
+		trigger storm next
+	}
+
+	trigger next
+	{
+		wait random 14000 38000
+		accum 0 random 6
+		accum 0 trigger_if_equal 0 storm strike1
+		accum 0 trigger_if_equal 1 storm strike2
+		accum 0 trigger_if_equal 2 storm strike3
+		accum 0 trigger_if_equal 3 storm strike4
+		accum 0 trigger_if_equal 4 storm strike5
+		accum 0 trigger_if_equal 5 storm strike6
+	}
+
+	trigger strike1
+	{
+		setstate bolt_1 default
+		alertentity flash_1
+		wait 100
+		setstate bolt_1 invisible
+		wait 60
+		setstate bolt_1 default
+		wait 140
+		setstate bolt_1 invisible
+		wait 180
+		setstate bolt_1 default
+		wait 90
+		setstate bolt_1 invisible
+		wait 250
+		togglespeaker thunder_near_1
+		trigger storm next
+	}
+
+	trigger strike2
+	{
+		setstate bolt_2 default
+		alertentity flash_2
+		wait 100
+		setstate bolt_2 invisible
+		wait 60
+		setstate bolt_2 default
+		wait 140
+		setstate bolt_2 invisible
+		wait 1500
+		togglespeaker thunder_mid_1
+		trigger storm next
+	}
+
+	trigger strike3
+	{
+		setstate bolt_3 default
+		alertentity flash_1
+		wait 100
+		setstate bolt_3 invisible
+		wait 60
+		setstate bolt_3 default
+		wait 140
+		setstate bolt_3 invisible
+		wait 2600
+		togglespeaker thunder_far_1
+		trigger storm next
+	}
+
+	trigger strike4
+	{
+		setstate bolt_4 default
+		alertentity flash_1
+		wait 100
+		setstate bolt_4 invisible
+		wait 60
+		setstate bolt_4 default
+		wait 140
+		setstate bolt_4 invisible
+		wait 180
+		setstate bolt_4 default
+		wait 90
+		setstate bolt_4 invisible
+		wait 400
+		togglespeaker thunder_near_2
+		trigger storm next
+	}
+
+	trigger strike5
+	{
+		setstate bolt_5 default
+		alertentity flash_2
+		wait 100
+		setstate bolt_5 invisible
+		wait 60
+		setstate bolt_5 default
+		wait 140
+		setstate bolt_5 invisible
+		wait 180
+		setstate bolt_5 default
+		wait 90
+		setstate bolt_5 invisible
+		wait 1900
+		togglespeaker thunder_mid_2
+		trigger storm next
+	}
+
+	trigger strike6
+	{
+		setstate bolt_6 default
+		alertentity flash_2
+		wait 100
+		setstate bolt_6 invisible
+		wait 60
+		setstate bolt_6 default
+		wait 140
+		setstate bolt_6 invisible
+		wait 3200
+		togglespeaker thunder_far_2
+		trigger storm next
+	}
+}
+
 siren
 {
 	trigger howl
@@ -1412,6 +1542,7 @@ noc_flag
 	trigger lock
 	{
 		accum 0 abort_if_equal 0
+		wait 500
 		setstate noc_flag_locked default
 		remove
 	}

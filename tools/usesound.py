@@ -23,7 +23,10 @@ ARGS = [ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set",
 out = ["wait 200", "team b 2 8", "wait 900", "god", "record soundtest", "wait 30"]
 for n, v in SPOTS:
     out += ["setviewpos " + " ".join(map(str, v)) + " 0 1", "wait 90", "viewpos", "wait 90", "+activate", "wait 10", "-activate", "wait 60", f"screenshotJPEG use_{n}", "wait 900"]
-(H / "legacy").mkdir(parents=True, exist_ok=True)
+(H / "legacy" / "maps").mkdir(parents=True, exist_ok=True)
+text = (ROOT / "src" / "maps" / f"{MAPNAME}.script").read_text()
+assert "wait random 14000 38000" in text                       # thunder would spoil the comparison
+(H / "legacy" / "maps" / f"{MAPNAME}.script").write_text(text.replace("wait random 14000 38000", "wait 900000"), newline="\n")
 (H / "legacy" / "wfsnd.cfg").write_text("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n")
 for d, g in (("videos", "*.avi"), ("demos", "soundtest*")):
     for p in (H / "legacy" / d).glob(g):

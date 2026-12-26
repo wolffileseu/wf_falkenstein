@@ -143,6 +143,17 @@ Auf Wunsch des Autors direkt nach der a08. Änderungen gegenüber a08:
 - Noch nicht getestet: das originale W:ET 2.60b. Dort auch die Türsounds prüfen: `door1_*.wav` liegt im Paket von ET: Legacy, in pak0 bis pak2 war es nicht zu finden.
 - Bekannt und ohne Folgen: `geocheck` meldet einen 11 Units breiten Spalt zwischen zwei Mod-Schildern in einer Ecke der Galerie.
 
+## Version 1.0.1 (26.12.2026)
+Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
+- **Himmel:** Der Nebel der Map überdeckte den ganzen Himmel. Zwischen Nebel und Himmelsflächen bleibt jetzt ein Spalt, Wolken und Bergkämme sind zu sehen.
+- **Gewitter** (`generators/storm.py`): sechs Blitze über den Bergen, alle 14 bis 38 Sekunden, Aufleuchten der Landschaft, Donner je nach Entfernung später. Eigene Sounds (`generators/sound_storm.py`).
+- **Berge:** Steile Flächen werden von der Seite texturiert und nicht mehr in die Länge gezogen. Die Straße endet am Fels. Dreiecke mit drei Bodenarten (harte grüne Ecken) gibt es nicht mehr.
+- **Doppelte Flagge im Kontrollraum** nach dem Diebstahl der Bänder behoben, geprüft mit `tools/playtest.py lock`.
+- **Kabel** am Transformator und zwischen den Masten im Hof, Lichtschein an den Außenlampen, Außengeräte im Hof nach den Vorlagen des Autors.
+- **Toiletten:** Zuschauer sahen beim Fliegen durch die Wand schwarze Flächen (Area-Portale der Türen). Die Portale sind dort entfernt.
+- **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
+- **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
+
 ## Blender-Dateien (26.12.2026)
 Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `blender/`, 184 Modelle, nach Themen sortiert. Jedes Modell wurde mit seiner MD3 verglichen (Dreiecke, Maße, Materialien: keine Abweichung). Die Python-Skripte dazu gehören nicht mehr ins Repo. Vom Generator abgeleitete Varianten (`*_ent`, `*_bed`, `crt_compile`, `logo_letters`, `turnstile_n`) und das ungenutzte `battery_rack` fehlen dort absichtlich.
 

@@ -156,6 +156,8 @@ class Terrain:
         for sx, sy in L.SPAWN.values():
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
         layer[cut & (np.abs(Y - L.SPAWN["SE"][1]) < 150)] = ROAD
+        # the road ends at the foot of a rock face
+        layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & (dc > 0)] = ROCK
         self.slope = slope
         return h, layer
 
@@ -229,17 +231,54 @@ class Terrain:
             rec(*t, 0)
         return out
 
+    def two_layers(self):
+        """The engine blends two layers per triangle; a third one shows up as a hard corner. Give one of the three grid points
+        the layer of a neighbour, the one that leaves the fewest such triangles around it."""
+        tris = self.triangles()                 # the mesh itself stays, otherwise the repair would never settle
+        around = {}
+        for q in tris:
+            for v in q:
+                around.setdefault(v, []).append(q)
+        three = lambda q: len({int(self.layer[v]) for v in q}) == 3
+        rng = np.random.default_rng(5)             # a random step now and then leads out of dead ends
+        for _ in range(400):
+            mixed = [q for q in tris if three(q)]
+            if not mixed:
+                return tris
+            for q in mixed:
+                if not three(q):
+                    continue
+                best, free = None, rng.random() < 0.25
+                for v in q:
+                    old = self.layer[v]
+                    for new in {int(self.layer[w]) for w in q} - {int(old)}:
+                        self.layer[v] = new
+                        score = (rng.random() if free else sum(map(three, around[v])), old == ROAD, sum(int(self.layer[w]) != new for r in around[v] for w in r))
+                        if best is None or score < best[0]:
+                            best = (score, v, new)
+                    self.layer[v] = old
+                self.layer[best[1]] = best[2]
+        raise AssertionError(f"{len(mixed)} triangles with three layers")
+
     def build(self, m, holes):
-        tris = self.triangles()
+        tris = self.two_layers()
         P = lambda q: (int(XS[q[0]]), int(XS[q[1]]), int(self.h[q]))
-        g = Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=5,
-                   _shader="wf_falkenstein/terrain", _lightmapscale=4)
+        # Flat ground is textured from above, steep faces from the side they look to: seen from above the rock would be stretched.
+        groups = {k: Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=5,
+                            _shader=f"wf_falkenstein/terrain{k}", _lightmapscale=4) for k in ("", "x", "y")}
         for a, b, c in tris:
             pa, pb, pc = P(a), P(b), P(c)
             if (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]) < 0:
                 pb, pc = pc, pb
-            g.brushes.append(terrain_prism(pa, pb, pc, 16, "wf_falkenstein/terrain"))
-        m.ents.append(g)
+            ux, uy, uz = (np.cross(np.subtract(pb, pa), np.subtract(pc, pa)))
+            k = "" if uz > 0.72 * np.sqrt(float(ux) ** 2 + float(uy) ** 2 + float(uz) ** 2) else "x" if abs(ux) > abs(uy) else "y"
+            groups[k].brushes.append(terrain_prism(pa, pb, pc, 16, f"wf_falkenstein/terrain{k}"))
+        for k, g in groups.items():
+            # the index map is spread over the bounds of the entity: all three need the same
+            for u, v in ((-HALF, -HALF), (HALF - 8, HALF - 8)):
+                g.brushes.append(box(u, v, L.Z_BOTTOM + 8, u + 8, v + 8, L.Z_BOTTOM + 16, CAULK, True))
+            m.ents.append(g)
+        print("terrain faces textured from above, x, y:", [len(g.brushes) for g in groups.values()])
         self.write_index()
         cols = self.columns(m, holes)
         print(f"terrain: {len(tris)} triangles, {cols} hull columns, height {self.h.min()}..{self.h.max()}")

@@ -5,6 +5,8 @@ import math
 import re
 from pathlib import Path
 
+import storm
+
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "src" / "maps" / "wf_falkenstein.map"
@@ -102,6 +104,9 @@ def build():
         text += f'\tspeakerDef {{\n\t\tnoise "{loop}.wav"\n\t\torigin {x:.2f} {y:.2f} {z:.2f}\n'
         text += f'\t\ttargetname "{name}"\n' if name else ""
         text += f'\t\tlooped "{'off' if name and name.startswith('cp_') else 'on'}"\n\t\tbroadcast "no"\n\t\tvolume {volume}\n\t\trange {reach}\n\t}}\n\n'
+    for n in storm.THUNDER:
+        text += f'\tspeakerDef {{\n\t\tnoise "sound/wf_falkenstein/thunder_{n}.wav"\n\t\torigin 0.00 0.00 2400.00\n\t\ttargetname "thunder_{n}"\n'
+        text += f'\t\tlooped "no"\n\t\tbroadcast "global"\n\t\tvolume {200 if n.startswith("near") else 150}\n\t}}\n\n'
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text + "}\n", newline="\n")
     print(len(s), "speakers", {k: sum(q[0] == k for q in s) for k in sorted({q[0] for q in s})})

@@ -7,7 +7,9 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from scipy.ndimage import gaussian_filter
 
+import testers_tex
 from mapfmt import ROOT
 from pictures import MODS, N_POSTERS, POSTERS
 
@@ -1024,6 +1026,35 @@ for _n in range(1, N_POSTERS + 1):
     REG[f"poster_{_n}"] = lambda n=_n: poster(n)
 
 
+def _bolt(seed):
+    """Lightning with branches in a glowing cloud, drawn additively on the sky; black at the borders."""
+    from PIL import Image, ImageDraw
+    rng, w, h = np.random.default_rng(seed), 512, 1024
+    core, thin = Image.new("L", (w, h)), Image.new("L", (w, h))
+
+    def run(x, y, drift, length, width, depth):
+        im = ImageDraw.Draw(core if depth == 0 else thin)
+        while length > 0 and y < h - 40:
+            nx, ny = x + drift + rng.normal(0, 13), y + rng.uniform(9, 26)
+            nx = float(np.clip(nx, 60, w - 60))
+            im.line((x, y, nx, ny), fill=255 if depth == 0 else 150, width=max(1, round(width)))
+            length -= ny - y
+            if depth < 2 and rng.random() < (.16 if depth == 0 else .1):
+                run(nx, ny, rng.choice((-1, 1)) * rng.uniform(5, 13), rng.uniform(120, 330) / (depth + 1), width * .5, depth + 1)
+            x, y = nx, ny
+    run(w * rng.uniform(.42, .58), 60, rng.uniform(-2, 2), 2000, 5, 0)
+    c = (np.asarray(core, float) + .6 * np.asarray(thin, float)) / 255
+    y, x = np.mgrid[0:h, 0:w]
+    cloud = np.exp(-((x - w / 2) / 135) ** 2 - ((y - 130) / 105) ** 2) * (.55 + .5 * noise(w, h, 1.8, seed))
+    edge = np.clip(np.minimum(np.minimum(x, w - 1 - x) / 50, np.minimum(y, h - 1 - y) / 40), 0, 1)
+    a = (np.clip(c, 0, 1) + gaussian_filter(c, 5) * 1.6 + gaussian_filter(c, 26) * 2.4 + cloud * .75) * edge
+    return np.clip(np.dstack([a * .80, a * .87, a * 1.05]), 0, 1)
+
+
+for _n in (1, 2, 3):
+    REG[f"bolt_{_n}"] = lambda n=_n: _bolt(500 + n)
+
+
 @tex
 def sky_clouds():
     n = np.clip(noise(512, 512, 1.9, 170) * 0.5 + 0.45 + 0.12 * noise(512, 512, 1.0, 171), 0, 1)
@@ -1072,6 +1103,12 @@ def lock_open():
     im = Image.new("RGB", (256, 128), (16, 122, 44))
     text(ImageDraw.Draw(im), (128, 64), "OPEN", 72, (224, 255, 228))
     return np.asarray(im, float) / 255
+
+
+REG["tester_board"], REG["tester_sign"] = testers_tex.board, testers_tex.sign
+for _i in range(3):
+    for _k in range(testers_tex.FRAMES):
+        REG[f"tester_play_{_i + 1}{_k + 1}"] = lambda i=_i, k=_k: testers_tex.screen(i, k)
 
 
 def save(name, arr):

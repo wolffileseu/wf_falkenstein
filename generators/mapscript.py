@@ -3,6 +3,7 @@
 A tiny helper language keeps the script readable: every entity is a dict of
 events, every event a list of commands."""
 import layout as L
+import storm
 import washroom
 from gameplay import STATUS_ROWS, SCREENS, BASE, NOC, OUT_N, OUT_S, SW, TOP
 from mapfmt import ROOT
@@ -125,6 +126,7 @@ E[U] = {
     "trigger stop": ["accum 0 set 0", "accum 1 set 0", "accum 5 set 0"],
 }
 # the original siren howls from the first breach until the end of the round
+storm.script(E)
 E["siren"] = {"trigger howl": ["alertentity siren_sound"]}
 E["dish_ally"] = {"trigger run": [f"trigger {U} ally"]}
 E["dish_tick"] = {"trigger run": [f"trigger {U} tick"]}
@@ -178,7 +180,8 @@ E["noc_flag"] = {
                                "setstate noc_wobj default", auto(NOC, AL), "trigger game_manager noc_first", "trigger game_manager noc_check_lock"],
     "trigger axis_capture": ["accum 0 abort_if_equal 0", "accum 0 set 0", say("Axis have reclaimed the Control Room!"), "setstate st_noc invisible", *status(3, 2, 1),
                              "setstate noc_wobj invisible", auto(SW, AL)],
-    "trigger lock": ["accum 0 abort_if_equal 0", "setstate noc_flag_locked default", "remove"],
+    # The engine sets its own timer right after a capture and would forget a "remove" given in the same moment: two flags, and the Axis could retake it.
+    "trigger lock": ["accum 0 abort_if_equal 0", "wait 500", "setstate noc_flag_locked default", "remove"],
 }
 # --- stage 4 ---
 E["tapes"] = {
