@@ -137,6 +137,10 @@ Auf Wunsch des Autors direkt nach der a08. Änderungen gegenüber a08:
 - **Bots:** Die Alliierten verteilen sich am Start auf alle vier Spots und greifen Haupttor, Drehkreuz und Durchlass getrennt an. Danach starten sie nahe an einem offenen Zugang, mit dem Kontrollraum in alliierter Hand wählt das Spiel.
 - Der Test der Alliierten schlug auf der a08 dreimal fehl, weil seine Wartezeiten in Bildern zählen und im Spiel nur halb so lang waren. Mit doppelten Wartezeiten bestanden: Haupttor, Stromverteilung, Tresor und Übertragung funktionieren.
 - Entscheidung des Autors: Die 1.0 soll spielbar sein, nicht vollständig. Die 24 Felder der drei Tafeln (WF-Zeichen) und die elf leeren Räume folgen in einem Update.
+- **Licht:** Der Release-Build rechnet mit `-fast -filter -bounce 4 -samples 3 -patchshadows` (5½ Minuten). Ohne `-fast` war nach 1½ Stunden erst einer von vier Durchgängen fertig.
+- **Bot-Match** (6 gegen 6): alle Ziele erreicht, Alliierte gewinnen nach 12:16. Mit der alten Verteilung dauerte es 28:08, die Bots der Alliierten sind also deutlich stärker geworden.
+- **Server:** Kartenwechsel und Neustarts laufen (`tools/rotationtest.py`, 7 von 7 Starts). Beim Beenden des Programms stürzt `etlded` manchmal ab, nachdem die Runde geschlossen ist; mit der Original-Map radar ebenso (1 von 4, unsere Map 3 von 5).
+- Noch nicht getestet: das originale W:ET 2.60b. Dort auch die Türsounds prüfen: `door1_*.wav` liegt im Paket von ET: Legacy, in pak0 bis pak2 war es nicht zu finden.
 - Bekannt und ohne Folgen: `geocheck` meldet einen 11 Units breiten Spalt zwischen zwei Mod-Schildern in einer Ecke der Galerie.
 
 ## Weg zu 1.0 (Entscheidung des Autors, 26.12.2026)

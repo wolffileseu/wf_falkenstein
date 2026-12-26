@@ -34,7 +34,7 @@ stages = {
     "ents": ["-bsp", "-onlyents"],         # new entities into the finished BSP; only when no brush has changed
     "bsp": ["-bsp", "-meta", "-samplesize", "16"] + (["-patchmeta"] if a.final else []),
     "vis": ["-vis", "-saveprt"] + ([] if a.final or a.fullvis else ["-fast"]),
-    "light": ["-light"] + (["-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
+    "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
 }
 for st in ("ents", "bsp", "vis", "light"):
     if st not in steps:
