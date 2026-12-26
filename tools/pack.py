@@ -1,5 +1,6 @@
 """Create the release pk3 from staged runtime files only."""
 import io
+import subprocess
 import sys
 import zipfile
 
@@ -35,7 +36,11 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
                 z.writestr(rel.with_suffix(".jpg").as_posix(), b.getvalue())
                 continue
         z.write(f, rel.as_posix())
+    if name == MAPNAME:
+        z.write(ROOT / "docs" / "sound_credits.txt", f"{name}_sound_credits.txt")      # CC BY: the names travel with the files
     readme = ROOT / "docs" / "readme.txt"
     if name == MAPNAME and readme.exists():
         z.write(readme, f"{name}_readme.txt")
 print(f"{out.relative_to(ROOT)}: {len(files)} files, {out.stat().st_size / 1e6:.2f} MB")
+if name == MAPNAME and subprocess.run([sys.executable, str(ROOT / "tools/checkassets.py"), str(out)]).returncode:
+    raise SystemExit("pictures are missing in the pk3")

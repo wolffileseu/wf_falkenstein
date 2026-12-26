@@ -81,4 +81,4 @@ def run_client(cmd, homedir, log, timeout):
 
 def engine_args(homedir):
     return ["+set", "fs_basepath", ETDIR, "+set", "fs_homepath", homedir, "+set", "sv_pure", "0",
-            "+set", "logfile", "2", "+set", "com_introplayed", "1", "+set", "com_hunkmegs", "512"]
+            "+set", "logfile", "2", "+set", "com_introplayed", "1"]     # memory stays at the default a player has

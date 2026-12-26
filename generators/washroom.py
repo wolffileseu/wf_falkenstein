@@ -39,10 +39,12 @@ def water(m):
     z = Z[1] + 1
     for i, (kind, x, y) in enumerate(WATER):
         # the usable volume has to stand in front of the clip brushes of the fixture
-        r = {"flush": (x, y - 8, z + 18, x + 12, y + 8, z + 52), "urinal": (x, y - 8, z + 22, x + 16, y + 8, z + 58), "tap": (x - 24, y - 10, z + 27, x, y + 10, z + 50)}[kind]
+        r = {"flush": (x, y - 11, z + 2, x + 36, y + 11, z + 52), "urinal": (x, y - 8, z + 22, x + 16, y + 8, z + 58), "tap": (x - 24, y - 10, z + 27, x, y + 10, z + 50)}[kind]
         m.ent("func_invisible_user", [lb(*r, "common/trigger")], targetname=f"wc_use{i}", scriptname=f"wc_use{i}", cursorhint="hint_activate", delay=5, spawnflags=4)
         m.ent("misc_gamemodel", origin=at(x, y, z), angle=180 if kind == "tap" else 0, targetname=f"wc_water{i}", scriptname=f"wc_water{i}",
               model=f"models/mapobjects/wf_falkenstein/{MODELS[kind]}.md3")
+        # a misc_gamemodel stays silent when its script plays a sound, a speaker does not
+        m.ent("target_speaker", origin=at(x + (-14 if kind == "tap" else 14), y, z + 40), targetname=f"wc_sound{i}", scriptname=f"wc_sound{i}", noise="sound/player/default/blank.wav")
 
 
 def cubicles(m, y0, count, hpl, door, occupied=None):
@@ -76,6 +78,9 @@ def basins(m, y):
     z = Z[1]
     model(m, "basin_counter", X1, y, z + 1, 180)
     model(m, "mirror_wide", X1, y, z + 8, 180)
+    # the glass is a real mirror: a portal surface shows the reflection when its misc_portal_surface has no target
+    m.add(lb(X1 - 1, y - 69, z + 55, X1, y + 69, z + 85, {"w": T("wc_mirror", fit=(1, 1)), "*": "common/caulk"}, True))
+    m.ent("misc_portal_surface", origin=at(X1 - 6, y, z + 70))
     m.add(lb(X1 - 21, y - 75, z + 28, X1, y + 75, z + 36, SOLID, True))
     for d in (-24, 24):
         model(m, "soap_dispenser", X1, y + d, z + 46, 180)

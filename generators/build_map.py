@@ -15,7 +15,7 @@ terrain = Terrain()
 terrain.build(m, compound.HOLES)
 building.build(m)
 compound.build(m)
-for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "dctech", "spares", "rooms", "washroom", "climate", "vis", "nature"):
+for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "dctech", "spares", "rooms", "washroom", "eggs", "gallery", "climate", "vis", "nature"):
     if importlib.util.find_spec(name):
         importlib.import_module(name).build(m, terrain)
 importlib.import_module("truck").portal(m, terrain)
@@ -27,4 +27,6 @@ h, f, top = HALF, "wf_falkenstein/fog", L.Z[3] + 40
 for a, b, c, d in ((-h, -h, h, y0), (-h, y1, h, h), (-h, y0, x0, y1), (x1, y0, h, y1)):
     m.add(box(a, b, -64, c, d, top, f, True))
 m.add(box(-h, -h, top, h, h, L.SKY_TOP, f, True))
+importlib.import_module("instances").build(m)
 m.save(ROOT / "src" / "maps" / "wf_falkenstein.map")
+importlib.import_module("ambience").build()

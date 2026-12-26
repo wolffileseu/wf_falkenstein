@@ -18,7 +18,7 @@ SPOTS = [("lobby_n", 1223, L.BAND[1] - 62, 90), ("lobby_n_back", 1223, L.BAND[1]
 SPOTS = [(*s, 0, 0) for s in SPOTS]
 if "wc" in sys.argv:       # name, x, y, yaw, level, pitch
     SPOTS = [("wc_men", 330, 1472, 180, 1, 0), ("wc_men_in", 215, 1472, 0, 1, 0), ("wc_women", 330, 1182, 180, 1, 0), ("wc_author", 150, 1748, 180, 1, 10), ("wc_cubicle", 150, 1168, 180, 1, 10),
-             ("wc_tap", 226, 1610, 0, 1, 40), ("wc_flush", 85, 1168, 180, 1, 40), ("wc_urinal", 82, 1452, 180, 1, 40)]
+             ("wc_mirror", 190, 1610, 0, 1, 0), ("wc_tap", 226, 1610, 0, 1, 40), ("wc_flush", 85, 1168, 180, 1, 40), ("wc_urinal", 82, 1452, 180, 1, 40)]
 w = lambda s: out.append(f"wait {max(1, int(s * FPS))}")
 out += ["wait 60"]
 w(3); out.append("map_restart 0"); w(3)

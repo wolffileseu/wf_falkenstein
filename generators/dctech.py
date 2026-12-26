@@ -1,17 +1,19 @@
 """Data centre equipment: cable trays, smoke detectors, CO2 extinguishing system, battery room of the UPS."""
+import building
 import layout as L
 import lighting
 import md3  # noqa: F401
 import props
 from layout import Z
 from mapfmt import box
-from mats import METAL, T
+from mats import METAL, METAL_L, T
+from racks import CRAC
 
 REL = "models/mapobjects/wf_falkenstein/"
 RED = T("metal_red", 0.25)
 DIRS = {(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}
 props.COVER.update({
-    "co2_battery": (17, 62, 86), "co2_tank": (40, 40, 176), "crac_unit": (18, 36, 84), "ups_cabinet": (17, 28, 84), "battery_rack_tall": (20, 48, 86),
+    "co2_battery": (17, 62, 86), "co2_tank": (40, 40, 171), "crac_unit": (18, 36, 84), "ups_cabinet": (17, 28, 84), "battery_rack_tall": (20, 48, 86),
     "battery_rack_low": (22, 48, 54), "transformer": (30, 45, 62), "fiber_cabinet": (11, 26, 56), "battery_breaker": (10, 24, 92)})
 
 # Power: battery racks -> breaker -> tray -> UPS cabinets -> riser -> power distribution on -1.
@@ -39,6 +41,8 @@ PIPES = [
 
 
 def model(m, name, x, y, z, yaw=0, **k):
+    if name == "plant":
+        m.add(props.lb(round(x) - 8, round(y) - 8, z, round(x) + 8, round(y) + 8, z + 48, props.CLIP, True))
     m.ent("misc_model", origin=(round(L.BX + x), round(L.BY + y), round(z)), angle=yaw % 360, model=f"{REL}{name}.md3", _cs=0, **k)
 
 
@@ -123,7 +127,7 @@ def plant_room(m):
     # riser of the tray into the floor of the power distribution above
     m.add(props.lb(696, 262, z + 150, 728, 276, z + L.CLEAR, METAL, True))
     model(m, "fire_panel", 130, 560, z + 44, 270)
-    model(m, "co2_warning", 248, 560, z + 118, 270)
+    model(m, "co2_entry", 248, 560, z + 118, 270)
 
 
 def build(m, terrain):
@@ -140,21 +144,27 @@ def build(m, terrain):
     print(count[0], "cable bundles to racks")
     battery_room(m)
     plant_room(m)
-    for x, y, yaw in ((1088, 1592, 270), (712, 208, 270)):
-        model(m, "co2_warning", x, y, Z[-1] + 116, yaw)
-    props.cover(m, "crac_unit", L.BX + 194, L.BY + 1898, Z[-1], 0)              # cools the first cold aisle
+    for x, y, h, yaw in ((1088, 1592, 187, 270), (712, 208, 116, 270)):          # the first one above the lock board of the vault
+        model(m, "co2_entry", x, y, Z[-1] + h, yaw)              # outside: do not enter; inside: leave the room
+        model(m, "co2_warning", x, y + building.RACK_D, Z[-1] + 124, 90)
+    props.cover(m, "crac_unit", L.BX + CRAC[0], L.BY + CRAC[1], Z[-1], 270)     # cools the first cold aisle, flush with the racks
     # outside: low pressure tank with its pipe through the wall of the plant room, transformer by the generator, fibre by the wall
     props.cover(m, "co2_tank", L.BX - 62, L.BY + 230, 0, 180)
-    m.add(props.lb(-30, 200, 20, 0, 204, 24, RED, True))
+    m.add(props.lb(-64, 214, 20, -60, 232, 24, RED, True), props.lb(-64, 228, 24, -60, 232, 34, RED, True), props.lb(-60, 214, 20, 0, 218, 24, RED, True))
+    m.add(props.lb(-60, 182, 0, -41, 190, 179, "common/ladder", True))         # the ladder of the tank can be climbed
+    m.add(props.lb(690, 204, Z[-1] + L.CLEAR - 32, 734, 208, Z[-1] + L.CLEAR - 4, METAL_L, True))     # collar where the tray enters the power room
     props.cover(m, "transformer", -1420, 790, 0, 180)
     props.cover(m, "fiber_cabinet", -260, L.BY + L.BL + 13, 0, 90)
     # a smoke detector beside every second lamp inside the building
-    n = 0
+    n, done = 0, []
     for i, (x, y, zc) in enumerate(lighting.LAMPS):
         bx, by = x - L.BX, y - L.BY
         if i % 2 or not (32 < bx < 1376 and 32 < by < 2016) or zc > Z[2] + L.CLEAR or (zc - Z[0]) % 216 != L.CLEAR:
             continue
-        s = -60 if (round(bx) + 60, round(by)) == (696, 108) else 60      # there is a cable tray on the other side
+        if any(q == zc and abs(a - bx) < 300 and abs(b - by) < 200 for a, b, q in done):       # one is enough for a small room
+            continue
+        done.append((bx, by, zc))
+        s = -60 if (round(bx) + 60, round(by)) == (696, 108) or (round(bx) + 60, round(by)) == (700, 264) else 60     # there is a cable tray on the other side
         model(m, "smoke_detector", *((bx + s, by) if lighting.ALONG[i] == "x" else (bx, by + s)), zc)
         n += 1
     print(n, "smoke detectors")

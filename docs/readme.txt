@@ -1,0 +1,59 @@
+==============================================================================
+ Falkenstein - Operation: Uplink                 (wf_falkenstein, version 1.0)
+ Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
+ Map by wahke for Wolffiles.eu                          https://wolffiles.eu
+==============================================================================
+
+ENGLISH
+-------
+A datacenter in the hills, at night, in the rain. The Allies raid the compound
+to save the archive of "Project Wolffiles"; the Axis defend their workplace.
+
+Install   Copy the pk3 into the folder "etmain". Delete all test versions
+          (wf_falkenstein_a02 ... a08) first.
+Start     /map wf_falkenstein
+
+Allies    1. Get into the compound: blow up the main gate or the rear
+             turnstile, or clear the drainage culvert.
+          2. Open the mantrap at the entrance and take the Control Room.
+          3. Destroy the Power Distribution. Control Room and power together
+             unlock the Tape Vault.
+          4. Steal the Master Tapes, bring them to the Uplink Terminal on the
+             roof and hold it until the transmission is complete.
+          5. Finale: load the plaques of the Hall of Fame into the truck and
+             escort it out of the valley.
+Axis      Stop them until the time is up.
+Limits    Time limit 30 minutes.
+
+Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
+Author    wahke for Wolffiles.eu
+Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
+          the source repository.
+
+DEUTSCH
+-------
+Ein Rechenzentrum in den Bergen, nachts, im Regen. Die Alliierten stuermen die
+Anlage, um das Archiv von "Project Wolffiles" zu retten; die Achse verteidigt
+ihren Arbeitsplatz.
+
+Installation  Die pk3 in den Ordner "etmain" kopieren. Vorher aeltere
+              Testversionen (wf_falkenstein_a02 ... a08) loeschen.
+Start         /map wf_falkenstein
+
+Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
+                 sprengen oder den Durchlass freiraeumen.
+              2. Die Schleuse am Eingang oeffnen und den Kontrollraum
+                 einnehmen.
+              3. Die Stromverteilung zerstoeren. Kontrollraum und Strom
+                 zusammen entriegeln den Bandtresor.
+              4. Die Master-Baender stehlen, zum Uplink-Terminal auf dem Dach
+                 bringen und es halten, bis alles gesendet ist.
+              5. Finale: Die Tafeln der Hall of Fame in den LKW laden und ihn
+                 aus dem Tal begleiten.
+Achse         Sie aufhalten, bis die Zeit um ist.
+Limits        Zeitlimit 30 Minuten.
+
+Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
+Autor         wahke fuer Wolffiles.eu
+Credits       Siehe wf_falkenstein_sound_credits.txt in dieser pk3 und
+              CREDITS.md im Quell-Repository.

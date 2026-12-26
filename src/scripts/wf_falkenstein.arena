@@ -1,6 +1,6 @@
 {
 	map	"wf_falkenstein"
-	longname	"Operation: Uplink - Datacenter Raid [a06]"
+	longname	"Operation: Uplink - Datacenter Raid"
 	type	"wolfmp wolfsw"
 	timelimit	30
 	axisRespawnTime	20

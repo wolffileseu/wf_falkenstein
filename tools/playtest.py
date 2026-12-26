@@ -3,7 +3,7 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence|truck]"""
+Usage: playtest.py [allies|defence|truck|order]"""
 import re
 import sys
 
@@ -18,6 +18,7 @@ import layout as L
 Z = L.Z
 FPS = 60
 SCALE = 2           # game time runs twice as fast
+SLOW = 2 if "slow" in sys.argv else 1      # "wait" counts frames: use "slow" when an idle machine runs through them too quickly
 run = sys.argv[1] if len(sys.argv) > 1 else "allies"
 
 
@@ -27,7 +28,7 @@ def lb(x, y, lv, dz=66):
 
 out = []
 cmd = lambda *c: out.extend(c)
-sleep = lambda s: out.append(f"wait {max(1, int(s * FPS / SCALE))}")
+sleep = lambda s: out.append(f"wait {max(1, int(s * FPS * SLOW / SCALE))}")
 
 
 def go(p, yaw, pitch=0):
@@ -69,6 +70,7 @@ def join(team):
 cmd("wait 90", "g_engineerChargeTime 1500", "g_soldierChargeTime 1500", f"timescale {SCALE}", "cg_drawGun 1", "cg_thirdperson 0")
 # The server appends its warmup restart behind this script, so do it here.
 sleep(3); cmd("map_restart 0"); sleep(3)
+cmd(f"timescale {SCALE}", "wait 5", "timescale")       # the restart can drop it: then every wait is only half as long in game time
 shot = lambda n: cmd(f"screenshotJPEG play_{run}_{n}", "wait 3")
 if run == "allies":
     expect = ["Main Gate has been destroyed", "Mantrap is open", "captured the Control Room", "Destroy the Power Distribution", "Power Distribution has been destroyed", "Tape Vault door is open", "Uplink established",
@@ -86,9 +88,33 @@ if run == "allies":
     go(lb(712, 200, -1), 90); shot("power_wreck")
     go(lb(1088, 1520, -1), 90); shot("vault_open")
     go(lb(1080, 1700, -1), 90); shot("vault"); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1); shot("tapes")
+    go(lb(700, 1300, 1), 45, 5); sleep(2); shot("noc_locked")
     go(lb(704, 1060, 3), 270, 5); shot("terminal"); go(lb(704, 950, 3), 270); sleep(8); go(lb(704, 1330, 3), 270, -14); shot("beam"); go(lb(704, 950, 3), 270); sleep(2); shot("uplink")
     sleep(88)
     shot("end")
+elif run == "order":
+    # the other way round: power first, then the flag; pictures of the hints in front of the vault
+    expect = ["Power Distribution has been destroyed", "Capture the flag in the Control Room", "captured the Control Room", "Tape Vault door is open"]
+    join("b")
+    build((*lb(1100, 1052, 0),), 180, 16)
+    door = lb(1088, 1540, -1)
+    go(door, 90, -12); sleep(1.5); shot("0_both")
+    dynamite(lb(712, 262, -1), 90); go(lb(712, 60, -1), 90); sleep(34)
+    go(door, 90, -12); sleep(1.5); shot("1_noc"); go(lb(1088, 1490, -1), 90, -28); shot("1_board")
+    go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(8)
+    go(door, 90, -12); sleep(1.5); shot("2_open")
+elif run == "inside":
+    # culvert built from the yard side; the truck must not take damage before the finale; the telephone rings
+    import truck
+    expect = ["Drainage Culvert has been cleared"]
+    forbid = ["Truck has been damaged"]
+    (x0, y0) = truck.nodes()[0][0]
+    join("b")
+    go((-1640, 64, 66), 180, 8); shot("culvert_0"); cmd("weaponbank 5"); sleep(1.2)
+    cmd("+attack"); sleep(10); cmd("-attack"); shot("culvert_1")
+    go((-1165, 1470, 154), 90, 40); cmd("+activate"); sleep(0.5); cmd("-activate"); sleep(1); shot("phone")
+    cmd("team r 2 3"); sleep(8); cmd("god")
+    dynamite((round(x0 + 100), round(y0 - 80), 66), 180); go((round(x0), -700, 66), 90); sleep(34); shot("truck")
 elif run == "truck":
     # Second finale: plaques into the truck, damage and repair, escort to the tunnel.
     import truck
@@ -139,7 +165,11 @@ else:
     expect = ["Drainage Culvert has been cleared", "Rear Turnstile has been blown up", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
               "Uplink established", "Command Post constructed"]
     join("b")
-    build((-1960, 64, 66), 0, 14); shot("culvert")
+    go((-1960, 64, 66), 0, 8); shot("culvert_0"); cmd("weaponbank 5"); sleep(1.2)
+    cmd("+attack")
+    for k in range(1, 7):
+        sleep(2); shot(f"culvert_{k}")
+    cmd("-attack")
     dynamite((256, 2115, 66), 270); go((256, 2400, 60), 270); sleep(27)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1)
     go(lb(704, 950, 3), 270); sleep(14); shot("sending")
@@ -157,13 +187,17 @@ cfg.parent.mkdir(parents=True, exist_ok=True)
 cfg.write_text("\n".join(out) + "\n")
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
-                      "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
+                      "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
                       "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=420)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
 for p in (H / "legacy" / "screenshots").glob(f"play_{run}_*.jpg"):
     shutil.copy2(p, d / p.name)
 pos, ok = 0, True
+for e in globals().get("forbid", []):
+    if e in log:
+        ok = False
+        print("  WRONG  ", e)
 for e in expect:
     i = log.find(e, pos)
     print(f"  {'ok     ' if i >= 0 else 'MISSING'} {e}")

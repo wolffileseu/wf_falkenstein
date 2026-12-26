@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from mapfmt import ROOT
+from pictures import MODS, N_POSTERS, POSTERS
 
 OUT = ROOT / "src" / "textures" / "wf_falkenstein"
 REG = {}
@@ -588,21 +589,6 @@ def gate():
 
 
 @tex
-def sign_village():
-    """German town exit sign: next village on top, this one crossed out."""
-    import layout as L
-
-    def f(d, im):
-        d.rounded_rectangle((8, 8, 503, 375), 26, fill="#f2c200", outline="#141414", width=9)
-        d.line((14, 206, 498, 206), fill="#141414", width=8)
-        text(d, (256, 80), L.NEXT_VILLAGE, 58, "#141414")
-        text(d, (256, 152), "3 km", 44, "#141414")
-        text(d, (256, 290), "FALKENSTEIN", 54, "#141414")
-        d.line((40, 350, 472, 230), fill="#c01818", width=14)
-    return painted(flat(512, 384, "#3a3c3e"), f)
-
-
-@tex
 def door_security():
     i = metal("#6a727b", 204, 256, 512, 0.05)
     m = np.ones((512, 256))
@@ -950,13 +936,14 @@ def village_view():
 def poster(n):
     """Framed levelshot. The author drops pictures into assets_inbox/posters (jpg, png, tga);
     they are used in alphabetical order, the file name becomes the title."""
-    files = sorted(p for p in (ROOT / "assets_inbox/posters").glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".tga"))
+    files = POSTERS
     im = Image.new("RGB", (512, 512), "#0d0f12")
     d = ImageDraw.Draw(im)
     if n <= len(files):
         pic = Image.open(files[n - 1]).convert("RGB")
         w, h = pic.size
-        k = min(w, h * 4 / 3), min(h, w * 3 / 4)          # crop to 4:3
+        # crop to 4:3; square files are levelshots, which the game itself stretches to 4:3
+        k = (w, h) if w == h else (min(w, h * 4 / 3), min(h, w * 3 / 4))
         pic = pic.crop((round((w - k[0]) / 2), round((h - k[1]) / 2), round((w + k[0]) / 2), round((h + k[1]) / 2))).resize((472, 400), Image.LANCZOS)
         title = files[n - 1].stem.replace("_", " ").upper()
     else:
@@ -975,7 +962,65 @@ def poster(n):
     return np.asarray(im).astype(np.float32) / 255
 
 
-for _n in range(1, 9):
+@tex
+def keyboard():
+    """Beige PC keyboard, seen by the person in front of it (top of the picture = away)."""
+    im = Image.new("RGB", (512, 192), "#a79f8a")
+    d = ImageDraw.Draw(im)
+
+    def key(x, y, w, h=24, c="#cfc8b4"):
+        d.rounded_rectangle((x, y, x + w, y + h), 4, fill="#6f6959")
+        d.rounded_rectangle((x + 2, y + 1, x + w - 3, y + h - 5), 3, fill=c)
+    for i in range(13):
+        key(12 + 26 * i + 8 * ((i + 3) // 4), 12, 23, c="#cfc8b4" if (i - 1) // 4 % 2 == 0 and i else "#b3ab97")
+    for r, off in enumerate((0, 12, 18, 30)):
+        for i in range(13 - (r > 1) - (r > 2)):
+            key(12 + off + 26 * i, 50 + 27 * r, 23)
+        x = 12 + off + 26 * (13 - (r > 1) - (r > 2))
+        key(x, 50 + 27 * r, 372 - x, c="#b3ab97")
+        if off:
+            key(12 - 2, 50 + 27 * r, off - 1, c="#b3ab97")
+    key(12, 158, 40, c="#b3ab97"), key(56, 158, 40, c="#b3ab97"), key(100, 158, 150), key(254, 158, 40, c="#b3ab97"), key(330, 158, 42, c="#b3ab97")
+    for r in range(5):
+        for i in range(4):
+            key(396 + 27 * i, 50 + 27 * r, 24, c="#b3ab97" if i == 3 or r == 0 else "#cfc8b4")
+    for i in range(3):
+        d.ellipse((410 + 30 * i, 20, 418 + 30 * i, 28), fill="#4bd05a" if i == 0 else "#4a4a3c")
+    return np.asarray(im).astype(np.float32) / 255
+
+
+# logos of the ET mods for the gallery on -1 (assets_inbox/logos, sources in CREDITS.md)
+def mod_sign(n):
+    """Dark metal plate with a soft light behind the logo and the name below."""
+    pic = Image.open(ROOT / "assets_inbox/logos" / f"{n}.png").convert("RGBA")
+    y, x = np.mgrid[0:512, 0:512]
+    glow = np.exp(-(((x - 256) / 190) ** 2 + ((y - 215) / 150) ** 2))
+    base = 0.075 + 0.02 * noise(512, 512, 1.2, 77) + 0.16 * glow
+    im = Image.fromarray((np.clip(np.dstack([base * 0.95, base, base * 1.12]), 0, 1) * 255).astype(np.uint8))
+    k = min(390 / pic.width, 320 / pic.height)
+    pic = pic.resize((round(pic.width * k), round(pic.height * k)), Image.LANCZOS)
+    if k > 1.5:
+        pic = pic.filter(ImageFilter.UnsharpMask(3, 90, 2))
+    pos = (256 - pic.width // 2, 218 - pic.height // 2)
+    shade = Image.new("L", im.size, 0)
+    shade.paste(pic.getchannel("A").point(lambda v: v * 0.7), (pos[0] + 5, pos[1] + 7))
+    im.paste((4, 5, 7), (0, 0), shade.filter(ImageFilter.GaussianBlur(6)))
+    im.paste(pic, pos, pic)
+    d = ImageDraw.Draw(im)
+    d.line((150, 420, 362, 420), fill="#6d7076", width=2)
+    d.text((256, 454), MODS[n], font=ImageFont.load_default(36), fill="#dcdad2", anchor="mm")
+    d.rectangle((3, 3, 508, 508), outline="#7f8389", width=6)
+    d.rectangle((10, 10, 501, 501), outline="#1a1c20", width=3)
+    for q in ((26, 26), (486, 26), (26, 486), (486, 486)):
+        d.ellipse((q[0] - 7, q[1] - 7, q[0] + 7, q[1] + 7), fill="#9a9da2", outline="#303338", width=2)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+for _n in MODS:
+    REG[f"mod_{_n}"] = lambda n=_n: mod_sign(n)
+
+
+for _n in range(1, N_POSTERS + 1):
     REG[f"poster_{_n}"] = lambda n=_n: poster(n)
 
 
@@ -989,6 +1034,44 @@ def sky_clouds():
 def sky_clouds2():
     n = np.clip(noise(512, 512, 1.7, 174), 0, 1)
     return np.dstack([0.09 * n, 0.105 * n, 0.14 * n])
+
+
+@tex
+def wc_mirror():
+    """Film on the mirror: almost clear, a little dust towards the edges (RGBA)."""
+    n = noise(512, 512, 1.4, 311)
+    y, x = np.mgrid[0:512, 0:512] / 511
+    edge = np.clip(1 - np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) / 0.06, 0, 1)
+    a = 0.05 + 0.05 * n + 0.16 * edge ** 2
+    return np.dstack([np.full_like(a, 0.62), np.full_like(a, 0.70), np.full_like(a, 0.72), a])
+
+
+@tex
+def wc_mirror_far():
+    n = noise(64, 64, 1.0, 312)
+    return np.dstack([0.50 + 0.05 * n, 0.56 + 0.05 * n, 0.58 + 0.05 * n])
+
+
+@tex
+def vault_locks():
+    im = Image.new("RGB", (1024, 512), (24, 27, 31))
+    d = ImageDraw.Draw(im)
+    d.rectangle((8, 8, 1015, 503), outline=(120, 126, 134), width=6)
+    text(d, (512, 80), "TAPE VAULT - 2 LOCKS", 84, (240, 196, 40))
+    for y, a, b in ((256, "1  CONTROL ROOM", "1st floor - capture the flag"), (411, "2  POWER DISTRIBUTION", "server hall - dynamite")):
+        d.rectangle((26, y - 66, 716, y + 66), fill=(38, 43, 49))
+        text(d, (44, y - 24), a, 58, (236, 238, 240), "lm")
+        text(d, (44, y + 32), b, 42, (170, 178, 186), "lm")
+        d.rectangle((732, y - 64, 996, y + 64), fill=(150, 18, 14))
+        text(d, (864, y), "LOCKED", 62, (255, 224, 216))
+    return np.asarray(im, float) / 255
+
+
+@tex
+def lock_open():
+    im = Image.new("RGB", (256, 128), (16, 122, 44))
+    text(ImageDraw.Draw(im), (128, 64), "OPEN", 72, (224, 255, 228))
+    return np.asarray(im, float) / 255
 
 
 def save(name, arr):

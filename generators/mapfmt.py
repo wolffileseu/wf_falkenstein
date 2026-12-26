@@ -145,7 +145,7 @@ class Brush:
                 vv = [dot(p, v) for p in loop]
                 su = (max(us) - min(us)) / (w * t.fit[0])
                 sv = (max(vv) - min(vv)) / (h * t.fit[1])
-                hu, hv = -min(us) / su, -min(vv) / sv
+                hu, hv = -min(us) / su + hu, -min(vv) / sv + hv       # shift picks a part of the picture
             pts = " ".join(f"( {int(p[0])} {int(p[1])} {int(p[2])} )" for p in (a, b, c))
             out.append(f"{pts} {t.name} [ {u[0]} {u[1]} {u[2]} {hu:.5g} ] [ {v[0]} {v[1]} {v[2]} {hv:.5g} ] 0 {su:.6g} {sv:.6g} {flags} 0 0")
         out.append("}")

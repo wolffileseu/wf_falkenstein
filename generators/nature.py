@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 import layout as L
-from mapfmt import box
+from mapfmt import box, hull
 from terrain import HALF
 
 # trees with a sniper platform on clearings with a view of the yard: x, y, yaw of the open side
@@ -61,7 +61,11 @@ def build(m, t):
 
     def put(name, x, y, sink=0.0, scale=1.0):
         z = min(t.z_at(x + a, y + b) for a in (-12, 12) for b in (-12, 12)) - sink
-        m.ent("misc_model", origin=(round(x), round(y), round(z)), angle=int(rng.integers(360)), modelscale=round(scale, 2), model=f"{REL}{name}.md3", _cs=0)
+        yaw = int(rng.integers(360))
+        if name == "log":                                    # climb over it or walk around it
+            c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+            m.add(hull([(round(x + u * c - v * s), round(y + u * s + v * c), round(z) + h) for u in (-100, 100) for v in (-12, 12) for h in (-16, 24)], "common/clip", True))
+        m.ent("misc_model", origin=(round(x), round(y), round(z)), angle=yaw, modelscale=round(scale, 2), model=f"{REL}{name}.md3", _cs=0)
         count[name] = count.get(name, 0) + 1
         return round(z)
 

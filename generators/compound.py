@@ -42,12 +42,21 @@ def fence_models(m):
                 break
             c, s = u + (u1 - u0) / n / 2, f"1 {(u1 - u0) / n / 128:.4f} 1"
             put("nato_coil", axis, at, c, 199, yaw, modelscale_vec=s)
-            if at == C[1]:
-                put("nato_coil_ground", axis, at - 36, c, 0, yaw, modelscale_vec=s)
             if i % 4 == 1:
                 m.ent("misc_model", origin=(round(c), at + 3 * dy, 104) if axis == "x" else (at + 3 * dx, round(c), 104), angle=out, model=f"{rel}fence_sign.md3")
-        if at == C[1]:                                           # nobody walks through the wire
-            m.add(box(u0, at - 56, 0, u1, at - 16, 40, "common/clip", True))
+        # second coil on the ground outside, along the whole fence except at the ways through it; it cuts whoever steps in
+        ways = {C[3]: [L.BREACH_N], C[0]: [(L.BREACH_W[0] - 16, L.BREACH_W[1] + 16)]}.get(at, [])
+        if any(a <= u0 and u1 <= b for a, b in ways):
+            continue
+        ends = (C[0], C[2]) if axis == "x" else (C[1], C[3])                  # at a corner both coils run on until they cross
+        a = u0 + (40 if any(abs(u0 - w[1]) < 2 for w in ways) else -54 if u0 == ends[0] else 0)
+        b = u1 - (40 if any(abs(u1 - w[0]) < 2 for w in ways) else -54 if u1 == ends[1] else 0)
+        side, k = 1 if out in (0, 90) else -1, max(1, round((b - a) / 128))
+        for i in range(k):
+            put("nato_coil_ground", axis, at + 36 * side, a + (b - a) * (i + .5) / k, 0, yaw, modelscale_vec=f"1 {(b - a) / k / 128:.4f} 1")
+        lo, hi = sorted((at + 16 * side, at + 54 * side))
+        m.ent("trigger_hurt", [box(round(a), lo, 0, round(b), hi, 36, "common/trigger") if axis == "x" else box(lo, round(a), 0, hi, round(b), 36, "common/trigger")],
+              dmg=8, spawnflags=16)                              # once per second, with the barbed wire sound of the game
 
 
 def fence_run(o, axis, at, u0, u1):
@@ -167,6 +176,9 @@ def shed():
     o += wall("y", x0, 16, y0 + 16, y1 - 16, 0, h, {"w": EXT, "e": CONC, "*": EXT_TRIM}, [(y1 - 144, y1 - 48, 0, 112)])
     o += wall("y", x1 - 16, 16, y0 + 16, y1 - 16, 0, h, {"e": EXT, "w": CONC, "*": EXT_TRIM}, [(y0 + 32, y0 + 128, 0, 112)])
     o.append(box(x0 - 8, y0 - 8, h, x1 + 8, y1 + 8, h + 16, {"t": ROOF, "b": CEIL_C, "*": EXT_TRIM}))
+    # one screed over everything that ends at floor level (yard slab, pit walls, pit cover)
+    o += [box(a, b, 0, c, d, 1, {"t": FLOOR_C, "*": CONC}, True) for a, b, c, d in
+          subtract((x0 + 16, y0 + 16, x1 - 16, y1 - 16), [(STAIRS[0] - 32, PIT[1] + 16, STAIRS[2], PIT[3] - 16)])]
     # shaft walls below ground
     p, st = PIT, STAIRS
     z = TZ

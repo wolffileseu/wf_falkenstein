@@ -181,12 +181,12 @@ def level_p1():
 def fire_escape():
     """Exterior platform on the west face with a ladder to the roof."""
     z = Z[1]
-    o = [box(-112, 976, z - 8, 0, 1120, z, {"t": GRATE, "b": GRATE, "*": METAL}, True)]
-    o += rail(-112, 976, -104, 1120, z) + rail(-104, 976, 0, 984, z) + rail(-104, 1112, 0, 1120, z)
-    for y in (984, 1104):
+    o = [box(-112, 932, z - 8, 0, 1120, z, {"t": GRATE, "b": GRATE, "*": METAL}, True)]
+    o += rail(-112, 932, -104, 1120, z) + rail(-104, 932, 0, 940, z) + rail(-104, 1112, 0, 1120, z)
+    for y in (948, 1104):
         o.append(hull([(-104, y, z - 8), (-104, y + 8, z - 8), (-92, y, z - 8), (-92, y + 8, z - 8),
                        (0, y, z - 112), (0, y + 8, z - 112), (0, y, z - 96), (0, y + 8, z - 96)], METAL, True))
-    o += ladder("x", -12, 1048 - 80, z, Z[3] + 48, face=-1)
+    o += ladder("x", -12, 1048 - 80, z, Z[3] + 48, face=-1)         # beside the door, inside the railing
     return o
 
 
@@ -357,6 +357,7 @@ def level_m1():
     # gate portals
     for (a, b, c, d) in (GATE_A, GATE_B):
         o.append(box(a, b, z + D, c, d, t, HAZARD))
+    o.append(box(GATE_A[0], GATE_A[3], z, GATE_A[2], 224, t, BULK))        # post between gate A and the racks
     # stairs to -2: east-bound flight, landing, return flight below the rack island
     z2 = Z[-2]
     for i in range(n):

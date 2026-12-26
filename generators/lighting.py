@@ -132,7 +132,7 @@ def build(m, terrain):
     for x, y, dx, dy in ((c[0] + k, c[1] + 40, 0, 1), (-400, c[1] + 40, 0, 1), (400, c[1] + 40, 0, 1), (c[2] - k, c[1] + 40, 0, 1),
                          (c[2] - 40, -200, -1, 0), (c[2] - 40, 900, -1, 0), (c[2] - k, c[3] - 40, 0, -1), (400, c[3] - 40, 0, -1),
                          (-500, c[3] - 40, 0, -1), (c[0] + k, c[3] - 40, 0, -1), (c[0] + 40, 1000, 1, 0), (c[0] + 40, -300, 1, 0),
-                         (400, 1000, -1, 0), (400, 0, -1, 0)):
+                         (400, 1000, 1, 0), (400, 0, 1, 0)):
         mast(m, x, y, 24 - 24, dx, dy, 900, 300)
     e = L.STRIP - 40
     for x, y, dx, dy in ((c[0] - e, c[1] - e, 1, 1), (c[2] + e, c[1] - e, -1, 1), (c[0] - e, c[3] + e, 1, -1), (c[2] + e, c[3] + e, -1, -1),
@@ -153,6 +153,8 @@ def build(m, terrain):
         return None
 
     for name, pts in terrain.roads.items():
+        if name == "link":
+            continue
         acc, side, nxt = 0.0, 1, 500.0
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             seg = math.hypot(bx - ax, by - ay)

@@ -10,6 +10,7 @@ FRONT = ("servers", "glass", "storage", "servers2", "door", "network", "glass", 
 REAR = ("rear", "rear2", "door", "rear2", "rear", "rear", "door", "rear2")
 OUT = {"n": (0, 1, 90), "s": (0, -1, 270), "e": (1, 0, 0), "w": (-1, 0, 180)}
 DEPTH, WIDTH = 6, 32
+CRAC = (300, 1946)         # precision air conditioner standing in the row at the north end of the first cold aisle (dctech.py)
 
 
 def build(m, terrain):
@@ -24,6 +25,7 @@ def build(m, terrain):
         elif e.keys["classname"].startswith("misc_cabinet"):
             x, y, c = map(float, str(e.keys["origin"]).split())
             keep.append([x - 30, y - 30, c, x + 30, y + 30, c + 80])
+    keep.append([L.BX + CRAC[0] - 32, L.BY + CRAC[1] - 20, z, L.BX + CRAC[0] + 32, L.BY + CRAC[1], z + 90])
     keep = np.array([k for k in keep if k[2] < z + 80 and k[5] > z + 10])
     n = 0
 

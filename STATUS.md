@@ -72,7 +72,7 @@ Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
 - Eigene Blender-Modelle (Skripte in `blender/`): Racks mit 3D-Fronten und einzeln blinkenden LEDs, Tapes, Tafeln, WolfDOS-PC, Terminal, Stromverteilung (heil und zerstört), bewegliche Schüssel, Sirenenmasten, Büromöbel, Automaten, Stapler und Alt-Racks, Dach- und Hoftechnik, Einsatzcontainer, Bäume, Büsche, Felsen, Fassadenlogo.
 - Räume im Labyrinth auf -1 haben eigene Wände, davor stehen Rackreihen mit voller Tiefe (44 Units, 88 hoch).
 - Regen im Freien. Die Höhenkarte dafür schreibt `tools/tracemap.py`; nach Änderungen an Dächern oder Gelände neu erzeugen.
-- Poster: bis zu acht Bilder aus `assets_inbox/posters/`, der Dateiname wird zum Titel. Bis dahin Platzhalter.
+- Poster: beliebig viele Bilder aus `assets_inbox/posters/`, der Dateiname wird zum Titel. Bis dahin Platzhalter.
 - Einsatzcontainer nur in drei Camps: im Südosten fährt der LKW.
 
 ### Entscheidung zum Uplink (von mir festgelegt)
@@ -103,6 +103,44 @@ Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
 - Bisher gab es weder Hints noch Areaportals. Neu in `generators/vis.py`: Hint-Ebenen an den vier Gebäudefluchten und über dem Dach, Areaportals in neun Türen. Türen, die das Script unsichtbar schaltet, bekommen keins, weil es sonst geschlossen bliebe.
 - Volles VIS dauert rund 40 Sekunden und läuft jetzt auch im Vorschau-Build. `tools/viscount.py` zeigt je Kamera, was VIS für sichtbar hält, `tools/perf.py` misst die gezeichneten Dreiecke.
 - Mittel über 74 Kameras: 107.000 auf 81.000 Dreiecke, obwohl neue Modelle dazukamen. Drinnen stark besser, im Freien weiter bis 330.000. Dagegen: einfache Bäume an den fernen Hängen.
+
+### Runde a07/a08 (Rückmeldungen des Autors, 26.12.2026)
+- **Absturz a06 "Hunk_Alloc failed" behoben:** Die Tests liefen mit mehr Speicher (`com_hunkmegs 512`) als ein normaler Client (128). Häufige Modelle sind jetzt clientseitige `misc_gamemodel` (`generators/instances.py`), die nur einmal im Speicher liegen: BSP 30 statt 56 MB, belegter Hunk 60 statt 90 MB. Alle Tests laufen seitdem mit der Voreinstellung, `tools/hunktest.py` misst nach.
+- **Tresor:** Tafel über der Tür mit zwei Lampen (Kontrollraum, Stromverteilung), Hinweis beim Herantreten und Meldungen, was noch fehlt, für beide Reihenfolgen.
+- **Spiegel in den Toiletten** sind echte Spiegel. Die Engine zeichnet pro Bild nur einen Spiegel oder Monitor; der Bildschirm auf -2 ist davon nicht betroffen. Mit `r_noportals 1` bleiben beide ohne Bild.
+- **LKW-Strecke:** Hinter dem Tor schnitt der LKW die Kurve über die Böschung. Dort liegt jetzt ein ausgerundetes Straßenstück (`link` in `L.ROADS`), abweichend von Skizze 01.
+- **Türspalt:** Bei Tor A auf -1 fehlte ein Wandstück von 16 Units. Alle übrigen Türen sind dicht.
+- **Kameras:** Die am Regenrohr versperrte den Aufstieg, die am Eingang steckte in der Wand. Beide versetzt.
+- **CO2-Tank:** Leiter kletterbar, oben begehbar, Rohr angeschlossen. Schilder außen "NICHT BETRETEN", innen "VERLASSEN".
+- Kleinere Korrekturen: Klimaschrank in der Rackreihe, Splitgerät aus der Trennwand, Stühle mit Clip, Hofmasten gedreht, Fahrradkorb mit Innenseiten, doppelte Rauchmelder entfernt, Kragen am Ende der Kabeltrasse.
+- **Tor B auf -1** fuhr offen durch die Wand in den Warmgang und versperrte ihn. Es hebt sich jetzt zweiteilig in den Sturz.
+- **Klimageräte im Freien** waren kurz zerstörbar, sind es auf Wunsch des Autors aber nicht mehr.
+- **NATO-Draht** liegt außen rund um den ganzen Zaun, frei bleiben nur die Durchgänge. Er kostet 8 Lebenspunkte je Sekunde.
+- **Geräusche an den Geräten:** acht Schleifen des Autors (CC0 und CC BY, siehe `CREDITS.md`), 118 Schallquellen mit kurzer Reichweite (`generators/ambience.py`), keine Entities.
+- Kollision ergänzt: Materialkiste am Durchlass, Pflanzen, Baumstämme. Generatorhaus mit durchgehendem Boden.
+- Easter Egg Toilette: Jeans an den Knöcheln, darunter karierte Boxershorts (Wunsch des Autors).
+- **Galerie der ET-Mods** im Gang "Hall of Fame" auf -1: zwölf beleuchtete Schilder, VanguardMod (Mod des Autors) groß an der Stirnwand (`generators/gallery.py`, Logos in `assets_inbox/logos/`). Omni-Bot hat kein eigenes Logo und fehlt deshalb.
+- **Poster:** neun Levelshots hängen abwechselnd an allen 25 Plätzen. Weitere Dateien in `assets_inbox/posters/` werden beim Build automatisch aufgenommen.
+- **Durchlass (Culvert):** Bau in drei Stufen, von beiden Seiten des Zauns möglich. Das alte Gitter wird sichtbar zerlegt, Holzstapel statt Kisten.
+- **Kompass- und Kartensymbole** sind aus eigenen Modellen gerendert (`blender/icons.py`) und verschwinden, wenn das Ziel erledigt ist.
+- **Easter Eggs unter den Ecktreppen (EG):** ein Entwickler, dessen Light-Compile seit 2003 bei 99 % steht, und ein LAN-Party-Lager mit rotem Telefon (benutzbar, Modemton).
+- **Außengeräusche, Nebel, Funkgeräte, Ortsschild und Trefferton am Draht** ergänzt. Der LKW ist bis zum Start still und vor dem Finale nicht beschädigbar.
+- **Eingang:** Wolffiles-Schild mittig über dem Keypad. Doppeltüren schließen ohne Spalt, Regale stehen frei vor den Wänden.
+- **Bots:** Wegpunkte und Ziele für Omni-Bot (`generators/bots.py`), Paket `dist/wf_falkenstein_bots.zip`, Start mit `/exec falkenbots`.
+- `tools/checkassets.py` bricht das Packen ab, wenn der pk3 ein Bild oder Shader fehlt.
+- Neue Prüfungen bei jedem Build (`tools/geocheck.py`): offene Schiebetüren stehen nicht im Raum, Spalte an Türen, LKW auf der Fahrbahn und frei von Bäumen und Masten. `tools/featuretest.py` klettert zusätzlich Tank und Regenrohr hinauf.
+
+## Version 1.0 (26.12.2026)
+Auf Wunsch des Autors direkt nach der a08. Änderungen gegenüber a08:
+- **Wasser in den Toiletten war stumm** (Spülung, Urinale, Waschbecken, dazu das rote Telefon im Versteck): Ein `misc_gamemodel` gibt per `playsound` keinen hörbaren Ton ab. Die Sounds kommen jetzt aus eigenen `target_speaker`. Neue Messung: `tools/usesound.py`.
+- Spülung und Telefon lassen sich leichter treffen (größere Benutzen-Bereiche).
+- **Bots:** Die Alliierten verteilen sich am Start auf alle vier Spots und greifen Haupttor, Drehkreuz und Durchlass getrennt an. Danach starten sie nahe an einem offenen Zugang, mit dem Kontrollraum in alliierter Hand wählt das Spiel.
+- Der Test der Alliierten schlug auf der a08 dreimal fehl, weil seine Wartezeiten in Bildern zählen und im Spiel nur halb so lang waren. Mit doppelten Wartezeiten bestanden: Haupttor, Stromverteilung, Tresor und Übertragung funktionieren.
+- Entscheidung des Autors: Die 1.0 soll spielbar sein, nicht vollständig. Die 24 Felder der drei Tafeln (WF-Zeichen) und die elf leeren Räume folgen in einem Update.
+- Bekannt und ohne Folgen: `geocheck` meldet einen 11 Units breiten Spalt zwischen zwei Mod-Schildern in einer Ecke der Galerie.
+
+## Weg zu 1.0 (Entscheidung des Autors, 26.12.2026)
+Nach dem Test der a08 mit Mitspielern folgt das Release 1.0, nicht wie geplant eine b1. Offen bis dahin: Funde aus dem Spielertest, Inhalt der drei Hall-of-Fame-Tafeln, die elf leeren Räume, FPS draußen und im Kontrollraum, Final-Compile, Test auf W:ET 2.60b, `.blend`-Dateien und Klon-Test für GitHub.
 
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?

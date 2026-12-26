@@ -11,4 +11,7 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-dist/*_a[0-9][0-9].pk3
+# finished maps are attached to GitHub releases
+dist/*.pk3
+src/models/mapobjects/wf_falkenstein/*_inst.md3
+src/models/mapobjects/wf_falkenstein/*_x[0-9]*.md3

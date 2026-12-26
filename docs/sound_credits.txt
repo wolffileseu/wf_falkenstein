@@ -1,0 +1,109 @@
+Falkenstein - Operation: Uplink. Map by wahke for Wolffiles.eu
+Asset credits / Quellen und Lizenzen
+
+
+All tracks adapted from publicly accessible HQ MP3 previews on Freesound; original WAV downloads require sign-in. Converted to mono PCM 16-bit, 22050 Hz, selected/trimmed segments, DC removal, crossfade looping and level adjustment.
+
+
+CC BY: Keep the attribution, source and license information when publishing the map. CC0: attribution not required but retained.
+
+server_hall_loop.wav
+Original: Server Room Ambience by Qvantor
+Source: https://freesound.org/people/Qvantor/sounds/883869/
+License: CC0 – https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+computer_server_room_loop.wav
+Original: Computer Server Room Ambience Loop.wav by DeVern
+Source: https://freesound.org/people/DeVern/sounds/610761/
+License: CC BY 3.0 – https://creativecommons.org/licenses/by/3.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+server_hdd_fans_loop.wav
+Original: DataCenter HDD Click / Fan buzzing sounds by Sanedish
+Source: https://freesound.org/people/Sanedish/sounds/825619/
+License: CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+server_room_real_loop.wav
+Original: Server or computer room ambience by DelonOW
+Source: https://freesound.org/people/DelonOW/sounds/491069/
+License: CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+rack_fans_01_loop.wav
+Original: 070916 Machine room server rack fans 1.wav by thaighaudio
+Source: https://freesound.org/people/thaighaudio/sounds/349684/
+License: CC0 – https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+rack_fans_02_loop.wav
+Original: 070916 Machine room server rack fans 3.wav by thaighaudio
+Source: https://freesound.org/people/thaighaudio/sounds/349689/
+License: CC0 – https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+air_conditioner_loop.wav
+Original: Old Air Conditioner Loop by loganzsound
+Source: https://freesound.org/people/loganzsound/sounds/873136/
+License: CC0 – https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+electrical_atmos_loop.wav
+Original: Server Room ATMOS.wav by Smice_6
+Source: https://freesound.org/people/Smice_6/sounds/536529/
+License: CC0 – https://creativecommons.org/publicdomain/zero/1.0/
+Changes: excerpt, mono conversion, resampling, crossfade and level adjustment.
+
+
+OUTDOOR LOOPS (sound/wf_falkenstein/outside)
+
+All source sounds: CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Sources are public HQ MP3 previews. Adaptations: excerpts, EQ, attenuation, layering, mono conversion, resampling, cyclic crossfades.
+
+530908: Ambiance_Wind_Forest_Trees_Loop_01.wav by Nox_Sound
+https://freesound.org/people/Nox_Sound/sounds/530908/
+
+719558: Forest At Night Ambience by fribergmusic2024
+https://freesound.org/people/fribergmusic2024/sounds/719558/
+
+175020: AMBIENCE NIGHT FIELD CRICKET 01.wav by sengjinn
+https://freesound.org/people/sengjinn/sounds/175020/
+
+192240: Air Conditioning Unit 2.wav by Ligidium
+https://freesound.org/people/Ligidium/sounds/192240/
+
+613566: ELECBuzz_Electric Hum Buzz 50Hz 01_FC_HOME_C411.wav by zazz.sound.design
+https://freesound.org/people/zazz.sound.design/sounds/613566/
+
+851296: Speaker Hum (looping) by RealSquink
+https://freesound.org/people/RealSquink/sounds/851296/
+
+OUTPUT MAPPING:
+forest_dark_loop.wav: 530908, 719558, 175020
+forest_approach_loop.wav: 530908, 719558, 175020, 192240, 613566, 851296
+datacenter_exterior_loop.wav: 530908, 192240, 613566, 851296
+rooftop_hvac_loop.wav: 192240
+electrical_hum_loop.wav: 613566
+distant_speaker_hum_loop.wav: 851296
+
+Pictures / Bilder
+
+Posters: levelshot of the map SuperGoldrush_Final by NullZilla,
+a modification of Gold Rush by Splash Damage / id Software / Activision.
+Further levelshots from Wolffiles.eu:
+  Alcazaba Assault: TNT*|Cinco and |HDR|ElPeortirador
+  Dingenskirchen: keMoN & phisherman
+  Nuclear Delivery: Drempa?
+  Oasi: author unknown (see picture)
+  Praetoria Mission 3: author unknown (signed "Supersonic" / Diego)
+  Supply Depot 2: author unknown
+  Tram Siege 2: mp_tram conversion by lowlife, lefty and others
+  Tramfight: author unknown
+
+Lettering of the town sign: Alte DIN 1451 Mittelschrift by Peter Wiegel,
+https://www.peter-wiegel.de/ (SIL Open Font License 1.1)
+
+Mod gallery on -1: the logos belong to the teams of VanguardMod, ET: Legacy,
+Jaymod, N!tmod, No Quarter, silEnT, ETPro, ETPub, ETNam, ETJump, TJMod and xmod. Thank you for
+more than twenty years of Enemy Territory!

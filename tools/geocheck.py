@@ -11,10 +11,13 @@ or play wrong. Usage: geocheck.py [map file]
   ceiling   lamps that hang in the air
   flicker   faces of two brushes in the same plane with different textures (z-fighting)
   overlap   furniture and props stuck in each other or in a cabinet
+  in walls  models that stick in a wall, a floor or a ceiling
+  leaves    slits between the two leaves of a double door
   lamps     posts on the carriageway or not facing their road / spawn"""
 import math
 import struct
 import sys
+import zipfile
 from itertools import combinations
 
 import numpy as np
@@ -409,7 +412,7 @@ def md3_bounds(path, cache={}):
 
 
 def overlap(ents):
-    skip = ("water_", "author_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
+    skip = ("water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
     items = []
     for keys, _ in ents:
         cn, mdl = keys["classname"], keys.get("model", keys.get("model2", ""))
@@ -419,8 +422,13 @@ def overlap(ents):
         a = math.radians(float(keys.get("angle", 0)))
         if cn.startswith("misc_cabinet"):
             lo, hi, n = np.array([-11, -22, 0]), np.array([11, 22, 70]), cn
+        elif cn == "misc_gamemodel" and "/compost" in mdl:                       # command post: three states in one place
+            v = placed_model(keys)
+            if mdl.endswith("alliedopened.md3"):
+                items.append(("command post", v.min(0), v.max(0)))
+            continue
         elif cn in ("misc_model", "misc_gamemodel") and "wf_falkenstein/" in mdl and not any(q in mdl for q in skip) and "_wreck" not in mdl and "_bed" not in mdl:
-            (lo, hi), n = md3_bounds(mdl), mdl.split("/")[-1]
+            (lo, hi), n = md3_bounds(mdl) * float(keys.get("modelscale", 1)), mdl.split("/")[-1]
         else:
             continue
         c = np.array([(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])])
@@ -436,6 +444,166 @@ def overlap(ents):
     return out
 
 
+def placed_model(k, cache={}):
+    """World vertices of a model entity, also for the original models of the game."""
+    mdl = k.get("model2") or k.get("model", "")
+    if not mdl.endswith(".md3") or "origin" not in k:
+        return None
+    if mdl not in cache:
+        f = ROOT / "src" / mdl
+        try:
+            d = f.read_bytes() if f.exists() else zipfile.ZipFile(ETDIR / "etmain" / "pak0.pk3").read(mdl)
+        except KeyError:
+            d = None
+        v = []
+        if d:
+            q = struct.unpack_from("<i", d, 100)[0]
+            for _ in range(struct.unpack_from("<i", d, 84)[0]):
+                n, _, _, _, _, ox, oe = struct.unpack_from("<7i", d, q + 80)
+                v.append(np.frombuffer(d, "<i2", n * 4, q + ox).reshape(-1, 4)[:, :3] / 64)
+                q += oe
+        cache[mdl] = np.concatenate(v) if v else None
+    v = cache[mdl]
+    if v is None:
+        return None
+    s = [float(q) for q in k["modelscale_vec"].split()] if "modelscale_vec" in k else [float(k.get("modelscale", 1))] * 3
+    pitch, yaw, roll = [float(q) for q in k["angles"].split()] if "angles" in k else (0, float(k.get("angle", 0)), 0)
+    if pitch or roll:
+        return None
+    a = math.radians(yaw)
+    v = v * s
+    return np.c_[v[:, 0] * math.cos(a) - v[:, 1] * math.sin(a), v[:, 0] * math.sin(a) + v[:, 1] * math.cos(a), v[:, 2]] + [float(q) for q in k["origin"].split()]
+
+
+# made to go through or into something: pipes and trays through walls, posts and trees in the ground, built-in lamps
+THROUGH = ("tree_", "bush", "grass", "rock_", "cable_", "fence_", "nato_", "co2_pipe", "co2_nozzle", "antenna", "siren", "town_sign", "log.", "rain_", "water_", "lamp_", "author_", "crac_unit", "flagpole")      # the last one stands flush in the rack row
+
+
+def in_walls(ents, depth=2.5, share=.01):
+    """Models whose points lie deeper in a wall, floor or ceiling than a mounting plate would."""
+    boxes = []
+    for k, br in ents:
+        if k["classname"] in ("worldspawn", "func_group"):
+            for b in br:
+                if b and not any(q in b[0][2] for q in ("common/clip", "hint", "trigger", "ladder", "areaportal", "fog", "skip")) and max(abs(f[1]) for f in b) < 9000:
+                    e = extent(b)
+                    boxes.append((e, np.array([f[0] for f in b]), np.array([f[1] for f in b])))
+    E = np.array([b[0] for b in boxes])
+    out = []
+    for k, _ in ents:
+        mdl = (k.get("model2") or k.get("model", "")).split("/")[-1]
+        if any(mdl.startswith(q) for q in THROUGH) or k["classname"] not in ("misc_model", "misc_gamemodel", "func_explosive"):
+            continue
+        v = placed_model(k)
+        if v is None:
+            continue
+        lo, hi = v.min(0), v.max(0)
+        worst = np.full(len(v), 0.)
+        for i in np.where((E[:, 0] < hi[0]) & (E[:, 1] > lo[0]) & (E[:, 2] < hi[1]) & (E[:, 3] > lo[1]))[0]:
+            _, N, D = boxes[i]
+            worst = np.maximum(worst, (D - v @ N.T).min(1))
+        n = (worst > depth).mean()
+        if n > share:
+            out.append(f"{mdl} at ({(lo[0] + hi[0]) / 2:.0f} {(lo[1] + hi[1]) / 2:.0f} {lo[2]:.0f}): {100 * n:.0f} % of its points up to {worst.max():.0f} units inside")
+    return out
+
+
+def door_leaves(ents):
+    """The leaves of a double door must meet without a slit."""
+    doors, out = {}, []
+    for k, br in ents:
+        if k["classname"] in ("func_door", "func_door_rotating") and k.get("team"):
+            br = [b for b in br if "origin" not in b[0][2]]
+            doors.setdefault((k["team"], round(zspan(br)[0]) if k["classname"] == "func_door_rotating" else 0), []).append((*bbox(br), *zspan(br)))
+    for (n, _), q in doors.items():
+        for a, b in combinations(q, 2):
+            gap = [max(b[i] - a[j], a[i] - b[j]) for i, j in ((0, 2), (1, 3), (4, 5))]
+            if max(gap) > .1:
+                out.append(f"{n} at ({a[0]:.0f} {a[1]:.0f} {a[4]:.0f}): slit of {max(gap):.1f} between the leaves")
+    return out
+
+
+def solid_faces(ents):
+    out = []
+    for k, br in ents:
+        if k["classname"] in ("worldspawn", "func_group"):
+            for b in br:
+                if b and not any(q in b[0][2] for q in ("common/clip", "hint", "trigger", "ladder", "areaportal", "fog", "skip")):
+                    out.append((np.array([f[0] for f in b]), np.array([f[1] for f in b])))
+    return out
+
+
+def door_gaps(ents):
+    """Every door leaf must touch the wall on both sides and at the top."""
+    faces, doors, out = solid_faces(ents), {}, []
+
+    def solid(p):
+        for n, d in faces:
+            v = n @ p
+            if (v <= d + .01).all() or (v >= d - .01).all():
+                return True
+        return False
+    for i, (k, br) in enumerate(ents):
+        if k["classname"] in ("func_door", "func_door_rotating"):
+            br = [b for b in br if "origin" not in b[0][2]]
+            (x0, y0, x1, y1), (z0, z1) = bbox(br), zspan(br)
+            q = doors.setdefault((k.get("team") or k.get("targetname") or f"door {i}", round(z0)), [x0, y0, x1, y1, z0, z1])
+            q[:4] = min(q[0], x0), min(q[1], y0), max(q[2], x1), max(q[3], y1)
+    for (n, _), (x0, y0, x1, y1, z0, z1) in doors.items():
+        c = np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2])
+        a = 0 if x1 - x0 > y1 - y0 else 1
+        for name, e, s, v in (("low", a, -1, (x0, y0)[a]), ("high", a, 1, (x1, y1)[a]), ("top", 2, 1, z1)):
+            g = next((g for g in np.arange(.5, 40) if solid(np.r_[c[:e], v + s * g, c[e + 1:]])), 40)
+            if 2 < g < 40:
+                out.append(f"{n} at ({c[0]:.0f} {c[1]:.0f} {c[2]:.0f}): gap of {g - .5:.0f} at the {name} side")
+    return out
+
+
+def open_doors(ents):
+    """An open sliding door disappears inside a wall; it must not stand in a room or an aisle."""
+    faces, out = solid_faces(ents), []
+    for k, br in ents:
+        if k["classname"] != "func_door":
+            continue
+        br = [b for b in br if "origin" not in b[0][2]]
+        (x0, y0, x1, y1), (z0, z1) = bbox(br), zspan(br)
+        lo, size, a = np.array([x0, y0, z0]), np.array([x1 - x0, y1 - y0, z1 - z0]), float(k.get("angle", 0))
+        d = np.array([0, 0, 1]) if a == -1 else np.array([0, 0, -1]) if a == -2 else np.array([round(math.cos(math.radians(a))), round(math.sin(math.radians(a))), 0])
+        to = lo + d * (abs(d) @ size - float(k.get("lip", 8)))
+        n = 0
+        for u in np.array(np.meshgrid((.05, .25, .5, .75, .95), (.1, .5, .9), (.1, .5, .9))).reshape(3, -1).T:
+            p = to + (u if size[0] > size[1] else u[[1, 0, 2]]) * size
+            if ((p > lo) & (p < lo + size)).all():
+                continue
+            n += not any((f @ p <= g + .01).all() or (f @ p >= g - .01).all() for f, g in faces)
+        if n:
+            out.append(f"{k.get('targetname')} stands in the open at ({to[0]:.0f} {to[1]:.0f} {to[2]:.0f}) when it is open")
+    return out
+
+
+def truck_on_road(ents):
+    """Outside the gate the truck stays on the carriageway and clear of trees and lamps."""
+    import truck
+    t = Terrain()
+    mid, ctl = truck.nodes()
+    road = np.vstack(list(t.roads.values()))
+    tall = np.array([[float(v) for v in k["origin"].split()[:2]] for k, _ in ents if "tree_" in k.get("model", "") and "origin" in k])
+    masts = np.array([q[:2] for q in lighting.MASTS]) if hasattr(lighting, "MASTS") and lighting.MASTS else np.zeros((0, 2))
+    out = []
+    for i in range(truck.segments()):
+        for s in np.linspace(0, 1, 9)[:-1]:
+            p = (1 - s) ** 2 * mid[i] + 2 * s * (1 - s) * ctl[i] + s * s * mid[i + 1]
+            if p[1] > L.C[1] - 100 or p[0] > L.SPAWN["SE"][0] - 100:      # yard, paved area in front of the tunnel
+                continue
+            off = np.hypot(*(road - p).T).min()
+            if off > 60:
+                out.append(f"truck is {off:.0f} beside the middle of the road at ({p[0]:.0f} {p[1]:.0f})")
+            for what, q, r in (("tree", tall, 100), ("lamp", masts, 85)):
+                if len(q) and np.hypot(*(q - p).T).min() < r:
+                    out.append(f"{what} in the way of the truck at ({p[0]:.0f} {p[1]:.0f})")
+    return out
+
+
 def main():
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/maps/wf_falkenstein.map"
     ents = parse(p)
@@ -444,7 +612,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents))):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)

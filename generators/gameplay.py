@@ -6,7 +6,7 @@ import building
 from building import AXIS_ROOM, GATE_A, GATE_B, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
 from compound import TOWER_Z
 from geom import offset, wall
-from mapfmt import CAULK, Tex, box
+from mapfmt import hull, CAULK, Tex, box, tex_size
 from mats import *
 
 BX, BY, Z = L.BX, L.BY, L.Z
@@ -74,6 +74,62 @@ def slide(m, name, brushes, yaw, axis_only=True, **k):
     m.ent("func_door", brushes, **keys)
 
 
+def culvert(m):
+    """The Allied engineer cuts the grate out of the culvert in three steps and shores it with timber. He can
+    work from both sides. The shoring is not solid: the engine kills whoever stands inside a finished construction."""
+    b, x = L.BREACH_W, L.C[0]
+    wood, iron = T("wood_soft", 0.25), T("metal_soft", 0.25)
+    # frame that stays, and the bars in three groups; one body keeps everybody out until the last group is gone
+    m.add(box(x - 4, b[0], 0, x + 4, b[0] + 5, 112, METAL, True), box(x - 4, b[1] - 5, 0, x + 4, b[1], 112, METAL, True), box(x - 4, b[0] + 5, 107, x + 4, b[1] - 5, 112, METAL, True))
+    n = 9
+    ys = [b[0] + 5 + round((b[1] - b[0] - 10) * (i + 1) / (n + 1)) for i in range(n)]
+    for g in range(3):
+        name = "culvert_grate" if g == 2 else f"culvert_bars_{g + 1}"
+        lo, hi = (b[0] + 5 if g == 0 else ys[3 * g] - 7), (b[1] - 5 if g == 2 else ys[3 * g + 2] + 5)
+        o = [box(x - 2, y - 2, 0, x + 2, y + 2, 107, iron) for y in ys[3 * g:3 * g + 3]]
+        o += [box(x - 3, lo, zz, x + 3, hi, zz + 5, iron) for zz in (12, 52, 92)]
+        m.ent("func_static", o, targetname=name, scriptname=name)
+        # the cut bars lie on the grass beside the opening
+        if g < 2:
+            px, py = x - 124, b[0] - 44 - 10 * g
+            cut = [box(px - 50 + 7 * q, py - 3 + 9 * (q % 2), 4 * g, px + 50 + 5 * q, py + 1 + 9 * (q % 2), 4 * g + 4, iron) for q in range(2)]
+            m.ent("func_static", cut, targetname=f"culvert_cut_{g + 1}", scriptname=f"culvert_cut_{g + 1}")
+    m.ent("func_static", [box(x - 1, b[0], 0, x + 1, b[1], 112, CLIP)], targetname="culvert_grate", scriptname="culvert_grate")
+
+    def frame(xx, struts):
+        """Two posts on sole plates, head beam, wedges and angle irons."""
+        o = []
+        for y0, s in ((b[0], 1), (b[1], -1)):
+            y = lambda p, q: sorted((y0 + s * p, y0 + s * q))
+            p, q = y(0, 10)
+            o += [box(xx, p, 4, xx + 12, q, 98, wood)]
+            p, q = y(0, 16)
+            o += [box(xx - 4, p, 0, xx + 16, q, 4, wood)]
+            p, q = y(10, 12)
+            o += [box(xx + 1, p, 84, xx + 11, q, 98, iron)]
+            p, q = y(12, 24)
+            o += [box(xx + 1, p, 96, xx + 11, q, 98, iron)]
+            if struts:
+                o.append(hull([(xx + 3, y0 + s * u, zz) for u, zz in ((10, 62), (10, 72), (40, 98), (30, 98))] + [(xx + 9, y0 + s * u, zz) for u, zz in ((10, 62), (10, 72), (40, 98), (30, 98))], wood))
+        return o + [box(xx - 2, b[0], 98, xx + 14, b[1], 108, wood)]
+
+    one = lambda: frame(x - 84, True)
+    two = lambda: one() + frame(x + 72, True)
+    # boards under the roof tie the two frames together
+    three = two() + [box(x - 90, y, 108, x + 90, y + 14, 111, wood) for y in range(b[0] + 5, b[1] - 14, 21)]
+    m.ent("func_brushmodel", one(), targetname="culvert_stage_1")
+    m.ent("func_brushmodel", two(), targetname="culvert_stage_2")
+    m.ent("func_constructible", three, targetname="culvert_props", scriptname="culvert_props", spawnflags=10, constages="culvert_stage_1;culvert_stage_2;")
+    # timber on trestles outside, one layer less after every step, and the cutting gear
+    tx, ty = x - 150, b[1] + 62
+    m.add(*[box(tx + d - 3, ty - 22, 0, tx + d + 3, ty + 22, 12, WOOD, True) for d in (-34, 34)])
+    for g in range(3):
+        o = [box(tx - 52 + 3 * ((g + k) % 3), ty - 20 + 14 * k, 12 + 9 * g, tx + 48 + 3 * ((g + k) % 3), ty - 9 + 14 * k, 20 + 9 * g, WOOD) for k in range(3)]
+        m.ent("func_static", o, targetname=f"culvert_wood_{3 - g}", scriptname=f"culvert_wood_{3 - g}")
+    toi(m, "culvert_toi", "culvert_props", box(x - 176, b[0] - 24, 0, x + 176, b[1] + 80, 96, TRIG), "Drainage Culvert", "the Drainage Culvert",
+        "The Allies can cut open the Drainage Culvert under the west fence.", "Cut open the Drainage Culvert under the west fence.", 2, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+
+
 def perimeter(m):
     g, y = L.GATE, L.C[1]
     # main gate: two leaves of steel frame with sheet metal, blown up as one
@@ -83,7 +139,7 @@ def perimeter(m):
     m.ent("func_explosive", leaf, targetname="main_gate", scriptname="main_gate", spawnflags=4, type="metal", mass=300, dmg=10)
     toi(m, "main_gate_toi", "main_gate", box(g[0] - 32, y - 96, 0, g[1] + 32, y + 96, 128, TRIG), "Main Gate", "the Main Gate",
         "Keep the Allies from dynamiting the Main Gate.", "Dynamite the Main Gate.", 17, objflags=1,
-        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_radar_maindoor")
+        customalliesimage="gfx/wf_falkenstein/cm_gate_blow", customaxisimage="gfx/wf_falkenstein/cm_gate")
     b, y = L.BREACH_N, L.C[3]
     c = ((b[0] + b[1]) // 2, y, 0)
     md3.moved("turnstile", "turnstile_n", (0, 0, 0), 90)         # the model of a func_explosive cannot be turned by its entity
@@ -94,20 +150,8 @@ def perimeter(m):
     gm(m, "turnstile_wreck", "rear_wreck", c, 90)
     toi(m, "rear_fence_toi", "rear_fence", box(b[0], y - 80, 0, b[1], y + 80, 96, TRIG), "Rear Turnstile", "the Rear Turnstile",
         "Keep the Allies from blowing up the Rear Turnstile.", "Blow up the Rear Turnstile with a satchel charge or dynamite.", 1, objflags=1,
-        customalliesimage="gfx/limbo/cm_satchel", customaxisimage="gfx/limbo/cm_satchel")
-    b, x = L.BREACH_W, L.C[0]
-    bars = [box(x - 2, yy, 0, x + 2, yy + 4, 112, METAL) for yy in range(b[0] + 8, b[1] - 8, 16)]
-    m.ent("func_static", bars + [box(x - 3, b[0], 50, x + 3, b[1], 56, METAL), box(x - 1, b[0], 0, x + 1, b[1], 112, CLIP)],
-          targetname="culvert_grate", scriptname="culvert_grate")
-    props = []
-    for xx in (x - 72, x + 56):
-        props += [box(xx, b[0], 0, xx + 16, b[0] + 12, 100, WOOD), box(xx, b[1] - 12, 0, xx + 16, b[1], 100, WOOD),
-                  box(xx, b[0], 100, xx + 16, b[1], 112, WOOD)]
-    m.ent("func_constructible", props, targetname="culvert_props", scriptname="culvert_props", spawnflags=10)
-    m.ent("misc_gamemodel", origin=(x - 150, b[1] + 60, 0), angle=0, targetname="culvert_crates", scriptname="culvert_crates",
-          model="models/mapobjects/cmarker/cmarker_crates.md3", skin="models/mapobjects/cmarker/allied_crates.skin")
-    toi(m, "culvert_toi", "culvert_props", box(x - 176, b[0] - 24, 0, x - 8, b[1] + 80, 96, TRIG), "Drainage Culvert", "the Drainage Culvert",
-        "The Allies can clear the Drainage Culvert under the west fence.", "Clear the Drainage Culvert under the west fence.", 2, objflags=4)
+        customalliesimage="gfx/wf_falkenstein/cm_turnstile_blow", customaxisimage="gfx/wf_falkenstein/cm_turnstile")
+    culvert(m)
 
 
 def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_steel"):
@@ -133,13 +177,13 @@ def doors(m):
     # brown door marks of sketch 04
     y1, y0 = L.BAND[1] + 8, L.BAND[0] - 8
     for n, y in (("n", y1), ("s", y0)):
-        rotating(m, "lobby", 1163, y, z, "x", 59, f"lobby_{n}", "door_steel_win"); rotating(m, "lobby", 1283, y, z, "x", -59, f"lobby_{n}", "door_steel_win")
-    rotating(m, "hall", L.HALL_X + 8, 988, z, "y", 63, "hall", "door_fire"); rotating(m, "hall", L.HALL_X + 8, 1116, z, "y", -63, "hall", "door_fire")
+        rotating(m, "lobby", 1163, y, z, "x", 60, f"lobby_{n}", "door_steel_win"); rotating(m, "lobby", 1283, y, z, "x", -60, f"lobby_{n}", "door_steel_win")
+    rotating(m, "hall", L.HALL_X + 8, 988, z, "y", 64, "hall", "door_fire"); rotating(m, "hall", L.HALL_X + 8, 1116, z, "y", -64, "hall", "door_fire")
     rotating(m, "n1", L.WING_X + 8, 1386, z, "y", -93, None, "door_fire")
     rotating(m, "n2", 896, 1271, z, "y", 95)
     rotating(m, "n3", 82, 1540, z, "x", 86)
-    rotating(m, "s1", L.WING_X + 8, 562, z, "y", 96, "wing_s", "door_fire"); rotating(m, "s1", L.WING_X + 8, 757, z, "y", -96, "wing_s", "door_fire")
-    rotating(m, "s2", 880, 648, z, "y", 65, "s2"); rotating(m, "s2", 880, 781, z, "y", -65, "s2")
+    rotating(m, "s1", L.WING_X + 8, 562, z, "y", 97, "wing_s", "door_fire"); rotating(m, "s1", L.WING_X + 8, 757, z, "y", -98, "wing_s", "door_fire")
+    rotating(m, "s2", 880, 648, z, "y", 66, "s2"); rotating(m, "s2", 880, 781, z, "y", -67, "s2")
     rotating(m, "s3", 111, 468, z, "x", 108)
     for n, y in washroom.DOORS.items():
         rotating(m, n, washroom.X1 + 4, y, Z[1], "y", 63)
@@ -150,11 +194,18 @@ def doors(m):
         t = g if kind.startswith("glass") else s
         slide(m, name, [lb(x0, y0_, z0, x1, y1_, z1, {"e": t, "w": t, "*": METAL_L})], 90 if kind.endswith("n") else 270)
     # basement gates and the doors of the security centre
-    for name, r, yaw in (("gate_a", GATE_A, 270), ("gate_b", GATE_B, 0)):
+    for name, r, yaw in (("gate_a", GATE_A, 270), ("gate_b", GATE_B, -1)):
         horizontal = r[2] - r[0] > r[3] - r[1]
         c = (r[0], r[1] + 4, r[2], r[3] - 4) if horizontal else (r[0] + 4, r[1], r[2] - 4, r[3])
         t = Tex(P + "door_security", fit=(1, 1))
-        slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + D, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw)
+        if yaw >= 0:
+            slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + D, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw)
+            continue
+        # no room beside the opening (hot aisle and museum behind the walls): two panels that lift into the lintel
+        for k, (z0, travel) in enumerate(((D // 2, D // 2 + 2), (0, D + 2))):
+            t = Tex(P + "door_security", fit=(1, .5), shift=(0, k * tex_size(P + "door_security")[1] / 2))
+            slide(m, name, [lb(c[0], c[1], Z[-1] + z0, c[2], c[3], Z[-1] + z0 + D // 2, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw,
+                  lip=D // 2 - travel, speed=round(130 * travel / D), team=name)
     ya, yb = building.HOT_EXIT
     hx = building.HOT[0] - building.RACK_D // 2
     slide(m, "hot_door", [lb(hx - 4, ya, Z[-1], hx + 4, yb, Z[-1] + D, {"e": t, "w": t, "*": METAL_L})], 270)
@@ -165,6 +216,25 @@ def doors(m):
     v = Tex(P + "door_security", fit=(1, 1))
     slide(m, "vault_door", [lb(1040, VAULT[1] + 3, Z[-1], 1136, VAULT[1] + 13, Z[-1] + D, {"n": v, "s": v, "*": METAL_L})], 0,
           axis_only=False, key=-1, wait=-1, speed=40)
+    vault_locks(m)
+
+
+# what a player in front of the locked vault still has to do, switched by game_manager
+VAULT_HINTS = {"both": "The Tape Vault has two locks:\\n1. Capture the flag in the Control Room (1st floor)\\n2. Dynamite the Power Distribution (server hall)",
+               "power": "Lock 1 is open. Still missing:\\nDynamite the Power Distribution (server hall)",
+               "noc": "Lock 2 is open. Still missing:\\nCapture the flag in the Control Room (1st floor)"}
+
+
+def vault_locks(m):
+    """Board above the vault door with one lamp per lock, and a private hint for Allies standing in front of it."""
+    y, z = VAULT[1], Z[-1] + D + 6
+    m.add(lb(1032, y - 4, z, 1144, y, z + 56, {"s": T("vault_locks", fit=(1, 1)), "*": METAL}, True))
+    for name, q in (("noc", z + 21), ("power", z + 4)):
+        m.ent("func_static", [lb(1112, y - 5, q, 1141, y - 4, q + 14, {"s": T("lock_open", fit=(1, 1)), "*": METAL})], targetname=f"lock_{name}", scriptname=f"lock_{name}")
+    for i, (name, text) in enumerate(VAULT_HINTS.items()):
+        m.ent("trigger_multiple", [lb(1024, y - 72, Z[-1], 1152, y - 4, Z[-1] + 80, TRIG)], targetname=f"hint_{name}", scriptname=f"hint_{name}",
+              target=f"hint_text_{name}", spawnflags=2, wait=6)
+        m.ent("target_print", origin=at(1040 + 32 * i, y - 40, Z[-1] + 100), targetname=f"hint_text_{name}", message=text, spawnflags=4)
 
 
 def rain_pipe(m):
@@ -228,7 +298,7 @@ def cabinets(m, x, y, z, yaw, name, health=True, ammo=True):
     m.ent("misc_commandmap_marker", origin=(x, y, z + 48), targetname=f"{name}_mcm", scriptname=f"{name}_mcm")
     cx, cy = x + front[0] * 40, y + front[1] * 40
     toi(m, f"{name}_toi", f"{name}_mcm", box(cx - 60, cy - 60, z + 4, cx + 60, cy + 60, z + 96, TRIG), "Cabinets", "the Supply Cabinets",
-        "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/limbo/cm_healthammo")
+        "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/wf_falkenstein/cm_supply")
 
 
 def mg(m, x, y, floor, yaw, harc=50):
@@ -247,17 +317,17 @@ def inside(m):
     # card reader next to the mantrap, on the lobby side
     x = L.CORE_X + 16
     reader = T("reader", fit=(1, 1))
-    m.add(lb(x, 1034, z + 30, x + 5, 1070, z + 78, {"e": reader, "*": METAL}, True), lb(x, 1028, z + 78, x + 6, 1076, z + 82, METAL_L, True))
+    m.add(lb(x, 1034, z + 30, x + 5, 1070, z + 78, {"e": reader, "*": METAL}, True))
     m.ent("func_constructible", [lb(x + 5, 1040, z + 30, x + 8, 1064, z + 78, {"e": T("reader_hacked", fit=(1, 1)), "*": METAL}),
                                  lb(x, 1064, z, x + 3, 1067, z + 40, METAL), lb(x, 1056, z, x + 16, 1080, z + 22, {"e": T("bypass_box", fit=(1, 1)), "*": METAL_L})],
           targetname="card_reader", scriptname="card_reader", spawnflags=10)
     toi(m, "card_reader_toi", "card_reader", lb(x, 990, z, x + 96, 1114, z + 80, TRIG), "Card Reader", "the Mantrap Card Reader",
-        "Stop the Allies from bypassing the Mantrap Card Reader.", "Bypass the Mantrap Card Reader.", 2, objflags=4)
+        "Stop the Allies from bypassing the Mantrap Card Reader.", "Bypass the Mantrap Card Reader.", 2, objflags=4, customimage="gfx/wf_falkenstein/cm_reader")
     # NOC flag
     fx, fy = 930, 1500
     m.ent("team_WOLF_checkpoint", origin=at(fx, fy, Z[1]), targetname="noc_flag", scriptname="noc_flag", target="noc_spawns", spawnflags=1, objflags=4, angle=90)
-    m.ent("misc_gamemodel", origin=at(fx, fy, Z[1]), targetname="noc_flag_locked", scriptname="noc_flag_locked", angle=90, frames=190, spawnflags=2,
-          model="models/mapobjects/cmarker/cmarker_flag.md3", skin="models/mapobjects/cmarker/allied_cflag.skin")
+    m.ent("misc_gamemodel", origin=at(fx, fy, Z[1]), targetname="noc_flag_locked", scriptname="noc_flag_locked", angle=90, start=255, frames=211, fps=15, spawnflags=2,
+          model="models/multiplayer/flagpole/flagpole.md3")          # the flag of the game itself, raised for the Allies
     # master tapes in the vault
     vx, vy, vz = 1080, 1850, Z[-1]
     # pickup range is 36 units from player to item origin, so the plinth stays slim
@@ -280,7 +350,7 @@ def inside(m):
     m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
         "Protect the Power Distribution. It keeps the Tape Vault locked.", "Dynamite the Power Distribution to unlock the Tape Vault and both basement gates.", 17, objflags=1,
-        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_guncontrols")
+        customalliesimage="gfx/wf_falkenstein/cm_power_blow", customaxisimage="gfx/wf_falkenstein/cm_power")
 
 
 STATUS_ROWS = ("gate", "fence", "culvert", "mantrap", "noc", "power", "tapes", "uplink")      # alarm lamps on the board in the NOC
@@ -309,9 +379,9 @@ def uplink(m):
     for n in SCREENS[1:]:
         m.ent("func_static", [lb(x0, y0 + 14, z + 40, x1, y0 + 15, z + 84, {"n": T(n, fit=(1, 1)), "*": METAL})], targetname=n, scriptname=n)
     m.add(lb(x0 - 16, y0 - 8, z, x1 + 16, y0 + 72, z + 1, HAZARD, True))
-    toi(m, "uplink_toi", "uplink_terminal", lb(x0 - 72, y0 - 24, z, x1 + 72, y0 + 120, z + 96, TRIG), "Uplink Terminal", "the Uplink Terminal",
+    toi(m, "uplink_toi", "uplink_terminal", lb(x0 - 72, y0 - 72, z, x1 + 72, y0 + 120, z + 96, TRIG), "Uplink Terminal", "the Uplink Terminal",
         "Dynamite the Uplink Terminal to interrupt the transmission.", "Deliver the Master Tapes to the Uplink Terminal and keep it running.", 18, objflags=2,
-        customimage="gfx/limbo/cm_radarbox")
+        customimage="gfx/wf_falkenstein/cm_uplink")
     m.ent("trigger_flagonly_multiple", [lb(x0 - 32, y0 + 28, z + 2, x1 + 32, y0 + 96, z + 90, TRIG)], targetname="uplink_deliver", scriptname="uplink_deliver", spawnflags=1)
     m.ent("script_mover", [lb(700, 1000, z - 14, 708, 1008, z - 6, CAULK)], targetname="uplink_clock", scriptname="uplink_clock")
 
@@ -330,10 +400,8 @@ def command_post(m):
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_axis", spawnflags=4)
     toi(m, "cp_toi", "cp_built", lb(x - 40, y - 90, z, x + 110, y + 90, z + 90, TRIG), "Command Post", "the Command Post",
-        "Construct a Command Post for faster charge bars.", "Construct a Command Post for faster charge bars.", 64, objflags=48, score=5)
-    for t in ("allied", "axis"):
-        m.ent("target_speaker", origin=at(x, y, z + 60), targetname=f"cp_{t}_sound", scriptname=f"cp_{t}_sound", spawnflags=1, volume=128,
-              noise="sound/world/radio_allies.wav" if t == "allied" else "sound/world/radio_axis.wav")
+        "Construct a Command Post for faster charge bars.", "Construct a Command Post for faster charge bars.", 64, objflags=48, score=5,
+        customimage="gfx/wf_falkenstein/cm_command_post")
 
 
 def cameras(m):

@@ -6,7 +6,7 @@ The floor plans are used unrotated (north up): sketch 02 shows the entrance on
 the long east side and the gate in front of the narrow south side, which also
 matches the windows in sketches 04 and 05.
 """
-VERSION = "a06"           # shown in file name, map title and at match start
+VERSION = "1.0"           # shown in file name, map title and at match start
 
 # --- terrain -----------------------------------------------------------------
 PLAY = 5120              # playable half size (terrain data covers 10240)
@@ -27,7 +27,7 @@ BREACH_W = (0, 128)                      # y range, west culvert
 TOWER = (1072, 1664)                      # centre, rear corner
 OUTPOST_NW = (-1536, 1808)
 OUTPOST_SE = (1152, -864)
-NEXT_VILLAGE = "WOLFSGRUND"               # placeholder name, setting of map 2
+NEXT_VILLAGE = "WOLFSGRUND"               # setting of map 2; also painted on the model town_sign
 PORTAL_LEN = 620                         # longer than the truck, it disappears completely
 PORTAL_X = 4930                          # tunnel mouth in the south-east corner
 SHED = (-1280, -944, -512, -624)         # outbuilding south of the main building
@@ -60,6 +60,8 @@ ROADS = {
     "sw": [(190, 2110), (120, 2050), (105, 1960), (130, 1860), (180, 1760), (270, 1640), (380, 1555), (525, 1480), (650, 1430),
            (735, 1385), (780, 1330), (781, 1235)],
     "se": [(1420, 2130), (1330, 2110), (1230, 2040), (1150, 1930), (1080, 1800), (1010, 1660), (930, 1550), (840, 1465), (735, 1385)],
+    # rounded corner behind the gate for the truck, between "sw" and "se"
+    "link": [(790.6, 1262.4), (791.5, 1285.3), (795.3, 1324.8), (802.2, 1365.2), (812.4, 1408.0), (826.8, 1445.7), (846.2, 1470.4), (868.2, 1488.9)],
 }
 # trodden paths through the grass from the nearest road to the two quiet ways in, outer ends
 PATHS = {"turnstile": (256, 2070), "culvert": (-1880, 64)}

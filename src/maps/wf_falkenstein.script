@@ -17,6 +17,7 @@ game_manager
 		accum 5 set 0
 		accum 6 set 0
 		accum 7 set 0
+		accum 8 set 0
 		accum 4 set 1
 		wm_objective_status 1 1 0
 		wm_objective_status 1 0 0
@@ -59,8 +60,10 @@ game_manager
 		setstate st_power invisible
 		setstate st_tapes invisible
 		setstate st_uplink invisible
-		wait 3000
-		wm_announce "wf_falkenstein version a06"
+		setstate lock_noc invisible
+		setstate lock_power invisible
+		setstate hint_noc invisible
+		setstate hint_power invisible
 	}
 
 	trigger perimeter_open
@@ -101,29 +104,39 @@ game_manager
 		accum 2 set 1
 		accum 7 bitset 0
 		wm_axis_respawntime 15
-		trigger game_manager power_next
+		setstate lock_noc default
+		setstate hint_both invisible
+		setstate hint_noc invisible
 		trigger game_manager vault_open
+		trigger game_manager power_next
 	}
 
 	trigger power_next
 	{
 		accum 7 abort_if_bitset 1
+		setstate hint_power default
 		wm_set_main_objective 6 0
 		wm_set_main_objective 6 1
-		wm_announce "The Control Room is ours. Destroy the Power Distribution to unlock the Tape Vault!"
+		wait 2500
+		wm_announce "Vault lock 1 of 2 is open. Destroy the Power Distribution in the server hall to open lock 2!"
 	}
 
 	trigger power_down
 	{
 		accum 7 bitset 1
-		trigger game_manager noc_next
+		setstate lock_power default
+		setstate hint_both invisible
+		setstate hint_power invisible
 		trigger game_manager vault_open
+		trigger game_manager noc_next
 	}
 
 	trigger noc_next
 	{
 		accum 7 abort_if_bitset 0
-		wm_announce "The Tape Vault is still locked by the Control Room. Capture it!"
+		setstate hint_noc default
+		wait 2500
+		wm_announce "Vault lock 2 of 2 is open. Capture the flag in the Control Room (1st floor) to open lock 1!"
 	}
 
 	trigger vault_open
@@ -213,10 +226,10 @@ game_manager
 
 	trigger finale
 	{
-		setstate uplink_toi invisible
+		trigger uplink_toi done
 		alertentity hof_door
-		setstate main_gate invisible
-		setstate main_gate_toi invisible
+		trigger truck ready
+		trigger game_manager gate_off
 		setstate hof_toi_1 default
 		setstate hof_toi_2 default
 		setstate hof_toi_3 default
@@ -234,6 +247,19 @@ game_manager
 		setstate allied_se_wobj invisible
 		wait 2500
 		wm_announce "The Hall of Fame is open! Carry the three plaques to the Truck in the yard."
+	}
+
+	trigger gate_gone
+	{
+		accum 8 set 1
+	}
+
+	trigger gate_off
+	{
+		accum 8 abort_if_equal 1
+		accum 8 set 1
+		setstate main_gate invisible
+		trigger main_gate_toi done
 	}
 
 	trigger truck_escaped
@@ -556,6 +582,62 @@ cctv_clock
 	}
 }
 
+main_gate_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+rear_fence_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+culvert_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+card_reader_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+power_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+tapes_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+uplink_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
 main_gate
 {
 	spawn
@@ -567,6 +649,8 @@ main_gate
 	death
 	{
 		wm_announce "The Main Gate has been destroyed!"
+		trigger game_manager gate_gone
+		trigger main_gate_toi done
 		setstate st_gate default
 		trigger game_manager perimeter_open
 	}
@@ -584,6 +668,7 @@ rear_fence
 	death
 	{
 		wm_announce "The Rear Turnstile has been blown up!"
+		trigger rear_fence_toi done
 		setstate rear_wreck default
 		setstate st_fence default
 		trigger game_manager perimeter_open
@@ -621,9 +706,21 @@ wc_water0
 	trigger run
 	{
 		setstate wc_water0 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound0 run
 		wait 4000
 		setstate wc_water0 invisible
+	}
+}
+
+wc_sound0
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -651,9 +748,21 @@ wc_water1
 	trigger run
 	{
 		setstate wc_water1 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound1 run
 		wait 4000
 		setstate wc_water1 invisible
+	}
+}
+
+wc_sound1
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -681,9 +790,21 @@ wc_water2
 	trigger run
 	{
 		setstate wc_water2 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound2 run
 		wait 4000
 		setstate wc_water2 invisible
+	}
+}
+
+wc_sound2
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -711,9 +832,21 @@ wc_water3
 	trigger run
 	{
 		setstate wc_water3 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound3 run
 		wait 4000
 		setstate wc_water3 invisible
+	}
+}
+
+wc_sound3
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -741,9 +874,21 @@ wc_water4
 	trigger run
 	{
 		setstate wc_water4 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound4 run
 		wait 4000
 		setstate wc_water4 invisible
+	}
+}
+
+wc_sound4
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -771,9 +916,21 @@ wc_water5
 	trigger run
 	{
 		setstate wc_water5 default
-		playsound sound/wf_falkenstein/flush.wav volume 90
+		trigger wc_sound5 run
 		wait 4000
 		setstate wc_water5 invisible
+	}
+}
+
+wc_sound5
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/flush.wav volume 127
 	}
 }
 
@@ -801,9 +958,21 @@ wc_water6
 	trigger run
 	{
 		setstate wc_water6 default
-		playsound sound/wf_falkenstein/urinal.wav volume 90
+		trigger wc_sound6 run
 		wait 4000
 		setstate wc_water6 invisible
+	}
+}
+
+wc_sound6
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/urinal.wav volume 127
 	}
 }
 
@@ -831,9 +1000,21 @@ wc_water7
 	trigger run
 	{
 		setstate wc_water7 default
-		playsound sound/wf_falkenstein/urinal.wav volume 90
+		trigger wc_sound7 run
 		wait 4000
 		setstate wc_water7 invisible
+	}
+}
+
+wc_sound7
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/urinal.wav volume 127
 	}
 }
 
@@ -861,9 +1042,21 @@ wc_water8
 	trigger run
 	{
 		setstate wc_water8 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound8 run
 		wait 4000
 		setstate wc_water8 invisible
+	}
+}
+
+wc_sound8
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
 	}
 }
 
@@ -891,9 +1084,21 @@ wc_water9
 	trigger run
 	{
 		setstate wc_water9 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound9 run
 		wait 4000
 		setstate wc_water9 invisible
+	}
+}
+
+wc_sound9
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
 	}
 }
 
@@ -921,9 +1126,21 @@ wc_water10
 	trigger run
 	{
 		setstate wc_water10 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound10 run
 		wait 4000
 		setstate wc_water10 invisible
+	}
+}
+
+wc_sound10
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
 	}
 }
 
@@ -951,9 +1168,21 @@ wc_water11
 	trigger run
 	{
 		setstate wc_water11 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound11 run
 		wait 4000
 		setstate wc_water11 invisible
+	}
+}
+
+wc_sound11
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
 	}
 }
 
@@ -981,9 +1210,21 @@ wc_water12
 	trigger run
 	{
 		setstate wc_water12 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound12 run
 		wait 4000
 		setstate wc_water12 invisible
+	}
+}
+
+wc_sound12
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
 	}
 }
 
@@ -1011,9 +1252,46 @@ wc_water13
 	trigger run
 	{
 		setstate wc_water13 default
-		playsound sound/wf_falkenstein/tap.wav volume 90
+		trigger wc_sound13 run
 		wait 4000
 		setstate wc_water13 invisible
+	}
+}
+
+wc_sound13
+{
+	spawn
+	{
+	}
+
+	trigger run
+	{
+		playsound sound/wf_falkenstein/tap.wav volume 127
+	}
+}
+
+egg_phone
+{
+	activate axis
+	{
+		trigger egg_phone_sound ring
+	}
+
+	activate allies
+	{
+		trigger egg_phone_sound ring
+	}
+}
+
+egg_phone_sound
+{
+	spawn
+	{
+	}
+
+	trigger ring
+	{
+		playsound sound/wf_falkenstein/modem.wav volume 127
 	}
 }
 
@@ -1023,13 +1301,59 @@ culvert_props
 	{
 		wait 200
 		constructible_class 2
+		constructible_chargebarreq 0.34
+		constructible_duration 2400
+		setstate culvert_cut_1 invisible
+		setstate culvert_cut_2 invisible
+	}
+
+	buildstart stage1
+	{
+		setstate culvert_wood_1 invisible
+	}
+
+	built stage1
+	{
+		setstate culvert_bars_1 invisible
+		setstate culvert_cut_1 default
+	}
+
+	buildstart stage2
+	{
+		setstate culvert_wood_2 invisible
+	}
+
+	built stage2
+	{
+		setstate culvert_bars_2 invisible
+		setstate culvert_cut_2 default
+	}
+
+	buildstart final
+	{
+		setstate culvert_wood_3 invisible
+	}
+
+	decayed stage1
+	{
+		setstate culvert_wood_1 default
+	}
+
+	decayed stage2
+	{
+		setstate culvert_wood_2 default
+	}
+
+	decayed final
+	{
+		setstate culvert_wood_3 default
 	}
 
 	built final
 	{
 		setstate culvert_grate invisible
-		setstate culvert_crates invisible
 		wm_announce "The Drainage Culvert has been cleared!"
+		trigger culvert_toi done
 		setstate st_culvert default
 		trigger game_manager perimeter_open
 	}
@@ -1045,6 +1369,7 @@ card_reader
 
 	built final
 	{
+		trigger card_reader_toi done
 		trigger game_manager mantrap_open
 	}
 }
@@ -1114,6 +1439,7 @@ tapes
 	trigger captured
 	{
 		setstate tapes_mcm invisible
+		trigger tapes_toi done
 	}
 }
 
@@ -1184,6 +1510,8 @@ power
 
 	death
 	{
+		disablespeaker power_hum
+		trigger power_toi done
 		setstate power_model invisible
 		setstate power_wreck default
 		setstate power_smoke default
@@ -1446,6 +1774,7 @@ truck
 		accum 1 set 0
 		accum 3 set 0
 		accum 4 set 0
+		accum 5 set 0
 		accum 1 bitset 1
 		wait 50
 		faceangles 0 270 0 50
@@ -1745,13 +2074,20 @@ truck
 		wait 60000
 	}
 
+	trigger ready
+	{
+		accum 5 set 1
+	}
+
 	death
 	{
 		accum 1 bitset 2
+		accum 5 trigger_if_equal 0 truck_engine undo
 	}
 
 	trigger wreck
 	{
+		accum 5 abort_if_equal 0
 		accum 1 abort_if_not_bitset 2
 		accum 1 abort_if_bitset 3
 		accum 1 bitset 3
@@ -1875,6 +2211,12 @@ truck_engine
 	{
 		wait 200
 		attachtotag truck tag_wfront
+	}
+
+	trigger undo
+	{
+		wait 200
+		alertentity truck
 	}
 
 	trigger start

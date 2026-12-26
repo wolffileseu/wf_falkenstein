@@ -26,24 +26,24 @@ def build(m, terrain):
     model(m, "fire_panel", 1072, 1740, z + 48, 0)
     model(m, "plant", 1350, 1985, z, 10)
     # north corridors: retired hardware waits for the skip, posters
-    c("shelf_steel", 525, 1560, 0)
-    c("shelf_steel", 525, 1628, 0)
-    c("old_rack_a", 534, 1730, 0)
-    c("old_rack_b", 534, 1776, 0)
+    c("shelf_steel", 534, 1560, 0)
+    c("shelf_steel", 534, 1628, 0)
+    c("old_rack_a", 543, 1730, 0)
+    c("old_rack_b", 543, 1776, 0)
     c("carton_stack", 700, 1880, 180)
-    model(m, "part_chassis_empty", 526, 1628, z + 56, 0)
-    model(m, "part_chassis", 526, 1560, z + 32, 0)
-    model(m, "carton_open", 526, 1556, z + 80, 5)
-    model(m, "carton_open", 526, 1640, z + 8, 175)
-    model(m, "part_psu_stack", 526, 1540, z + 8, 0)
+    model(m, "part_chassis_empty", 539, 1628, z + 56, 90)
+    model(m, "part_chassis", 539, 1560, z + 32, 90)
+    model(m, "carton_open", 535, 1556, z + 80, 5)
+    model(m, "carton_open", 535, 1640, z + 8, 175)
+    model(m, "part_psu_stack", 535, 1540, z + 8, 0)
     for y in (1560, 1760):
-        poster(m, 1048, y, z + EYE - 36, 180, 2 if y < 1700 else 6)
-        poster(m, 888, y, z + EYE - 36, 180, 3 if y < 1700 else 8)
+        poster(m, 1048, y, z + EYE - 36, 180)
+        poster(m, 888, y, z + EYE - 36, 180)
     # north-west: store and meeting room
-    c("shelf_blue", 489, 1580, 180)
-    c("shelf_blue", 489, 1684, 180)
+    c("shelf_blue", 489, 1600, 180)
+    c("shelf_blue", 489, 1704, 180)
     for zz, n in ((8, "carton_open"), (34, "part_psu_stack"), (60, "part_ssd_tray"), (84, "carton_stack")):
-        for y in (1554, 1590, 1660, 1700):
+        for y in (1574, 1610, 1680, 1720):
             model(m, n, 488, y, z + zz, 180)
     c("crate_transport", 60, 1700, 0)
     c("crate_transport", 60, 1700, 0, 44)
@@ -63,16 +63,16 @@ def build(m, terrain):
     c("tool_cart", 1190, 46, 90)
     workplace(m, 1300, 51, z, 90)
     # south corridors
-    c("shelf_steel", 525, 330, 0)
-    c("shelf_steel", 525, 398, 0)
+    c("shelf_steel", 534, 330, 0)
+    c("shelf_steel", 534, 398, 0)
     for y in (314, 344, 384, 414):
         for zz, n in ((8, "part_psu_stack"), (32, "part_hdd_stack"), (56, "part_gpu"), (80, "carton_open")):
-            model(m, n, 525, y, z + zz, 0)
+            model(m, n, 534, y, z + zz, 0)
     for y in (300, 480):
-        poster(m, 1048, y, z + EYE - 36, 180, 1 if y < 400 else 5)
-        poster(m, 872, y, z + EYE - 36, 180, 4 if y < 400 else 7)
+        poster(m, 1048, y, z + EYE - 36, 180)
+        poster(m, 872, y, z + EYE - 36, 180)
     # south-west: lockers beside the command post, cartons in the store
-    for y in (700, 750, 800):
+    for y in (755, 805, 855):                     # the opened command post reaches to 727
         put(m, "locker", 41, y, z, 0)
     c("carton_stack", 480, 300, 180)
     c("carton_stack", 480, 340, 200 - 20)
@@ -97,7 +97,7 @@ def empty_rooms(m, c):
     model(m, "bin", 566, 1216, z, 0)
     model(m, "fire_panel", 639, 940, z + 48, 180)
     for y in (936, 1172):
-        poster(m, 655, y, z + EYE - 36, 0, 6 if y < 1000 else 2)
+        poster(m, 655, y, z + EYE - 36, 0)
     # middle corridors: things on their way to the workshop
     c("shelf_steel", 755, 1480, 0)
     c("shelf_steel", 755, 1548, 0)
@@ -140,7 +140,7 @@ def empty_rooms(m, c):
     model(m, "plant", 56, 980, z, 0)
     model(m, "plant", 56, 1110, z, 90)
     for i, y in enumerate((760, 880, 1220, 1340)):
-        poster(m, 493, y, z + EYE - 36, 180, i + 1)
+        poster(m, 493, y, z + EYE - 36, 180)
     for x in (560, 650, 740, 830):
         workplace(m, x, 51, z, 90)
     meeting(m, 720, 300, z, 90, "chair_office")
