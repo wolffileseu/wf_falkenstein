@@ -26,10 +26,10 @@ Ursprung (-1280, -416), 1408 × 2048, Außenwand 32, Innenwand 16. Die Grundriss
 
 | Ebene | Fußboden z | Räume |
 |---|---|---|
-| -2 | -336 | Axis-Spawn, Waffenkammer, Gang, Lager, Technikraum, Tunnel zum Nebengebäude |
-| -1 | -120 | Rack-Labyrinth, Obj 1 (Vault), Obj 2 (Stromverteilung), Hall of Fame, Axis-Sammelraum, Museum |
+| -2 | -336 | Axis-Spawn, Batterieraum, Gang, Ersatzteillager, Technikraum, Tunnel zum Nebengebäude |
+| -1 | -120 | Rack-Labyrinth, Obj 1 (Vault), Obj 2 (Stromverteilung), Hall of Fame, Axis-Sammelraum, Museum, Warmgang (Abkürzung der Verteidiger) |
 | EG | 96 | Empfang, Schleuse, Kern mit Treppe, Halle mit Treppe nach -1, zwei Trakte, Command Post im SW-Raum |
-| +1 | 312 | NOC (Nordhälfte), Flur, Büros, Kantine, Pausenraum, Feuertreppe West |
+| +1 | 312 | Control Room (Nordhälfte), Flur, Toiletten, Büros, Kantine, Pausenraum, Feuertreppe West |
 | +2 | 528 | offener Raum, Hall of Fame / Easter Eggs, 16 Spawnpunkte, Dachleiter |
 | Dach | 744 | Pyramide mit Schüssel, Uplink-Terminal, Luke, Außenleiter |
 

@@ -18,23 +18,24 @@ ROOMS = {
         (32, 1246, 505, 1532, 240, "light_white", 210, "x"), (280, 1548, 505, 1784, 240, "light_white", 190, "x"),
         (1064, 32, 1376, 859, 260, "light_white", 230, "y"), (888, 32, 1048, 859, 300, "light_white", 190, "y"),
         (726, 32, 872, 859, 300, "light_yellow", 170, "y"), (521, 32, 710, 859, 300, "light_white", 190, "y"),
-        (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x")],
+        (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x"),
+        (60, 1144, 336, 1230, 300, "light_white", 180, "x")],          # head of the stairs to -1
     1: [(480, 1262, 1376, 2016, 330, "light_cold", 130, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
-        (32, 284, 464, 1764, 300, "light_white", 190, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
+        (32, 284, 464, 1120, 300, "light_white", 190, "y"), (288, 1120, 464, 1764, 260, "light_white", 160, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
         (880, 480, 1376, 859, 240, "light_warm", 220, "x"), (880, 32, 1376, 464, 240, "light_warm", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
     2: [(290, 32, 1376, 618, 300, "light_white", 200, "x"), (290, 1481, 1376, 1930, 300, "light_white", 200, "x"),
         (32, 270, 470, 1770, 300, "light_white", 190, "y"), (1100, 618, 1376, 1481, 280, "light_white", 190, "y"),
         (517, 642, 1066, 1457, 200, "light_white", 200, "x")],
-    -2: [(480, 344, 1376, 976, 280, "light_white", 230, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
-         (32, 32, 464, 560, 240, "light_yellow", 190, "x"), (480, 32, 1104, 184, 260, "light_red", 150, "x"),
+    -2: [(480, 344, 1280, 976, 280, "light_white", 230, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
+         (32, 32, 464, 560, 240, "light_yellow", 190, "x"), (32, 576, 464, 976, 200, "light_white", 220, "x"), (480, 32, 1104, 184, 260, "light_white", 190, "x"),
          ],
 }
 # Basement -1: cold aisles and hot stretches, following the labyrinth of sketch 03.
 AISLES = [
     (176, 1260, 336, 1820, "light_cold"), (176, 1820, 800, 1936, "light_cold"), (688, 920, 800, 1820, "light_cold"),
     (100, 808, 800, 920, "light_hot"), (88, 640, 200, 820, "light_hot"), (100, 544, 856, 656, "light_cold"),
-    (856, 544, 968, 1480, "light_hot"), (856, 1480, 1304, 1592, "light_cold"), (1136, 960, 1264, 1480, "light_hot"),
+    (856, 544, 968, 1480, "light_hot"), (856, 1480, 1240, 1592, "light_cold"), (1136, 960, 1240, 1480, "light_cold"), (1300, 700, 1368, 1580, "light_hot"),
     (1136, 480, 1248, 930, "light_cold"), (300, 368, 1140, 480, "light_cold"), (176, 200, 296, 480, "light_hot"),
     (176, 96, 1090, 208, "light_cold"),
     (872, 1608, 1288, 1904, "light_white"), (496, 1104, 672, 1552, "light_yellow"), (984, 560, 1120, 1464, "light_yellow"),
@@ -42,12 +43,14 @@ AISLES = [
 ]
 
 
+ALONG = []            # direction of each of these
 LAMPS = []            # (x, y, z of the ceiling) of every ceiling fitting, for tools/geocheck.py
 
 
 def lamp(m, x, y, zc, col, power, along):
     """Ceiling fitting 64 x 16 with the lens facing down, plus a point light."""
     LAMPS.append((x, y, zc))
+    ALONG.append(along)
     a, b = (32, 8) if along == "x" else (8, 32)
     lens = T(col, fit=(1, 1), rot=along == "y")
     m.add(box(x - a, y - b, zc - 6, x + a, y + b, zc, {"b": lens, "*": METAL_L}, True))
@@ -74,14 +77,14 @@ def obox(cx, cy, z0, z1, length, width, dx, dy, tex):
 
 
 def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
-    m.add(box(x - 5, y - 5, z - 24, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True))
+    m.add(box(x - 5, y - 5, z, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True))
     n = math.hypot(dx, dy)
     dx, dy = dx / n, dy / n
     MASTS.append((x, y, dx, dy))
     # head and arm point along (dx, dy), any angle
     hx, hy = x + dx * 26, y + dy * 26
     m.add(obox(hx, hy, z + h - 4, z + h + 6, 44, 30, dx, dy, {"b": T(col, fit=(1, 1)), "*": METAL}))
-    m.ent("light", origin=(round(hx + dx * 16), round(hy + dy * 16), z + h - 30), light=power, spawnflags=3, _color=RGB[col])
+    m.ent("light", origin=(round(hx + dx * 16), round(hy + dy * 16), z + h - 30), light=round(power * 0.8), spawnflags=3, _color=RGB[col])
 
 
 def build(m, terrain):
@@ -121,7 +124,7 @@ def build(m, terrain):
     for cx, cy in (L.OUTPOST_NW, L.OUTPOST_SE):
         lamp(m, cx, cy, 128, "light_white", 170, "x")
     r = L.Z[3]
-    for x, y, dx, dy in ((70, 70, 1, 1), (1338, 70, -1, 1), (70, 1300, 1, 0), (1338, 1300, -1, 0), (560, 1980, 0, -1)):
+    for x, y, dx, dy in ((70, 70, 1, 1), (1338, 70, -1, 1), (70, 1300, 1, 0), (1338, 1220, -1, 0), (560, 1980, 0, -1)):
         mast(m, L.BX + x, L.BY + y, r + 24, dx, dy, 520, 130)
     # yard and strip: masts light both sides of the fence
     c = L.C
@@ -169,6 +172,13 @@ def build(m, terrain):
                 continue
             nxt, side = acc + 950, -side
             mast(m, px, py, round(terrain.z_at(px, py)), dx, dy, 620, 260)
+    # one lamp half way along each path
+    for p in terrain.paths.values():
+        (ax, ay), (bx, by) = p[18], p[20]
+        n = math.hypot(bx - ax, by - ay)
+        ux, uy = (by - ay) / n, -(bx - ax) / n
+        px, py = round(ax + ux * 100), round(ay + uy * 100)
+        mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 620, 260, "light_yellow")
     # spawns: two lamps at the edge of the paved area, off the road, facing the middle
     for k, (sx, sy) in L.SPAWN.items():
         spots = []

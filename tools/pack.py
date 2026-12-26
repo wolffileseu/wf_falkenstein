@@ -1,6 +1,9 @@
 """Create the release pk3 from staged runtime files only."""
+import io
 import sys
 import zipfile
+
+from PIL import Image
 
 from common import *
 
@@ -22,7 +25,16 @@ files = [f for f in dict.fromkeys(files) if f.exists()]
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in files:
-        z.write(f, f.relative_to(GAME).as_posix())
+        rel = f.relative_to(GAME)
+        # opaque pictures travel as JPG: the engine looks for .jpg when the .tga of a shader is missing
+        if f.suffix == ".tga" and rel.parts[0] in ("models", "textures") and not f.with_suffix(".jpg").exists():
+            im = Image.open(f)
+            if im.mode == "RGB" and im.width >= 128:
+                b = io.BytesIO()
+                im.save(b, "JPEG", quality=93, subsampling=0)
+                z.writestr(rel.with_suffix(".jpg").as_posix(), b.getvalue())
+                continue
+        z.write(f, rel.as_posix())
     readme = ROOT / "docs" / "readme.txt"
     if name == MAPNAME and readme.exists():
         z.write(readme, f"{name}_readme.txt")

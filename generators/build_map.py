@@ -8,15 +8,23 @@ import layout as L
 from mapfmt import ROOT, Map
 from terrain import Terrain
 
-m = Map(message="Operation: Uplink - Datacenter Raid", _blocksize="1024", gridsize="128 128 128", _ambient="9", _color="0.75 0.85 1",
-        atmosphere="T=RAIN,B=5 10,C=0.5,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=2000",
+m = Map(message="Operation: Uplink - Datacenter Raid", _blocksize="1024", gridsize="128 128 128", _ambient="6", _color="0.75 0.85 1",
+        atmosphere="T=RAIN,B=8 14,C=0.8,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=2000",
         mapcoordsmins=f"{-L.PLAY - 256} {L.PLAY + 256}", mapcoordsmaxs=f"{L.PLAY + 256} {-L.PLAY - 256}")
 terrain = Terrain()
 terrain.build(m, compound.HOLES)
 building.build(m)
 compound.build(m)
-for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "nature"):
+for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "dctech", "spares", "rooms", "washroom", "climate", "vis", "nature"):
     if importlib.util.find_spec(name):
         importlib.import_module(name).build(m, terrain)
 importlib.import_module("truck").portal(m, terrain)
+# fog volumes around the building: mist in the valley, clear rooms
+from mapfmt import box
+from terrain import HALF
+x0, y0, x1, y1 = L.BX, L.BY, L.BX + L.BW, L.BY + L.BL
+h, f, top = HALF, "wf_falkenstein/fog", L.Z[3] + 40
+for a, b, c, d in ((-h, -h, h, y0), (-h, y1, h, h), (-h, y0, x0, y1), (x1, y0, h, y1)):
+    m.add(box(a, b, -64, c, d, top, f, True))
+m.add(box(-h, -h, top, h, h, L.SKY_TOP, f, True))
 m.save(ROOT / "src" / "maps" / "wf_falkenstein.map")

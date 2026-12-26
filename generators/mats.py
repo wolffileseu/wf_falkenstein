@@ -9,6 +9,9 @@ def T(name, scale=0.5, fit=None, shift=(0, 0), rot=False):
 
 
 EXT = T("ext_concrete")            # facade panels, 128 units per repeat
+SIDING = T("ext_siding", 0.25)      # horizontal metal cladding of the main building
+FRAME = T("frame_white", 0.25)
+INFILL = [T("panel_red", 0.25), T("panel_blue", 0.25), T("panel_cream", 0.25)]
 PLINTH = T("ext_plinth")
 EXT_TRIM = T("ext_trim", 0.25)
 WALL = T("int_wall")               # painted wall with skirting (216 high)

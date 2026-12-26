@@ -14,6 +14,20 @@ textures/wf_falkenstein/ext_concrete
 	}
 }
 
+textures/wf_falkenstein/ext_siding
+{
+	qer_editorimage textures/wf_falkenstein/ext_siding.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/ext_siding.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/ext_plinth
 {
 	qer_editorimage textures/wf_falkenstein/ext_plinth.tga
@@ -315,6 +329,186 @@ textures/wf_falkenstein/metal_yellow
 	}
 }
 
+textures/wf_falkenstein/metal_red
+{
+	qer_editorimage textures/wf_falkenstein/metal_red.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/metal_red.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_white
+{
+	qer_editorimage textures/wf_falkenstein/frame_white.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_white.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/wc_tile
+{
+	qer_editorimage textures/wf_falkenstein/wc_tile.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/wc_tile.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/wc_floor
+{
+	qer_editorimage textures/wf_falkenstein/wc_floor.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/wc_floor.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/hpl_blue
+{
+	qer_editorimage textures/wf_falkenstein/hpl_blue.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hpl_blue.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/hpl_wood
+{
+	qer_editorimage textures/wf_falkenstein/hpl_wood.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hpl_wood.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/hpl_blue_door
+{
+	qer_editorimage textures/wf_falkenstein/hpl_blue_door.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hpl_blue_door.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/hpl_blue_door_busy
+{
+	qer_editorimage textures/wf_falkenstein/hpl_blue_door_busy.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hpl_blue_door_busy.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/hpl_wood_door
+{
+	qer_editorimage textures/wf_falkenstein/hpl_wood_door.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hpl_wood_door.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/panel_red
+{
+	qer_editorimage textures/wf_falkenstein/panel_red.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/panel_red.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/panel_blue
+{
+	qer_editorimage textures/wf_falkenstein/panel_blue.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/panel_blue.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/panel_cream
+{
+	qer_editorimage textures/wf_falkenstein/panel_cream.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/panel_cream.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/hazard
 {
 	qer_editorimage textures/wf_falkenstein/hazard.tga
@@ -340,6 +534,66 @@ textures/wf_falkenstein/door_metal
 	}
 	{
 		map textures/wf_falkenstein/door_metal.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/door_steel
+{
+	qer_editorimage textures/wf_falkenstein/door_steel.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/door_steel.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/door_steel_win
+{
+	qer_editorimage textures/wf_falkenstein/door_steel_win.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/door_steel_win.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/door_fire
+{
+	qer_editorimage textures/wf_falkenstein/door_fire.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/door_fire.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/door_fire_mirror
+{
+	qer_editorimage textures/wf_falkenstein/door_fire_mirror.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/door_fire_mirror.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -542,6 +796,30 @@ textures/wf_falkenstein/fence
 	}
 }
 
+textures/wf_falkenstein/fence_panel
+{
+	qer_editorimage textures/wf_falkenstein/fence_panel.tga
+	cull disable
+	nopicmip
+	surfaceparm trans
+	surfaceparm alphashadow
+	surfaceparm nomarks
+	surfaceparm nonsolid
+	surfaceparm playerclip
+	{
+		map textures/wf_falkenstein/fence_panel.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+		depthFunc equal
+	}
+}
+
 textures/wf_falkenstein/razorwire
 {
 	qer_editorimage textures/wf_falkenstein/razorwire.tga
@@ -696,13 +974,46 @@ textures/wf_falkenstein/term_done
 	}
 }
 
-textures/wf_falkenstein/mon_status
+textures/wf_falkenstein/mon_site
 {
-	qer_editorimage textures/wf_falkenstein/mon_status.tga
+	qer_editorimage textures/wf_falkenstein/mon_site.tga
 	surfaceparm nolightmap
 	surfaceparm nomarks
 	{
-		map textures/wf_falkenstein/mon_status.tga
+		map textures/wf_falkenstein/mon_site.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/mon_alarm
+{
+	qer_editorimage textures/wf_falkenstein/mon_alarm.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/mon_alarm.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/mon_nosignal
+{
+	qer_editorimage textures/wf_falkenstein/mon_nosignal.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/mon_nosignal.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/mon_net
+{
+	qer_editorimage textures/wf_falkenstein/mon_net.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/mon_net.tga
 		rgbGen identity
 	}
 }
@@ -1022,6 +1333,32 @@ textures/wf_falkenstein/terrain_0to3
 	}
 }
 
+textures/wf_falkenstein/terrain_0to4
+{
+	q3map_lightmapMergable
+	q3map_lightmapAxis z
+	q3map_lightmapSampleSize 48
+	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
+	q3map_shadeAngle 70
+	surfaceparm grasssteps
+	surfaceparm landmine
+	{
+		map textures/wf_falkenstein/grass.tga
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/path.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen identity
+		alphaGen vertex
+	}
+	{
+		lightmap $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/terrain_1
 {
 	q3map_lightmapMergable
@@ -1094,6 +1431,32 @@ textures/wf_falkenstein/terrain_1to3
 	}
 }
 
+textures/wf_falkenstein/terrain_1to4
+{
+	q3map_lightmapMergable
+	q3map_lightmapAxis z
+	q3map_lightmapSampleSize 48
+	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
+	q3map_shadeAngle 70
+	surfaceparm gravelsteps
+	surfaceparm landmine
+	{
+		map textures/wf_falkenstein/asphalt.tga
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/path.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen identity
+		alphaGen vertex
+	}
+	{
+		lightmap $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/terrain_2
 {
 	q3map_lightmapMergable
@@ -1140,6 +1503,32 @@ textures/wf_falkenstein/terrain_2to3
 	}
 }
 
+textures/wf_falkenstein/terrain_2to4
+{
+	q3map_lightmapMergable
+	q3map_lightmapAxis z
+	q3map_lightmapSampleSize 48
+	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
+	q3map_shadeAngle 70
+	surfaceparm gravelsteps
+	surfaceparm landmine
+	{
+		map textures/wf_falkenstein/rock.tga
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/path.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen identity
+		alphaGen vertex
+	}
+	{
+		lightmap $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/terrain_3
 {
 	q3map_lightmapMergable
@@ -1160,6 +1549,52 @@ textures/wf_falkenstein/terrain_3
 	}
 }
 
+textures/wf_falkenstein/terrain_3to4
+{
+	q3map_lightmapMergable
+	q3map_lightmapAxis z
+	q3map_lightmapSampleSize 48
+	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
+	q3map_shadeAngle 70
+	surfaceparm grasssteps
+	surfaceparm landmine
+	{
+		map textures/wf_falkenstein/dirt.tga
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/path.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
+		rgbGen identity
+		alphaGen vertex
+	}
+	{
+		lightmap $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/terrain_4
+{
+	q3map_lightmapMergable
+	q3map_lightmapAxis z
+	q3map_lightmapSampleSize 48
+	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
+	q3map_shadeAngle 70
+	surfaceparm gravelsteps
+	surfaceparm landmine
+	{
+		map textures/wf_falkenstein/path.tga
+		rgbGen identity
+	}
+	{
+		lightmap $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/sky
 {
 	qer_editorimage textures/wf_falkenstein/sky_clouds.tga
@@ -1167,8 +1602,8 @@ textures/wf_falkenstein/sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm nodlight
-	q3map_sunExt 0.55 0.68 1 34 215 52 3 12
-	q3map_skyLight 26 3
+	q3map_sunExt 0.5 0.64 1 20 215 52 3 12
+	q3map_skyLight 15 3
 	skyparms - 512 -
 	{
 		fog off
@@ -1193,7 +1628,7 @@ textures/wf_falkenstein/fog
 	surfaceparm nonsolid
 	surfaceparm trans
 	surfaceparm fog
-	fogparms ( 0.05 0.06 0.085 ) 9500
+	fogparms ( 0.05 0.06 0.08 ) 5200
 }
 
 models/mapobjects/wf_falkenstein/rack_a
@@ -1256,6 +1691,217 @@ models/mapobjects/wf_falkenstein/logo_sign
 		map models/mapobjects/wf_falkenstein/logo_sign_glow.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/logo_letters
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/logo_sign.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/logo_sign.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/logo_tag
+{
+	qer_editorimage textures/wf_falkenstein/logo_tag.tga
+	surfaceparm trans
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/logo_tag.tga
+		blendFunc blend
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/logo_halo
+{
+	qer_editorimage textures/wf_falkenstein/logo_halo.tga
+	surfaceparm trans
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/logo_halo.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave noise 0.92 0.08 0 4
+	}
+}
+
+models/mapobjects/wf_falkenstein/yard2
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/yard2.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/yard2.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/yard2_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/yard3
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/yard3.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/yard3.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/dctech_a
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/dctech_a.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/dctech_a.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/dctech_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/dctech_b
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/dctech_b.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/dctech_b.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/dctech_b_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/parts
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/parts.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/parts.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/fence
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/fence.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/fence.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/climate
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/climate.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/climate.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/climate_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/turnstile
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/turnstile.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/turnstile.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/turnstile.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.2 0.2 0.2 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/workshop
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/workshop.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/workshop.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/workshop_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/crate_transport
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/crate_transport.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/crate_transport.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/crate_transport_ent
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/crate_transport.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/crate_transport.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/crate_transport.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.12 0.12 0.12 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/tech_ent
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/tech_b.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/tech_b.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/tech_b.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.12 0.12 0.12 )
 	}
 }
 
@@ -1409,6 +2055,39 @@ models/mapobjects/wf_falkenstein/tapes
 	}
 }
 
+models/mapobjects/wf_falkenstein/washroom
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/washroom.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/washroom.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/roof_ac
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/roof_ac.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/roof_ac.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/ac_cassette
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/ac_cassette.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/ac_cassette.tga
+		rgbGen vertex
+	}
+}
+
 models/mapobjects/wf_falkenstein/bark
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/bark.tga
@@ -1480,6 +2159,51 @@ models/mapobjects/wf_falkenstein/tech_a
 	}
 }
 
+models/mapobjects/wf_falkenstein/nato_wire
+{
+	q3map_bounceScale 0
+	cull disable
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/nato_wire.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen vertex
+	}
+}
+
+
+models/mapobjects/wf_falkenstein/treestand
+{
+	q3map_bounceScale 0
+	cull disable
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/treestand.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen vertex
+	}
+}
+
+
+models/mapobjects/wf_falkenstein/washroom_mirror
+{
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/washroom_mirror.tga
+		tcGen environment
+		rgbGen vertex
+	}
+}
+
+
 models/mapobjects/wf_falkenstein/foliage
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/foliage.tga
@@ -1497,6 +2221,49 @@ models/mapobjects/wf_falkenstein/foliage
 		rgbGen vertex
 	}
 }
+
+models/mapobjects/wf_falkenstein/water_run
+{
+	cull disable
+	surfaceparm nonsolid
+	surfaceparm trans
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/water_run.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+		tcMod scroll 0.15 1.6
+	}
+}
+
+
+models/mapobjects/wf_falkenstein/author
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/author.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/author.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/author_hair
+{
+	q3map_bounceScale 0
+	cull disable
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/author_hair.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen vertex
+	}
+}
+
 
 textures/wf_falkenstein/poster_1
 {

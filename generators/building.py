@@ -39,13 +39,22 @@ def shell():
         # below ground: concrete both sides; above: facade outside, paint inside
         res += wall(axis, at, O, u0, u1, lo, -16, {out_key: CAULK, in_key: CONC, "*": CONC}, below)
         res += wall(axis, at, O, u0, u1, -16, Z[0] - 16, {out_key: PLINTH, in_key: CONC, "*": PLINTH})
-        res += wall(axis, at, O, u0, u1, Z[0] - 16, Z[3] - 16, {out_key: EXT, in_key: WALL, "*": EXT_TRIM}, ops)
+        res += wall(axis, at, O, u0, u1, Z[0] - 16, Z[3] - 16, {out_key: SIDING, in_key: WALL, "*": EXT_TRIM}, ops)
         res += wall(axis, at, O, u0, u1, Z[3] - 16, hi, {out_key: EXT_TRIM, in_key: EXT_TRIM, "t": EXT_TRIM, "*": EXT_TRIM})
         return res
     out += side("y", 0, 0, H, west, "w", "e")
     out += side("y", W - O, 0, H, east, "e", "w")
     out += side("x", 0, O, W - O, south, "s", "n", south_basement)
     out += side("x", H - O, O, W - O, [], "n", "s")
+    # metal coping on the parapet and rain pipes at the corners
+    for a, b, c, d in ((-6, -6, W + 6, 0), (-6, H, W + 6, H + 6), (-6, 0, 0, H), (W, 0, W + 6, H)):
+        out.append(box(a, b, hi - 10, c, d, hi + 2, METAL_L, True))
+    for x, y in ((W, 40), (W, H - 48), (32, -8), (W - 48, -8), (-8, 40), (-8, H - 48), (32, H), (W - 48, H)):
+        out.append(box(x, y, Z[0] - 90, x + 8, y + 8, hi - 10, METAL_L, True))
+        for z in (Z[0] + 40, Z[1] + 40, Z[2] + 40):
+            out.append(box(x - 1, y - 1, z, x + 9, y + 9, z + 4, METAL, True))
+    # the pipe by the turnstile can be climbed; "pipe_block" (gameplay.py) keeps it closed until the mantrap is open
+    out.append(box(W - 58, H, 0, W - 30, H + 12, hi + 8, "common/ladder", True))
     return out
 
 
@@ -158,6 +167,8 @@ def level_p1():
     w("y", 464, Y0, BY0, [(600, 696)])
     w("x", STAIR_N[1] - I, X0, 336)
     w("x", STAIR_S[3], X0, 336)
+    import washroom
+    o += washroom.walls()
     # offices | canteen | break room
     w("y", 864, Y0, BY0 - I, [(560, 656), (150, 246)])
     w("x", 464, 880, X1, [(1000, 1096)])
@@ -175,7 +186,7 @@ def fire_escape():
     for y in (984, 1104):
         o.append(hull([(-104, y, z - 8), (-104, y + 8, z - 8), (-92, y, z - 8), (-92, y + 8, z - 8),
                        (0, y, z - 112), (0, y + 8, z - 112), (0, y, z - 96), (0, y + 8, z - 96)], METAL, True))
-    o += ladder("x", -12, 1048 - 80, z, Z[3] + 40, face=-1)
+    o += ladder("x", -12, 1048 - 80, z, Z[3] + 48, face=-1)
     return o
 
 
@@ -243,7 +254,7 @@ RACKS = [
     ("nw_wall", 32, 1240, 176, 2016), ("n_wall", 176, 1936, 800, 2016),
     ("w3", 800, 656, 856, 2016), ("sw_wall", 32, 544, 88, 912), ("s_mid", 32, 480, 968, 544),
     ("sw_block", 32, 32, 176, 480), ("s_wall", 176, 32, 1376, 96),
-    ("e_wall_n", 1304, 1016, 1376, 2016), ("e_wall_s", 1248, 368, 1376, 1016), ("n_vault", 856, 1920, 1304, 2016),
+    ("e_wall_n", 1304, 1592, 1376, 2016), ("e_wall_s", 1248, 368, 1376, 424), ("n_vault", 856, 1920, 1304, 2016),
     ("island_w", 296, 208, 592, 368), ("island_e", 832, 224, 1248, 368), ("island_e2", 1248, 320, 1376, 368),
 ]
 # Hollow blocks: hall of fame, axis assembly room, museum inside the double rack, vault, obj 2.
@@ -254,6 +265,11 @@ VAULT = (856, 1592, 1304, 1920)
 OBJ2 = (592, 208, 832, 368)
 GAP = (608, 672)                              # service gap through the rack wall s_mid
 GATE_A = (1096, 96, 1112, 208)                # by the stairs to -2
+# Hot aisle behind the east racks: stairs from the axis spawn room on -2, exit in front of the vault.
+HOT = (1292, 424, 1376, 1592)
+HOT_STAIR = 400                               # y of the first step on -2, 18 steps of 16
+HOT_HOLE = (1292, 456, 1376, 688)
+HOT_EXIT = (1496, 1576)
 GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
 
 
@@ -304,7 +320,7 @@ def room(x0, y0, x1, y1, z, t, inner, kind, ops=None, th=16):
 def level_m1():
     z, t = Z[-1], Z[-1] + L.CLEAR
     stair2 = (1120, 96, 1376, 320)
-    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_R, "b": CEIL_C, "*": CONC}, [stair2])
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_R, "b": CEIL_C, "*": CONC}, [stair2, HOT_HOLE])
     for n, a, b, c, d in RACKS:
         if n == "s_mid":
             o += rack_block(a, b, GAP[0], d, z, t) + rack_block(GAP[1], b, c, d, z, t)
@@ -330,6 +346,14 @@ def level_m1():
     o += room(*MUSEUM, z, t, CONC, "front", {"e": [(700, 764, z, z + 96)]})
     o += room(*VAULT, z, t, WALL_W, "front", {"s": [(1040, 1136, z, z + D)]})
     o += room(*OBJ2, z, t, CONC, "rear", {"s": [(664, 760, z, z + D)]})
+    # one row of racks between the cold aisle and the hot aisle, with the exit
+    for a, b in ((HOT[1], HOT_EXIT[0]), (HOT_EXIT[1], HOT[3])):
+        o += [box(HOT[0] - RACK_D, a, z, HOT[0], b, z + RACK_H, METAL), box(HOT[0] - RACK_D, a, z + RACK_H, HOT[0], b, t, BULK)]
+    RACK_FACES.extend([("w", HOT[0] - RACK_D, HOT[1], HOT_EXIT[0] - 4, "front"), ("e", HOT[0], HOT_HOLE[3] + 8, HOT_EXIT[0] - 4, "rear")])
+    o.append(box(HOT[0] - RACK_D, HOT_EXIT[0], z + D, HOT[0], HOT_EXIT[1], t, HAZARD))
+    for i in range(18):
+        y = HOT_STAIR + 16 * i
+        o.append(box(HOT[0], y, Z[-2], HOT[2], y + 16, Z[-2] + 12 * (i + 1), {"t": STEP, "*": CONC}, True))
     # gate portals
     for (a, b, c, d) in (GATE_A, GATE_B):
         o.append(box(a, b, z + D, c, d, t, HAZARD))
@@ -346,19 +370,21 @@ def level_m1():
     o.append(box(1120, 320, z2, X1, 328, z - 16, CONC, True))
     o += rail(1112, 224, 1120, 320, z)
     # the rack island continues above the return flight
-    o += [box(1112, 216, z - 16, 1264, 224, t, CONC)]
+    o += [box(1112, 216, z, 1264, 224, t, CONC), box(1120, 216, z - 16, 1264, 224, z, CONC)]
     return o
 
 
 # --- basement -2 (free design): axis spawn, plant room ---------------------------
+BATTERY_DOOR = (200, 296)
+
+
 def level_m2():
     z, t = Z[-2], Z[-2] + L.CLEAR
     o = [box(X0, Y0, z - 16, X1, 1000, z, {"t": FLOOR_C, "*": CONC})]
     w = lambda ax, at, u0, u1, ops=(), tex=CONC, th=I: o.extend(wall(ax, at, th, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
     w("x", 976, X0, X1)
     w("y", 464, Y0, 976, [(208, 320), (440, 536)])            # plant room | corridor, spawn
-    w("x", 560, X0, 464)
-    o.append(box(X0, 576, z, 464, 976, t, CONC))              # unused rock
+    w("x", 560, X0, 464, [BATTERY_DOOR])                      # plant room | battery room of the UPS
     w("x", 328, 480, X1, [(640, 736), (1000, 1096)])           # corridor | spawn room
     w("x", 184, 480, 1120, [(760, 856)])                      # corridor | store
     w("y", 1104, Y0, 184)

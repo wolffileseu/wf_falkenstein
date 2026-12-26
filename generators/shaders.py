@@ -22,13 +22,13 @@ def lit(name, *parms, img=None, extra=()):
        *stage(img, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *extra)
 
 
-for n in ("ext_concrete", "ext_plinth", "ext_trim", "int_wall", "int_white", "int_concrete", "floor_tile", "floor_lino",
+for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "int_white", "int_concrete", "floor_tile", "floor_lino",
           "floor_concrete", "ceil_panel", "ceil_concrete", "stair_step", "pyramid_tile", "yard_concrete", "asphalt"):
     lit(n)
 lit("floor_carpet", "carpetsteps")
 lit("roof_felt", "roofsteps")
 lit("rock", "gravelsteps")
-for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "hazard", "door_metal", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
+for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "metal_red", "frame_white", "wc_tile", "wc_floor", "hpl_blue", "hpl_wood", "hpl_blue_door", "hpl_blue_door_busy", "hpl_wood_door", "panel_red", "panel_blue", "panel_cream", "hazard", "door_metal", "door_steel", "door_steel_win", "door_fire", "door_fire_mirror", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
           "reader_hacked", "bypass_box", "sign_village"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
@@ -37,6 +37,7 @@ for n in ("door_wood", "wood_plank"):
 # alpha tested
 for n, parms in (("metal_grate", ("metalsteps", "trans", "alphashadow", "nomarks")),
                  ("fence", ("trans", "alphashadow", "nomarks", "nonsolid", "playerclip")),
+                 ("fence_panel", ("trans", "alphashadow", "nomarks", "nonsolid", "playerclip")),
                  ("razorwire", ("trans", "nomarks", "nonsolid", "playerclip"))):
     sh(n, f"qer_editorimage {B}{n}.tga", "cull disable", "nomipmaps" if n == "razorwire" else "nopicmip",
        *[f"surfaceparm {p}" for p in parms],
@@ -55,7 +56,7 @@ def lcd(name, *frames, fps=2):
 lcd("terminal", "terminal", "terminal_b", fps=1.5)
 for n in range(6):
     lcd(f"term_p{n}", f"term_p{n}", *(f"term_p{n}_{t}" for t in (1, 2, 3)), fps=3)
-for n in ("village_view", "term_done", "mon_status", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4"):
+for n in ("village_view", "term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4"):
     lcd(n, n)
 # live picture (portal view of a misc_portal_camera); fades to static noise with distance
 sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm nolightmap", "surfaceparm nomarks",
@@ -71,22 +72,22 @@ for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 90
 sh("terrain", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
 base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48",
         "q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )", "q3map_shadeAngle 70"]
-IMG = ("grass", "asphalt", "rock", "dirt")
-STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps")
-for i in range(4):
+IMG = ("grass", "asphalt", "rock", "dirt", "path")
+STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps", "gravelsteps")
+for i in range(5):
     sh(f"terrain_{i}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
        "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
-    for j in range(i + 1, 4):
+    for j in range(i + 1, 5):
         sh(f"terrain_{i}to{j}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
            *stage(IMG[j], "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen identity", "alphaGen vertex"),
            "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
 
 # night sky with moonlight from the south-west, two cloud layers
 sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm noimpact", "surfaceparm nolightmap", "surfaceparm nodlight",
-   "q3map_sunExt 0.55 0.68 1 34 215 52 3 12", "q3map_skyLight 26 3", "skyparms - 512 -",
+   "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 15 3", "skyparms - 512 -",
    "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
    "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
-sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.05 0.06 0.085 ) 9500")
+sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.05 0.06 0.08 ) 5200")
 
 # models baked into the map are lit per vertex, moving ones by the light grid
 MODEL = "models/mapobjects/wf_falkenstein/"
@@ -108,6 +109,22 @@ for n in ("rack_a", "rack_b"):                      # every LED has its own blin
 out.append(f"{MODEL}rack_glass\n{{\n\tqer_editorimage {MODEL}rack_glass.tga\n\tq3map_bounceScale 0\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n"
            f"\t{{\n\t\tmap {MODEL}rack_glass.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identityLighting\n\t}}\n}}")
 model("logo_sign", glow="logo_sign_glow")
+# facade: the shaded lettering of the original logo, self-lit without any addition that would wash it out
+out.append(f"{MODEL}logo_letters\n{{\n\tqer_editorimage {MODEL}logo_sign.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}logo_sign.tga\n\t\trgbGen identity\n\t}}\n}}")
+sh("logo_tag", f"qer_editorimage {B}logo_tag.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_tag", "blendFunc blend", "rgbGen identity"))
+sh("logo_halo", f"qer_editorimage {B}logo_halo.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_halo", "blendFunc GL_ONE GL_ONE", "rgbGen wave noise 0.92 0.08 0 4"))
+model("yard2", glow="yard2_glow")
+model("yard3")
+model("dctech_a", glow="dctech_glow")
+model("dctech_b", glow="dctech_b_glow")
+model("parts")
+model("fence")
+model("climate", glow="climate_glow")
+model("turnstile", moving=True, ambient=0.2)
+model("workshop", glow="workshop_glow")
+model("crate_transport")
+model("crate_transport_ent", "crate_transport", moving=True, ambient=0.12)
+model("tech_ent", "tech_b", moving=True, ambient=0.12)
 model("retro_pc")
 model("siren_mast", glow="siren_mast_glow", wave="square 0.5 0.5 0 0.5")
 model("furniture_a")
@@ -116,11 +133,21 @@ model("vending_a", glow="vending_a_glow")
 model("vending_b", glow="vending_b_glow")
 for n in ("plaque_gold", "plaque_silver", "plaque_bronze", "tapes"):
     model(n, moving=True, ambient=0.45)
-for n in ("bark", "boulder", "forklift", "old_racks", "tech_b"):
+for n in ("washroom", "roof_ac", "ac_cassette", "bark", "boulder", "forklift", "old_racks", "tech_b"):
     model(n)
 model("tech_a", glow="tech_glow")
+out.append(f"{MODEL}nato_wire\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
+           f"\t{{\n\t\tmap {MODEL}nato_wire.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
+out.append(f"{MODEL}treestand\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
+           f"\t{{\n\t\tmap {MODEL}treestand.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
+out.append(f"{MODEL}washroom_mirror\n{{\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}washroom_mirror.tga\n\t\ttcGen environment\n\t\trgbGen vertex\n\t}}\n}}\n")
 out.append(f"{MODEL}foliage\n{{\n\tqer_editorimage {MODEL}foliage.tga\n\tq3map_bounceScale 0\n\tcull disable\n\tnocompress\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
            f"\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}foliage.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}")
+out.append(f"{MODEL}water_run\n{{\n\tcull disable\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}water_run.tga\n"
+           f"\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t\ttcMod scroll 0.15 1.6\n\t}}\n}}\n")
+model("author")
+out.append(f"{MODEL}author_hair\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
+           f"\t{{\n\t\tmap {MODEL}author_hair.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
 for n in range(1, 9):
     lit(f"poster_{n}")
 model("sat_dish", glow="sat_dish_glow", wave="square 0.5 0.5 0 0.7", moving=True, ambient=0.4)

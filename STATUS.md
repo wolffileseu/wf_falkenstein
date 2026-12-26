@@ -84,6 +84,26 @@ Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
 - Noch nicht im Bild geprüft: Beam, Schüsselbewegung, Tafeln auf der Ladefläche, zerstörte Modelle. Sirenen nicht gehört (Tests laufen ohne Ton). Bildrate nicht gemessen.
 - Offen: feinere Wand- und Bodentexturen, Lichtstimmung je Zone, Paketgröße (48 MB, vor allem unkomprimierte Modelltexturen), Lichtberechnung dauert rund 5 Minuten.
 
+### Runde a06 (Rückmeldungen und Wünsche des Autors, 25./26.12.2026, Testversion a06)
+- Ablauf: Der Tresor öffnet erst, wenn Kontrollraum **und** Stromverteilung erledigt sind. "NOC" heißt in der Map jetzt "Control Room".
+- Warmgang hinter den Racks auf -1: Abkürzung nur für die Verteidiger, vom Spawn auf -2 bis vor den Tresor in rund 7 statt 13 Sekunden (Laufzeit aus dem Navcheck).
+- Hinterer Zaun: ein Drehkreuz statt des Zaunfelds, sprengbar durch Covert Ops. Heller Pfad durch die Wiese dorthin.
+- Regenrohr neben dem Drehkreuz ist kletterbar bis aufs Dach. Ein unsichtbarer Clip sperrt es, bis die Schleuse offen ist, sonst wäre der Uplink ohne die Vorstufen erreichbar.
+- Drei Bäume mit Hochsitz auf Lichtungen (`STANDS` in `generators/nature.py`), gewählt nach freier Sicht auf Hof und Straßen und ohne Sicht auf die Spawns.
+- Technik als zusammenhängendes System: Batterien, Sicherungskasten, Trasse, USV, Stromverteilung; CO2-Flaschen, Rohrnetz, Düsen; Dachgeräte, Leitungen, Deckenkassetten in den Kaltgängen. Büros haben Splitgeräte. Jeder Kabelabgang endet an einem Gerät (`RUNS` in `generators/dctech.py`).
+- Maßstab für Geräte: 1 Unit = 2,5 cm.
+- Fassade: waagerechte Metallverkleidung, weiße Fensterrahmen mit farbigen Feldern, Regenrohre, Attikablech.
+- Leere Räume (Empfang, hintere Halle, mittlere Flure, Vorplatz +1, Ring auf +2, Spawn -2): Entwurf liegt in `generators/rooms.py`, abgeschaltet mit `EMPTY_ROOMS = False`. Der Autor hat eigene Ideen dafür.
+- Toiletten für Frauen und Männer im Westflur auf +1 (`generators/washroom.py`), nach Referenzbildern des Autors. Spülungen, Wasserhähne und Urinale laufen mit der Benutzen-Taste (`func_invisible_user`, wie in Battery und Fueldump), Geräusche aus `generators/sound_wc.py`.
+- Easter Egg: Der Autor sitzt als Spielfigur in der hinteren Herrenkabine und am alten Computer in der Hall of Fame (ausdrücklicher Wunsch des Autors). Modell und Textur sind komplett modelliert und gemalt (`blender/author*.py`); seine Fotos waren nur Vorlage und liegen nicht im Repository.
+- Tafeln und Poster hängen auf Augenhöhe (Mitte 64 Units). Vier Poster in N2 und S2 steckten in der Wand, der Treppenkopf nach -1 war unbeleuchtet: beides behoben.
+- Paketgröße: `tools/pack.py` speichert undurchsichtige Texturen als JPG (rund 35 statt 83 MB).
+
+#### Sichtbarkeit und Bildrate
+- Bisher gab es weder Hints noch Areaportals. Neu in `generators/vis.py`: Hint-Ebenen an den vier Gebäudefluchten und über dem Dach, Areaportals in neun Türen. Türen, die das Script unsichtbar schaltet, bekommen keins, weil es sonst geschlossen bliebe.
+- Volles VIS dauert rund 40 Sekunden und läuft jetzt auch im Vorschau-Build. `tools/viscount.py` zeigt je Kamera, was VIS für sichtbar hält, `tools/perf.py` misst die gezeichneten Dreiecke.
+- Mittel über 74 Kameras: 107.000 auf 81.000 Dreiecke, obwohl neue Modelle dazukamen. Drinnen stark besser, im Freien weiter bis 330.000. Dagegen: einfache Bäume an den fernen Hängen.
+
 ## Offene Fragen an den Autor
 1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?
 2. Das Rechteck südlich des Gebäudes in Skizze 01 ist als Nebengebäude (Generatorhaus mit Tunnel) gebaut. Richtig?
@@ -92,4 +112,5 @@ Grundlage: 15 Screenshots mit Koordinaten zu a02 sowie die Hinweise danach.
 5. Ist das Feld "AXIS" auf -1 ein begehbarer Raum (gebaut als Sammelraum) oder massiver Rack-Block?
 6. Kompasskarte je Etage? Die Engine kann das, zeigt dann aber nur Symbole und Spawn-Flaggen der eigenen Etage, auch im Limbo-Menü. Bis zur Antwort: eine Karte für alles, dazu Etagenpläne an den Treppenhauswänden (M3).
 7. Welche Levelshots und Texte sollen auf die Poster und in die Hall-of-Fame-Tafeln?
-8. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.
+8. Ideen für die elf leeren Räume (Liste mit Bildern und Grundrissen hat der Autor bekommen).
+9. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.

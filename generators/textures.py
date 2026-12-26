@@ -91,6 +91,115 @@ def ext_concrete():
 
 
 @tex
+def ext_siding():
+    """Horizontal metal cladding: eight boards, 16 units each, with a shadow gap and staggered butt joints."""
+    h = 512
+    i = mul(flat(h, h, "#64788f"), 1 + 0.05 * noise(h, h, 1.6, 301) + 0.04 * noise(h, h, 0.3, 302))
+    yy = np.arange(h) % 64
+    shade = np.where(yy < 5, 0.3, np.where(yy < 9, 1.35, 1.04 - 0.12 * yy / 64))
+    i = mul(i, np.repeat(shade[:, None], h, 1))
+    tint = np.random.default_rng(303).uniform(0.94, 1.06, 16)
+    m = np.ones((h, h))
+    for b in range(8):
+        x = (b * 197) % 512
+        m[b * 64 + 4:b * 64 + 64] *= tint[b]
+        m[b * 64 + 4:b * 64 + 64, x:x + 2] *= 0.55
+        for q in (x + 10, x - 10):
+            m[b * 64 + 30:b * 64 + 34, q % 512:q % 512 + 4] *= 0.7
+    return mul(mul(i, m), dirt_down(h, h, 304, 0.16))
+
+
+@tex
+def frame_white():
+    return metal("#b9bdc0", 310)
+
+
+@tex
+def panel_red():
+    return metal("#a81814", 311)
+
+
+@tex
+def panel_blue():
+    return metal("#7f94a8", 312)
+
+
+@tex
+def panel_cream():
+    return metal("#b3a67c", 313)
+
+
+@tex
+def wc_tile():
+    """Wall tiles 60 x 30 cm (24 x 12 units), light grey glaze, half offset."""
+    w, h = 384, 384
+    i = mul(flat(w, h, "#c3c8c8"), 1 + 0.02 * noise(w, h, 1.6, 320))
+    m = np.ones((h, w))
+    rng = np.random.default_rng(321)
+    for r in range(8):
+        for c in range(4):
+            x = (c * 96 + (r % 2) * 48) % w
+            m[r * 48:r * 48 + 48, x:x + 96] *= rng.uniform(0.95, 1.03)
+            if x + 96 > w:
+                m[r * 48:r * 48 + 48, :x + 96 - w] *= rng.uniform(0.95, 1.03)
+            m[r * 48:r * 48 + 48, x:x + 2] = 0.62
+        m[r * 48:r * 48 + 2, :] = 0.62
+        m[r * 48 + 2:r * 48 + 4, :] *= 1.1
+    return mul(i, m)
+
+
+@tex
+def wc_floor():
+    i = concrete(512, 512, "#4c5054", 322, 0.1, 0.03)
+    m = np.kron(1 + 0.05 * np.random.default_rng(323).normal(size=(4, 4)), np.ones((128, 128)))
+    return mul(mul(i, m), lines(512, 512, range(0, 512, 128), range(0, 512, 128), 2, 0.4, 0.05))
+
+
+@tex
+def hpl_blue():
+    return mul(flat(256, 256, "#24405f"), 1 + 0.03 * noise(256, 256, 0.6, 324) + 0.04 * noise(256, 256, 1.8, 325))
+
+
+@tex
+def hpl_wood():
+    n = noise(256, 256, 1.1, 326)
+    yy, xx = np.mgrid[0:256, 0:256]
+    grain = np.sin((xx + 9 * noise(256, 256, 2.0, 327)) * 2 * np.pi / 16) * 0.05 + 0.06 * np.repeat(noise(256, 256, 0.4, 328)[:1], 256, 0)
+    return mul(flat(256, 256, "#8a6a47"), 1 + grain + 0.04 * n)
+
+
+def cubicle_door(img, free):
+    """Leaf 48 x 73 units with edge, hinges and the occupied / vacant indicator."""
+    i = np.kron(img, np.ones((1, 1, 1)))
+    i = np.concatenate([i, i], 0)
+    m = np.ones((512, 256))
+    m[:4], m[-4:], m[:, :4], m[:, -4:] = 0.55, 0.55, 0.55, 0.55
+    i = mul(i, m)
+    im = Image.fromarray((np.clip(i, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    for y in (70, 420):
+        d.rounded_rectangle((3, y, 22, y + 26), 3, fill="#8d9296", outline="#55595c")
+    d.ellipse((220, 240, 246, 266), fill="#a3a8ab", outline="#5a5e61", width=2)
+    d.pieslice((225, 245, 241, 261), 180, 360, fill="#2c8a45" if free else "#a01c18")
+    return np.asarray(im, float) / 255
+
+
+@tex
+def hpl_blue_door():
+    return cubicle_door(hpl_blue(), True)
+
+
+@tex
+def hpl_blue_door_busy():
+    return cubicle_door(hpl_blue(), False)
+
+
+@tex
+def hpl_wood_door():
+    return cubicle_door(hpl_wood(), True)
+
+
+@tex
 def ext_plinth():
     return mul(mul(concrete(512, 512, "#474d55", 9, 0.16), lines(512, 512, (0,), (0,), 3)), dirt_down(512, 512, 11, 0.35))
 
@@ -229,6 +338,12 @@ def metal_yellow():
 
 
 @tex
+def metal_red():
+    """Pipes of the fire suppression."""
+    return metal("#b01410", 90)
+
+
+@tex
 def hazard():
     yy, xx = np.mgrid[:256, :256]
     s = ((xx + yy) // 64) % 2
@@ -355,6 +470,13 @@ def grass():
 @tex
 def dirt():
     return mul(flat(512, 512, "#4a3d2b"), 1 + 0.35 * noise(512, 512, 1.3, 132) + 0.3 * noise(512, 512, 0.3, 133))
+
+
+@tex
+def path():
+    """Trodden gravel path, clearly lighter than the grass."""
+    a = mul(flat(512, 512, "#8f8368"), 1 + 0.18 * noise(512, 512, 1.5, 231) + 0.22 * noise(512, 512, 0.3, 232))
+    return mul(a, speck(512, 512, 233, 900, 0.45))
 
 
 @tex
@@ -652,19 +774,78 @@ def _label(n, s):
     return lambda: painted(flat(256, 32, "#101418"), f)
 
 
-for _n, _s in enumerate(("MAIN GATE", "EAST YARD", "REAR FENCE", "ROOF UPLINK"), 1):
+for _n, _s in enumerate(("MAIN GATE", "EAST YARD", "TURNSTILE", "ROOF UPLINK"), 1):
     REG[f"cctv_label_{_n}"] = _label(_n, _s)
 
 
 @tex
-def mon_status():
+def mon_site():
+    """Status board, 4 pixels per unit before scaling; the script puts red alarm lamps over the green ones."""
+    im = Image.new("RGB", (480, 320), "#06141c")
+    d = ImageDraw.Draw(im)
+    d.rectangle((4, 4, 475, 315), outline="#2a5060", width=3)
+    text(d, (240, 28), "SITE STATUS", 32, "#a0e0ff")
+    for k, r in enumerate(("MAIN GATE", "TURNSTILE", "CULVERT", "MANTRAP", "CONTROL ROOM", "POWER DISTRIBUTION", "MASTER TAPES", "UPLINK")):
+        text(d, (24, 72 + 32 * k), r, 24, "#c0d8e0", "lm")
+        d.rectangle((340, 62 + 32 * k, 451, 82 + 32 * k), fill="#1c9a48")
+        text(d, (396, 72 + 32 * k), "OK", 20, "#e0ffe8")
+    return np.asarray(im.resize((512, 512), Image.LANCZOS)) / 255.0
+
+
+@tex
+def mon_alarm():
+    im = Image.new("RGB", (256, 64), "#d02818")
+    text(ImageDraw.Draw(im), (128, 32), "ALARM", 48, "#fff0e0")
+    return np.asarray(im) / 255.0
+
+
+@tex
+def mon_nosignal():
+    return painted(flat(256, 256, "#05070a"), lambda d, im: text(d, (128, 128), "NO SIGNAL", 30, "#55606a"))
+
+
+@tex
+def mon_net():
+    """Network load curves."""
+    rng = np.random.default_rng(4)
+
     def f(d, im):
         d.rectangle((3, 3, 252, 188), outline="#2a5060", width=2)
-        text(d, (128, 20), "SITE STATUS", 18, "#a0e0ff")
-        for k, (r, c) in enumerate((("MAIN GATE", "#28e060"), ("REAR FENCE", "#28e060"), ("MANTRAP", "#28e060"), ("TAPE VAULT", "#ff4030"), ("UPLINK", "#ffd040"), ("COOLING", "#28e060"))):
-            text(d, (18, 48 + k * 23), r, 15, "#c0d8e0", "lm")
-            d.rectangle((196, 41 + k * 23, 236, 55 + k * 23), fill=c)
+        text(d, (128, 18), "NETWORK LOAD  24 H", 16, "#a0e0ff")
+        for k in range(5):
+            d.line([(14, 40 + 30 * k), (242, 40 + 30 * k)], fill="#12303c")
+        for c, base in (("#28e060", 120), ("#40a0ff", 90), ("#ffb030", 145)):
+            y = base + np.cumsum(rng.normal(0, 5, 58)) * 0.8
+            y = np.clip(y - np.linspace(0, y[-1] - base, 58), 36, 172)
+            d.line([(14 + 4 * i, float(v)) for i, v in enumerate(y)], fill=c, width=2)
     return painted(flat(256, 192, "#06141c"), f)
+
+
+def _logo():
+    """Logo of the author cropped to the lettering (65, 5, 2845, 705)."""
+    return Image.open(ROOT / "branding/wolffiles_logo_hires.png").convert("RGBA").crop((65, 5, 2845, 705))
+
+
+@tex
+def logo_tag():
+    """Second line of the logo with its own transparency."""
+    im = _logo().crop((1530, 381, 2780, 700))
+    a = np.asarray(im).astype(np.float32) / 255
+    red = np.clip((a[..., 0] - np.maximum(a[..., 1], a[..., 2]) * 0.5) * 3, 0, 1) * a[..., 3]      # without the grey shadow
+    a = np.dstack([np.maximum(a[..., :3], 0.02) , red])
+    a[..., :3][red < 0.02] = (0.8, 0.06, 0.03)
+    return np.asarray(Image.fromarray((a * 255).astype(np.uint8), "RGBA").resize((1024, 256), Image.LANCZOS)) / 255.0
+
+
+@tex
+def logo_halo():
+    """Soft light on the wall behind the letters."""
+    im = _logo().resize((904, 172), Image.LANCZOS)              # 480 x 121 units on a plate of 544 x 180
+    p = Image.new("L", (1024, 256), 0)
+    p.paste(im.getchannel("A"), (60, 42))
+    b = np.asarray(p.filter(ImageFilter.GaussianBlur(14))).astype(np.float32) / 255
+    fade = np.minimum(1, np.minimum.outer(np.minimum(np.arange(256), 255 - np.arange(256)) / 24, np.minimum(np.arange(1024), 1023 - np.arange(1024)) / 24))
+    return (b * fade)[..., None] * np.array([0.55, 0.05, 0.03])
 
 
 @tex

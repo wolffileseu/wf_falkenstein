@@ -16,6 +16,7 @@ game_manager
 		accum 3 set 0
 		accum 5 set 0
 		accum 6 set 0
+		accum 7 set 0
 		accum 4 set 1
 		wm_objective_status 1 1 0
 		wm_objective_status 1 0 0
@@ -42,14 +43,24 @@ game_manager
 		setstate top_wobj invisible
 		disablespeaker cp_allied_sound
 		disablespeaker cp_axis_sound
-		setstate hof_toi invisible
+		setstate hof_toi_1 invisible
+		setstate hof_toi_2 invisible
+		setstate hof_toi_3 invisible
 		setstate truck_toi invisible
 		setstate truck_load invisible
 		setstate plaque_1_mcm invisible
 		setstate plaque_2_mcm invisible
 		setstate plaque_3_mcm invisible
+		setstate st_gate invisible
+		setstate st_fence invisible
+		setstate st_culvert invisible
+		setstate st_mantrap invisible
+		setstate st_noc invisible
+		setstate st_power invisible
+		setstate st_tapes invisible
+		setstate st_uplink invisible
 		wait 3000
-		wm_announce "wf_falkenstein version a05"
+		wm_announce "wf_falkenstein version a06"
 	}
 
 	trigger perimeter_open
@@ -70,6 +81,7 @@ game_manager
 
 	trigger mantrap_open
 	{
+		setstate st_mantrap default
 		wm_objective_status 2 1 1
 		wm_objective_status 2 0 2
 		wm_set_main_objective 3 0
@@ -79,6 +91,7 @@ game_manager
 		setstate sec_n invisible
 		setstate sec_s invisible
 		setstate tunnel_door invisible
+		setstate pipe_block invisible
 		wm_announce "The Mantrap is open! The service tunnel has been unlocked as well."
 	}
 
@@ -86,12 +99,42 @@ game_manager
 	{
 		accum 2 abort_if_equal 1
 		accum 2 set 1
-		alertentity vault_door
+		accum 7 bitset 0
 		wm_axis_respawntime 15
+		trigger game_manager power_next
+		trigger game_manager vault_open
+	}
+
+	trigger power_next
+	{
+		accum 7 abort_if_bitset 1
+		wm_set_main_objective 6 0
+		wm_set_main_objective 6 1
+		wm_announce "The Control Room is ours. Destroy the Power Distribution to unlock the Tape Vault!"
+	}
+
+	trigger power_down
+	{
+		accum 7 bitset 1
+		trigger game_manager noc_next
+		trigger game_manager vault_open
+	}
+
+	trigger noc_next
+	{
+		accum 7 abort_if_bitset 0
+		wm_announce "The Tape Vault is still locked by the Control Room. Capture it!"
+	}
+
+	trigger vault_open
+	{
+		accum 7 abort_if_not_bitset 0
+		accum 7 abort_if_not_bitset 1
+		alertentity vault_door
 		wm_set_main_objective 4 0
 		wm_set_main_objective 4 1
 		wait 2000
-		wm_announce "The NOC has released the Tape Vault door!"
+		wm_announce "Both locks are off: the Tape Vault door is open!"
 	}
 
 	trigger noc_check_lock
@@ -107,6 +150,7 @@ game_manager
 
 	trigger tapes_first
 	{
+		setstate st_tapes default
 		accum 3 abort_if_equal 1
 		accum 3 set 1
 		alertentity top_spawns
@@ -129,6 +173,7 @@ game_manager
 	{
 		accum 6 abort_if_equal 1
 		accum 4 set 0
+		setstate st_uplink default
 		trigger uplink_clock stop
 		wm_announce "The Uplink Terminal has been destroyed! Allied engineers must rebuild it."
 		trigger game_manager interrupted
@@ -145,6 +190,7 @@ game_manager
 	{
 		accum 6 abort_if_equal 1
 		accum 4 set 1
+		setstate st_uplink invisible
 		trigger uplink_clock intact
 		wm_announce "The Uplink Terminal has been rebuilt."
 		accum 5 abort_if_equal 0
@@ -171,7 +217,9 @@ game_manager
 		alertentity hof_door
 		setstate main_gate invisible
 		setstate main_gate_toi invisible
-		setstate hof_toi default
+		setstate hof_toi_1 default
+		setstate hof_toi_2 default
+		setstate hof_toi_3 default
 		setstate truck_toi default
 		setstate truck_load default
 		setstate plaque_1_mcm default
@@ -428,8 +476,6 @@ siren
 	trigger howl
 	{
 		alertentity siren_sound
-		wait 49500
-		alertentity siren_sound
 	}
 }
 
@@ -521,6 +567,7 @@ main_gate
 	death
 	{
 		wm_announce "The Main Gate has been destroyed!"
+		setstate st_gate default
 		trigger game_manager perimeter_open
 	}
 }
@@ -531,12 +578,442 @@ rear_fence
 	{
 		wait 200
 		constructible_class 2
+		setstate rear_wreck invisible
 	}
 
 	death
 	{
-		wm_announce "The Rear Fence has been breached!"
+		wm_announce "The Rear Turnstile has been blown up!"
+		setstate rear_wreck default
+		setstate st_fence default
 		trigger game_manager perimeter_open
+	}
+}
+
+pipe_block
+{
+	spawn
+	{
+	}
+}
+
+wc_use0
+{
+	activate axis
+	{
+		trigger wc_water0 run
+	}
+
+	activate allies
+	{
+		trigger wc_water0 run
+	}
+}
+
+wc_water0
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water0 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water0 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water0 invisible
+	}
+}
+
+wc_use1
+{
+	activate axis
+	{
+		trigger wc_water1 run
+	}
+
+	activate allies
+	{
+		trigger wc_water1 run
+	}
+}
+
+wc_water1
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water1 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water1 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water1 invisible
+	}
+}
+
+wc_use2
+{
+	activate axis
+	{
+		trigger wc_water2 run
+	}
+
+	activate allies
+	{
+		trigger wc_water2 run
+	}
+}
+
+wc_water2
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water2 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water2 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water2 invisible
+	}
+}
+
+wc_use3
+{
+	activate axis
+	{
+		trigger wc_water3 run
+	}
+
+	activate allies
+	{
+		trigger wc_water3 run
+	}
+}
+
+wc_water3
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water3 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water3 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water3 invisible
+	}
+}
+
+wc_use4
+{
+	activate axis
+	{
+		trigger wc_water4 run
+	}
+
+	activate allies
+	{
+		trigger wc_water4 run
+	}
+}
+
+wc_water4
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water4 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water4 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water4 invisible
+	}
+}
+
+wc_use5
+{
+	activate axis
+	{
+		trigger wc_water5 run
+	}
+
+	activate allies
+	{
+		trigger wc_water5 run
+	}
+}
+
+wc_water5
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water5 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water5 default
+		playsound sound/wf_falkenstein/flush.wav volume 90
+		wait 4000
+		setstate wc_water5 invisible
+	}
+}
+
+wc_use6
+{
+	activate axis
+	{
+		trigger wc_water6 run
+	}
+
+	activate allies
+	{
+		trigger wc_water6 run
+	}
+}
+
+wc_water6
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water6 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water6 default
+		playsound sound/wf_falkenstein/urinal.wav volume 90
+		wait 4000
+		setstate wc_water6 invisible
+	}
+}
+
+wc_use7
+{
+	activate axis
+	{
+		trigger wc_water7 run
+	}
+
+	activate allies
+	{
+		trigger wc_water7 run
+	}
+}
+
+wc_water7
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water7 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water7 default
+		playsound sound/wf_falkenstein/urinal.wav volume 90
+		wait 4000
+		setstate wc_water7 invisible
+	}
+}
+
+wc_use8
+{
+	activate axis
+	{
+		trigger wc_water8 run
+	}
+
+	activate allies
+	{
+		trigger wc_water8 run
+	}
+}
+
+wc_water8
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water8 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water8 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water8 invisible
+	}
+}
+
+wc_use9
+{
+	activate axis
+	{
+		trigger wc_water9 run
+	}
+
+	activate allies
+	{
+		trigger wc_water9 run
+	}
+}
+
+wc_water9
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water9 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water9 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water9 invisible
+	}
+}
+
+wc_use10
+{
+	activate axis
+	{
+		trigger wc_water10 run
+	}
+
+	activate allies
+	{
+		trigger wc_water10 run
+	}
+}
+
+wc_water10
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water10 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water10 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water10 invisible
+	}
+}
+
+wc_use11
+{
+	activate axis
+	{
+		trigger wc_water11 run
+	}
+
+	activate allies
+	{
+		trigger wc_water11 run
+	}
+}
+
+wc_water11
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water11 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water11 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water11 invisible
+	}
+}
+
+wc_use12
+{
+	activate axis
+	{
+		trigger wc_water12 run
+	}
+
+	activate allies
+	{
+		trigger wc_water12 run
+	}
+}
+
+wc_water12
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water12 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water12 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water12 invisible
+	}
+}
+
+wc_use13
+{
+	activate axis
+	{
+		trigger wc_water13 run
+	}
+
+	activate allies
+	{
+		trigger wc_water13 run
+	}
+}
+
+wc_water13
+{
+	spawn
+	{
+		wait 50
+		setstate wc_water13 invisible
+	}
+
+	trigger run
+	{
+		setstate wc_water13 default
+		playsound sound/wf_falkenstein/tap.wav volume 90
+		wait 4000
+		setstate wc_water13 invisible
 	}
 }
 
@@ -553,6 +1030,7 @@ culvert_props
 		setstate culvert_grate invisible
 		setstate culvert_crates invisible
 		wm_announce "The Drainage Culvert has been cleared!"
+		setstate st_culvert default
 		trigger game_manager perimeter_open
 	}
 }
@@ -584,11 +1062,12 @@ noc_flag
 	{
 		accum 0 abort_if_equal 1
 		accum 0 set 1
-		wm_announce "Allies have captured the NOC!"
+		wm_announce "Allies have captured the Control Room!"
+		setstate st_noc default
 		wm_objective_status 3 1 1
 		wm_objective_status 3 0 2
 		setstate noc_wobj default
-		setautospawn "NOC" 1
+		setautospawn "Control Room" 1
 		trigger game_manager noc_first
 		trigger game_manager noc_check_lock
 	}
@@ -597,7 +1076,8 @@ noc_flag
 	{
 		accum 0 abort_if_equal 0
 		accum 0 set 0
-		wm_announce "Axis have reclaimed the NOC!"
+		wm_announce "Axis have reclaimed the Control Room!"
+		setstate st_noc invisible
 		wm_objective_status 3 1 2
 		wm_objective_status 3 0 1
 		setstate noc_wobj invisible
@@ -711,7 +1191,9 @@ power
 		setstate gate_b invisible
 		wm_objective_status 6 1 1
 		wm_objective_status 6 0 2
+		setstate st_power default
 		wm_announce "The Power Distribution has been destroyed! Both basement gates are open."
+		trigger game_manager power_down
 	}
 }
 
@@ -852,11 +1334,13 @@ plaque_1
 	trigger stolen
 	{
 		setstate plaque_1_mcm invisible
+		setstate hof_toi_1 invisible
 	}
 
 	trigger returned
 	{
 		setstate plaque_1_mcm default
+		setstate hof_toi_1 default
 	}
 
 	trigger captured
@@ -885,11 +1369,13 @@ plaque_2
 	trigger stolen
 	{
 		setstate plaque_2_mcm invisible
+		setstate hof_toi_2 invisible
 	}
 
 	trigger returned
 	{
 		setstate plaque_2_mcm default
+		setstate hof_toi_2 default
 	}
 
 	trigger captured
@@ -918,11 +1404,13 @@ plaque_3
 	trigger stolen
 	{
 		setstate plaque_3_mcm invisible
+		setstate hof_toi_3 invisible
 	}
 
 	trigger returned
 	{
 		setstate plaque_3_mcm default
+		setstate hof_toi_3 default
 	}
 
 	trigger captured
@@ -984,7 +1472,6 @@ truck
 	trigger loaded_3
 	{
 		setstate truck_load invisible
-		setstate hof_toi invisible
 		wm_announce "All plaques are on the Truck! Escort it to the tunnel in the southeast."
 	}
 

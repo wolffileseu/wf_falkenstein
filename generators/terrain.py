@@ -14,7 +14,7 @@ HALF = L.PLAY + L.RIM                       # 6144
 N = 2 * HALF // L.GRID                      # 192 cells
 XS = np.arange(N + 1) * L.GRID - HALF
 TILE = 32
-GRASS, ROAD, ROCK, DIRT = 0, 1, 2, 3
+GRASS, ROAD, ROCK, DIRT, PATH = 0, 1, 2, 3, 4
 
 
 def smoothstep(t):
@@ -77,6 +77,21 @@ class Terrain:
             z = np.bincount(owner, z[idx]) / cnt
         z[fixed] = 0
         self.pts, self.z, self.tree, self.spawn_z = pts, z, tree, spawn_z
+        # paths: slightly winding, from the road to the fence
+        self.paths = {}
+        for k, end in L.PATHS.items():
+            q = pts[tree.query(end)[1]]
+            s = np.linspace(0, 1, 40)[:, None]
+            e = np.array(end, float)
+            side = np.array([-(e - q)[1], (e - q)[0]]) / np.hypot(*(e - q))
+            self.paths[k] = q + (e - q) * s + side * 70 * np.sin(s * 2 * np.pi) * s * (1 - s) * 4
+        self.path_tree = cKDTree(np.vstack(list(self.paths.values())))
+        # even gradient from the road down to the level strip
+        self.path_z = []
+        for p in self.paths.values():
+            dc = rect_dist(p[:, 0], p[:, 1], L.C) - L.STRIP
+            self.path_z.append(z[tree.query(p[0])[1]] * np.clip(dc / dc[0], 0, 1))
+        self.path_z = np.concatenate(self.path_z)
         X, Y = np.meshgrid(XS, XS, indexing="ij")
         self.h, self.layer = self.field(X, Y)
         self.h = np.rint(self.h).astype(int)
@@ -95,6 +110,8 @@ class Terrain:
         # each other exactly where the sketch is dark.
         dc = rect_dist(X, Y, L.C)
         far = np.minimum(np.maximum(d - L.ROAD_HALF - L.VERGE, 0), np.maximum(dc - L.STRIP - 40, 0))
+        dp = self.path_tree.query(q)[0].reshape(X.shape)
+        far = np.minimum(far, np.maximum(dp - 130, 0) * 1.5)
         for sx, sy in L.SPAWN.values():
             far = np.minimum(far, np.maximum(np.hypot(X - sx, Y - sy) - 480, 0))
         hill = 560 * smoothstep(far / 700) + 90 * noise * smoothstep(far / 500)
@@ -108,6 +125,9 @@ class Terrain:
             h = self.spawn_z[k] * (1 - t) + h * t
         t = smoothstep((dc - L.STRIP) / 300)
         h = h * t
+        w = smoothstep((dp - 70) / 150)
+        pz = self.path_z[self.path_tree.query(q)[1]].reshape(X.shape)
+        h = np.where(d > L.ROAD_HALF, pz * (1 - w) + h * w, h)
         # Rim: steep ridge all around the playable area.
         e = np.maximum(np.abs(X), np.abs(Y))
         rim = smoothstep((e - (L.PLAY - 260)) / 640)
@@ -131,6 +151,7 @@ class Terrain:
         layer = np.full(X.shape, GRASS)
         layer[(slope > 0.85)] = ROCK
         layer[(noise > 0.45) & (slope < 0.6)] = DIRT
+        layer[(dp < L.PATH_HALF) & (dc > 0)] = PATH
         layer[(d < L.ROAD_HALF - 8) & (dc > 0)] = ROAD
         for sx, sy in L.SPAWN.values():
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
@@ -183,7 +204,7 @@ class Terrain:
                 # Never straddle the compound outline.
                 if x0 < c2 and x1 > c0 and y0 < c3 and y1 > c1 and not (x0 >= c0 and x1 <= c2 and y0 >= c1 and y1 <= c3):
                     e = 1e9
-                if r <= L.PLAY and len({lay[a], lay[b], lay[m]}) > 1 and ROAD in (lay[a], lay[b], lay[m]) and lv < len(levels) - 3:
+                if r <= L.PLAY and len({lay[a], lay[b], lay[m]}) > 1 and (ROAD in (lay[a], lay[b], lay[m]) or PATH in (lay[a], lay[b], lay[m])) and lv < len(levels) - 3:
                     e = 1e9
                 if lv < len(levels) - 1:
                     for u, v in ((c, a), (b, c)):
@@ -211,7 +232,7 @@ class Terrain:
     def build(self, m, holes):
         tris = self.triangles()
         P = lambda q: (int(XS[q[0]]), int(XS[q[1]]), int(self.h[q]))
-        g = Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=4,
+        g = Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=5,
                    _shader="wf_falkenstein/terrain", _lightmapscale=4)
         for a, b, c in tris:
             pa, pb, pc = P(a), P(b), P(c)
@@ -236,7 +257,7 @@ class Terrain:
         # s runs west->east, t north->south; vertices on the far edge clamp.
         row = np.clip(np.rint((1 - np.arange(n) / n) * N).astype(int), 0, N)
         img = self.layer[np.ix_(gi_edge, row)].T
-        rgb = (img * 64 + 32).astype(np.uint8)
+        rgb = (img * 51 + 25).astype(np.uint8)
         Image.fromarray(np.stack([rgb] * 3, -1)).save(ROOT / "src/maps/wf_falkenstein_index.tga")
 
     def mesh_heights(self):

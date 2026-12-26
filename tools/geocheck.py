@@ -9,8 +9,11 @@ or play wrong. Usage: geocheck.py [map file]
   truck     its road under the terrain, in the air, too steep, or sticking out of the tunnel
   escape    a way up the rim on any of the four sides
   ceiling   lamps that hang in the air
+  flicker   faces of two brushes in the same plane with different textures (z-fighting)
+  overlap   furniture and props stuck in each other or in a cabinet
   lamps     posts on the carriageway or not facing their road / spawn"""
 import math
+import struct
 import sys
 from itertools import combinations
 
@@ -22,7 +25,7 @@ import building
 import lighting
 from terrain import Terrain
 
-TOOL = ("common/clip", "common/trigger", "common/hint", "common/skip", "common/origin", "common/ladder", "clipweap", "clipmissile", "clipshot", "fence", "razorwire")
+TOOL = ("common/areaportal", "common/clip", "common/trigger", "common/hint", "common/skip", "common/origin", "common/ladder", "clipweap", "clipmissile", "clipshot", "fence", "fence_panel", "razorwire", "falkenstein/fog")
 SOLID_ENTS = ("worldspawn", "func_group", "func_static", "func_constructible", "func_explosive")
 
 
@@ -253,6 +256,8 @@ def lamps():
     for x, y, dx, dy in lighting.MASTS:
         if L.C[0] - 420 < x < L.C[2] + 420 and L.C[1] - 420 < y < L.C[3] + 420:
             continue
+        if t.path_tree.query([x, y])[0] < 130:            # lamps of the foot paths
+            continue
         n += 1
         d, i = t.tree.query([x, y])
         q = t.pts[i]
@@ -357,6 +362,80 @@ def ceiling(ents):
     return out
 
 
+def flicker(ents):
+    """Overlapping coplanar faces of plain boxes; both visible, different texture."""
+    planes, solid, out = {}, [], []
+    for keys, brushes in ents:
+        if keys["classname"] not in SOLID_ENTS:
+            continue
+        for b in brushes:
+            if len(b) != 6 or not all(max(abs(n)) > 0.999 for n, _, _ in b):
+                continue
+            f = {(int(np.abs(n).argmax()), int(np.sign(n[np.abs(n).argmax()]))): (d, t) for n, d, t in b}
+            lo, hi = [-f[(k, -1)][0] for k in range(3)], [f[(k, 1)][0] for k in range(3)]
+            if any(q in b[0][2] for q in ("clip", "trigger", "origin", "fog", "hint", "skip", "areaportal")):
+                continue
+            solid.append((*lo, *hi))
+            for (k, s), (d, t) in f.items():
+                if "common/" not in t and not (k == 2 and s < 0 and abs(d) < 1):      # undersides on the ground
+                    planes.setdefault((k, s, round(d * s, 2)), []).append((lo, hi, t, keys.get("targetname", ""), len(solid) - 1))
+    solid = np.array(solid)
+    for (k, s, c), fs in planes.items():
+        if len(fs) < 2:
+            continue
+        u, v = [q for q in range(3) if q != k]
+        A = np.array([(f[0][u], f[1][u], f[0][v], f[1][v]) for f in fs])
+        for i in range(len(fs) - 1):
+            w = np.minimum(A[i, 1], A[i + 1:, 1]) - np.maximum(A[i, 0], A[i + 1:, 0])
+            h = np.minimum(A[i, 3], A[i + 1:, 3]) - np.maximum(A[i, 2], A[i + 1:, 2])
+            for j in np.nonzero((w > 1) & (h > 1) & (w * h > 12))[0] + i + 1:
+                if fs[i][2] == fs[j][2] or fs[i][3] and fs[j][3]:        # same picture, or parts switched by the script
+                    continue
+                p = np.zeros(3)
+                p[k] = c + 0.5 * s
+                p[u] = (max(A[i, 0], A[j, 0]) + min(A[i, 1], A[j, 1])) / 2
+                p[v] = (max(A[i, 2], A[j, 2]) + min(A[i, 3], A[j, 3])) / 2
+                if ((solid[:, :3] < p) & (p < solid[:, 3:])).all(1).any():
+                    continue
+                out.append(f"{fs[i][2].split('/')[-1]} / {fs[j][2].split('/')[-1]} at {tuple(int(q) for q in p)}")
+    return out
+
+
+def md3_bounds(path, cache={}):
+    if path not in cache:
+        d = (ROOT / "src" / path).read_bytes()
+        cache[path] = np.array(struct.unpack_from("<6f", d, struct.unpack_from("<i", d, 92)[0])).reshape(2, 3)
+    return cache[path]
+
+
+def overlap(ents):
+    skip = ("water_", "author_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
+    items = []
+    for keys, _ in ents:
+        cn, mdl = keys["classname"], keys.get("model", keys.get("model2", ""))
+        if "origin" not in keys:
+            continue
+        o = np.array([float(q) for q in keys["origin"].split()])
+        a = math.radians(float(keys.get("angle", 0)))
+        if cn.startswith("misc_cabinet"):
+            lo, hi, n = np.array([-11, -22, 0]), np.array([11, 22, 70]), cn
+        elif cn in ("misc_model", "misc_gamemodel") and "wf_falkenstein/" in mdl and not any(q in mdl for q in skip) and "_wreck" not in mdl and "_bed" not in mdl:
+            (lo, hi), n = md3_bounds(mdl), mdl.split("/")[-1]
+        else:
+            continue
+        c = np.array([(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])])
+        items.append((n, o + [*c.min(0), lo[2]], o + [*c.max(0), hi[2]]))
+    out = []
+    for (n, a, b), (q, c, d) in combinations(items, 2):
+        if n.startswith("cable_tray") and q.startswith("cable_tray"):       # joined pieces
+            continue
+        if any(k.startswith(("shelf_", "workbench")) for k in (n, q)) and any(k.startswith(("part_", "carton_", "bench_lamp", "multimeter")) for k in (n, q)):
+            continue
+        if (np.minimum(b, d) - np.maximum(a, c) > 2.5).all():
+            out.append(f"{n} in {q} at {tuple(int(v) for v in np.maximum(a, c))}")
+    return out
+
+
 def main():
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/maps/wf_falkenstein.map"
     ents = parse(p)
@@ -365,7 +444,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents))):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)

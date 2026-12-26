@@ -1,5 +1,7 @@
 """Spawns, objectives, doors and every other scripted entity."""
 import layout as L
+import md3
+import washroom
 import building
 from building import AXIS_ROOM, GATE_A, GATE_B, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
 from compound import TOWER_Z
@@ -12,7 +14,7 @@ D = L.DOOR_H
 TRIG, CWEAP, CLIP, ORG = "common/trigger", "common/clipweap", "common/clip", "common/origin"
 
 SW, NW, NE, SE = "Southwest Staging Area", "Northwest Road", "Northeast Road", "Southeast Road"
-NOC, OUT_N, OUT_S, BASE, TOP = "NOC", "North Outpost", "South Outpost", "Security Center", "Top Floor"
+NOC, OUT_N, OUT_S, BASE, TOP = "Control Room", "North Outpost", "South Outpost", "Security Center", "Top Floor"
 
 AXD = dict(allowteams="axis,cvops")
 
@@ -65,7 +67,7 @@ def toi(m, name, target, brush, short, track, axis, allied, flags, **k):
 
 
 def slide(m, name, brushes, yaw, axis_only=True, **k):
-    keys = dict(targetname=name, scriptname=name, angle=yaw, speed=180, wait=2, lip=4, type=1)
+    keys = dict(targetname=name, scriptname=name, angle=yaw, speed=130, wait=2, lip=4, type=1)
     if axis_only:
         keys.update(AXD)
     keys.update(k)
@@ -83,13 +85,15 @@ def perimeter(m):
         "Keep the Allies from dynamiting the Main Gate.", "Dynamite the Main Gate.", 17, objflags=1,
         customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_radar_maindoor")
     b, y = L.BREACH_N, L.C[3]
-    f, w = T("fence", 0.5), T("razorwire", (0.25, 0.5))
-    m.ent("func_explosive", [box(b[0] + 6, y - 1, 0, b[1] - 6, y + 1, 160, {"n": f, "s": f, "*": CAULK}),
-                             box(b[0] + 6, y - 1, 160, b[1] - 6, y + 1, 192, {"n": w, "s": w, "*": CAULK}),
-                             box(b[0] + 6, y - 3, 72, b[1] - 6, y + 3, 78, METAL_L)],
+    c = ((b[0] + b[1]) // 2, y, 0)
+    md3.moved("turnstile", "turnstile_n", (0, 0, 0), 90)         # the model of a func_explosive cannot be turned by its entity
+    m.ent("func_explosive", [box(b[0] + 12, y - 28, 0, b[1] - 12, y + 28, 120, "common/clipweap_metal"),
+                             box(c[0] - 2, y - 2, -2, c[0] + 2, y + 2, 2, "common/origin")],
+          model2="models/mapobjects/wf_falkenstein/turnstile_n.md3",
           targetname="rear_fence", scriptname="rear_fence", spawnflags=4, type="metal", mass=100, dmg=5)
-    toi(m, "rear_fence_toi", "rear_fence", box(b[0], y - 80, 0, b[1], y + 80, 96, TRIG), "Rear Fence", "the Rear Fence",
-        "Keep the Allies from cutting through the Rear Fence.", "Blow a hole into the Rear Fence with a satchel charge or dynamite.", 1, objflags=1,
+    gm(m, "turnstile_wreck", "rear_wreck", c, 90)
+    toi(m, "rear_fence_toi", "rear_fence", box(b[0], y - 80, 0, b[1], y + 80, 96, TRIG), "Rear Turnstile", "the Rear Turnstile",
+        "Keep the Allies from blowing up the Rear Turnstile.", "Blow up the Rear Turnstile with a satchel charge or dynamite.", 1, objflags=1,
         customalliesimage="gfx/limbo/cm_satchel", customaxisimage="gfx/limbo/cm_satchel")
     b, x = L.BREACH_W, L.C[0]
     bars = [box(x - 2, yy, 0, x + 2, yy + 4, 112, METAL) for yy in range(b[0] + 8, b[1] - 8, 16)]
@@ -106,10 +110,11 @@ def perimeter(m):
         "The Allies can clear the Drainage Culvert under the west fence.", "Clear the Drainage Culvert under the west fence.", 2, objflags=4)
 
 
-def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_wood"):
+def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_steel"):
     """Swing door; (hx, hy) is the hinge in building coordinates, length signed."""
     # the handle belongs on the side away from the hinge, seen from both sides
-    t, u = (Tex(P + kind, fit=(s, 1)) for s in ((1, -1) if length > 0 else (-1, 1)))
+    # the fire door carries lettering: its mirrored face needs the mirrored picture
+    t, u = (Tex(P + kind + ("_mirror" if s < 0 and kind == "door_fire" else ""), fit=(s, 1)) for s in ((1, -1) if length > 0 else (-1, 1)))
     if axis == "x":
         a, b = sorted((hx, hx + length))
         leaf = lb(a, hy - 3, z + 1, b, hy + 3, z + D, {"n": u, "s": t, "*": METAL})
@@ -120,7 +125,7 @@ def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_wood"):
     if length < 0:
         k["spawnflags"] = 16                       # REVERSE: both leaves of a pair swing to the same side
     m.ent("func_door_rotating", [leaf, lb(hx - 2, hy - 2, z + 40, hx + 2, hy + 2, z + 60, ORG)], type=4 if kind == "door_wood" else 1,
-          speed=160, **k)
+          speed=100, **k)
 
 
 def doors(m):
@@ -128,14 +133,16 @@ def doors(m):
     # brown door marks of sketch 04
     y1, y0 = L.BAND[1] + 8, L.BAND[0] - 8
     for n, y in (("n", y1), ("s", y0)):
-        rotating(m, "lobby", 1163, y, z, "x", 59, f"lobby_{n}"); rotating(m, "lobby", 1283, y, z, "x", -59, f"lobby_{n}")
-    rotating(m, "hall", L.HALL_X + 8, 988, z, "y", 63, "hall"); rotating(m, "hall", L.HALL_X + 8, 1116, z, "y", -63, "hall")
-    rotating(m, "n1", L.WING_X + 8, 1386, z, "y", -93)
+        rotating(m, "lobby", 1163, y, z, "x", 59, f"lobby_{n}", "door_steel_win"); rotating(m, "lobby", 1283, y, z, "x", -59, f"lobby_{n}", "door_steel_win")
+    rotating(m, "hall", L.HALL_X + 8, 988, z, "y", 63, "hall", "door_fire"); rotating(m, "hall", L.HALL_X + 8, 1116, z, "y", -63, "hall", "door_fire")
+    rotating(m, "n1", L.WING_X + 8, 1386, z, "y", -93, None, "door_fire")
     rotating(m, "n2", 896, 1271, z, "y", 95)
     rotating(m, "n3", 82, 1540, z, "x", 86)
-    rotating(m, "s1", L.WING_X + 8, 562, z, "y", 96, "wing_s"); rotating(m, "s1", L.WING_X + 8, 757, z, "y", -96, "wing_s")
+    rotating(m, "s1", L.WING_X + 8, 562, z, "y", 96, "wing_s", "door_fire"); rotating(m, "s1", L.WING_X + 8, 757, z, "y", -96, "wing_s", "door_fire")
     rotating(m, "s2", 880, 648, z, "y", 65, "s2"); rotating(m, "s2", 880, 781, z, "y", -65, "s2")
     rotating(m, "s3", 111, 468, z, "x", 108)
+    for n, y in washroom.DOORS.items():
+        rotating(m, n, washroom.X1 + 4, y, Z[1], "y", 63)
     # security doors (mantrap and wing doors), sliding into the wall
     g = Tex(P + DOOR_G, fit=(1, 1))
     s = Tex(P + DOOR_M, fit=(1, 1))
@@ -148,6 +155,9 @@ def doors(m):
         c = (r[0], r[1] + 4, r[2], r[3] - 4) if horizontal else (r[0] + 4, r[1], r[2] - 4, r[3])
         t = Tex(P + "door_security", fit=(1, 1))
         slide(m, name, [lb(c[0], c[1], Z[-1], c[2], c[3], Z[-1] + D, {"n": t, "s": t, "e": t, "w": t, "*": METAL_L})], yaw)
+    ya, yb = building.HOT_EXIT
+    hx = building.HOT[0] - building.RACK_D // 2
+    slide(m, "hot_door", [lb(hx - 4, ya, Z[-1], hx + 4, yb, Z[-1] + D, {"e": t, "w": t, "*": METAL_L})], 270)
     z = Z[-2]
     for name, a, yaw in (("base_door_1", (468, 440, 476, 536), 90), ("base_door_2", (640, 332, 736, 340), 0), ("base_door_3", (1000, 332, 1096, 340), 0)):
         slide(m, name, [lb(a[0], a[1], z, a[2], a[3], z + D, {"n": s, "s": s, "e": s, "w": s, "*": METAL_L})], yaw)
@@ -157,26 +167,46 @@ def doors(m):
           axis_only=False, key=-1, wait=-1, speed=40)
 
 
+def rain_pipe(m):
+    """Clip around the climbable rain pipe on the north face, removed with the mantrap."""
+    m.ent("func_static", [lb(L.BW - 80, L.BL, 48, L.BW - 8, L.BL + 36, 240, CLIP)], targetname="pipe_block", scriptname="pipe_block")
+
+
 def windows(m):
     """Breakable glass; the two machine-gun windows on +2 stay open."""
     t = T("glass", 0.5)
     for axis, a, th, u0, u1, z0, z1, _ in building.WINDOWS:
-        frame, n = [], max(1, round((u1 - u0) / 96))
+        n = max(1, round((u1 - u0) / 74))
         mg = axis == "y" and z0 > Z[2] and (u0 > 1500 or u0 < 400)
+        outer = "e" if axis == "y" else "s"
         mk = (lambda u, v, za, zb, d0, d1, tex, det=True: lb(a + d0, u, za, a + d1, v, zb, tex, det)) if axis == "y" else \
              (lambda u, v, za, zb, d0, d1, tex, det=True: lb(u, a + d0, za, v, a + d1, zb, tex, det))
-        frame += [mk(u0, u1, z0, z0 + 3, 4, th - 4, METAL_L), mk(u0, u1, z1 - 3, z1, 4, th - 4, METAL_L)]
-        for i in range(n + 1):
-            u = round(u0 + (u1 - u0 - 3) * i / n)
-            if mg and 0 < i < n:
-                continue
-            frame.append(mk(u, u + 3, z0 + 3, z1 - 3, 8, th - 8, METAL_L))
-        m.add(frame)
-        if mg:
-            continue
+        # white casing standing out of the cladding
+        d0, d1 = (th, th + 3) if axis == "y" else (-3, 0)
+        frame = [mk(u0 - 5, u1 + 5, z1, z1 + 5, d0, d1, FRAME), mk(u0 - 5, u1 + 5, z0 - 5, z0, d0, d1, FRAME),
+                 mk(u0 - 5, u0, z0, z1, d0, d1, FRAME), mk(u1, u1 + 5, z0, z1, d0, d1, FRAME),
+                 mk(u0, u1, z0, z0 + 3, 4, th - 4, FRAME), mk(u0, u1, z1 - 3, z1, 4, th - 4, FRAME)]
+        # panes with coloured panels between them; the machine-gun windows keep only the outer panels
+        w, pw = u1 - u0, 14
+        k = n - 1
+        pane = (w - k * pw) / n
         for i in range(n):
-            a0, a1 = round(u0 + (u1 - u0 - 3) * i / n) + 3, round(u0 + (u1 - u0 - 3) * (i + 1) / n)
-            m.ent("func_explosive", [mk(a0, a1, z0 + 3, z1 - 3, 15, 17, t, False)], type="glass", health=10, mass=50)
+            a0 = round(u0 + i * (pane + pw))
+            a1 = round(u0 + i * (pane + pw) + pane)
+            if not mg or i == 0:
+                frame.append(mk(a0, a0 + 3, z0 + 3, z1 - 3, 8, th - 8, FRAME))
+            if not mg or i == n - 1:
+                frame.append(mk(a1 - 3, a1, z0 + 3, z1 - 3, 8, th - 8, FRAME))
+            if mg:
+                continue
+            m.ent("func_explosive", [mk(a0 + 3, a1 - 3, z0 + 3, z1 - 3, 15, 17, t, False)], type="glass", health=10, mass=50)
+            if i < k:
+                a2 = round(u0 + (i + 1) * (pane + pw))
+                frame.append(mk(a1, a2, z0 + 3, z1 - 3, 5, th - 5, {outer: INFILL[(i + PANEL.index(z0) if z0 in PANEL else i) % 3], "*": METAL_L}))
+        m.add(frame)
+
+
+PANEL = [Z[lv] + 40 for lv in (0, 1, 2)]       # every storey starts with another colour
 
 
 def cabinets(m, x, y, z, yaw, name, health=True, ammo=True):
@@ -206,7 +236,7 @@ def mg(m, x, y, floor, yaw, harc=50):
     The engine lifts the gun 24 above the entity origin and lets players use it
     only when it is less than 40 above their own origin (floor + 24)."""
     m.ent("misc_mg42", origin=(x, y, floor + 28), angle=yaw, harc=harc, varc=45, spawnflags=2)
-    m.add(box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 43, METAL, True))
+    m.add(box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 44, METAL, True))
 
 
 BODY = "common/clipweap_metal"
@@ -237,7 +267,7 @@ def inside(m):
     m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 60), targetname="tapes_mcm", scriptname="tapes_mcm")
     toi(m, "tapes_toi", "tapes_mcm", lb(vx - 100, vy - 100, vz, vx + 100, vy + 60, vz + 100, TRIG), "Master Tapes", "the Master Tapes",
         "Keep the Allies from stealing the Master Tapes.", "Steal the Master Tapes and take them to the Uplink Terminal on the roof.", 19, objflags=2,
-        customimage="gfx/limbo/cm_goldbars")
+        customimage="gfx/wf_falkenstein/cm_tapes")
     # objective 2: power distribution of the security systems; brushes only give the models a body
     m.ent("func_explosive", [lb(632, 326, vz, 792, 352, vz + 88, BODY)], targetname="power", scriptname="power", spawnflags=4, type="metal", mass=250, dmg=20)
     gm(m, "power_panel", "power_model", at(712, 341, vz), 270)
@@ -249,10 +279,11 @@ def inside(m):
     # cable ducts fill the corners next to the cabinet
     m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
-        "Protect the Power Distribution. It feeds the basement security gates.", "Dynamite the Power Distribution to open both basement gates.", 17, objflags=1,
+        "Protect the Power Distribution. It keeps the Tape Vault locked.", "Dynamite the Power Distribution to unlock the Tape Vault and both basement gates.", 17, objflags=1,
         customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/limbo/cm_guncontrols")
 
 
+STATUS_ROWS = ("gate", "fence", "culvert", "mantrap", "noc", "power", "tapes", "uplink")      # alarm lamps on the board in the NOC
 SCREENS = ["term_idle"] + [f"term_p{i}" for i in range(6)] + ["term_done"]
 
 
@@ -337,6 +368,7 @@ def build(m, terrain):
     spawns(m, terrain)
     perimeter(m)
     doors(m)
+    rain_pipe(m)
     windows(m)
     inside(m)
     uplink(m)
@@ -360,9 +392,9 @@ def build(m, terrain):
 
 # --- access rules for tools/navcheck.py ------------------------------------------
 PERIM = ("main_gate", "rear_fence", "culvert_grate")
-MANTRAP = ("mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door")
+MANTRAP = ("pipe_block", "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door")
 GATES = ("gate_a", "gate_b")
-BASEDOORS = ("base_door_1", "base_door_2", "base_door_3")
+BASEDOORS = ("base_door_1", "base_door_2", "base_door_3", "hot_door")
 V = ("vault_door",)
 GO, NO = True, False
 _out = "gate (outside)"
@@ -373,7 +405,7 @@ NAV_RULES = [
     ("rear fence blown", (PERIM[0], PERIM[2]) + MANTRAP, _out, {"yard entrance": GO}),
     ("culvert cleared", PERIM[:2] + MANTRAP, _out, {"yard entrance": GO}),
     ("mantrap bypassed", PERIM[1:] + GATES + BASEDOORS + V, _out,
-     {"core": GO, "command post": GO, "+1 NOC": GO, "-1 Obj2": GO, "roof": GO, "uplink": GO, "-2 plant": GO, "-2 spawn": NO, "-1 Obj1 vault": NO}),
+     {"core": GO, "command post": GO, "+1 NOC": GO, "-1 Obj2": GO, "roof": GO, "uplink": GO, "-2 plant": GO, "-2 battery room": GO, "-2 spawn": NO, "-1 hot aisle": NO, "-1 Obj1 vault": NO}),
     ("vault open, gates closed", GATES + BASEDOORS, _out, {"-1 Obj1 vault": GO, "-2 spawn": NO}),
-    ("axis at round start", PERIM + V, "-2 spawn", {"yard entrance": GO, "+1 NOC": GO, "roof": GO, "uplink": GO, "-1 Obj2": GO, "-1 gate B": GO, "tower top": GO, "-1 Obj1 vault": NO, _out: NO}),
+    ("axis at round start", PERIM + V, "-2 spawn", {"yard entrance": GO, "+1 NOC": GO, "roof": GO, "uplink": GO, "-1 Obj2": GO, "-1 gate B": GO, "-1 hot aisle": GO, "tower top": GO, "-1 Obj1 vault": NO, _out: NO}),
 ]

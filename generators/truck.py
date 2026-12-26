@@ -88,9 +88,9 @@ def build(m, t):
           targetname="truck", scriptname="truck", spawnflags=62, health=390, description="Truck", model2=MODEL + "blitzbody.md3")
     for n, mdl, dx in (("truck_wheels_b", "blitzwheelsb", 69), ("truck_wheels_f", "blitzwheelsf", 240)):
         m.ent("misc_gamemodel", origin=(x + dx, y, z + 21), targetname=n, scriptname=n, model=f"{MODEL}{mdl}.md3")
-    # loaded plaques stand at the open end of the bed and look backwards, towards the escort
+    # loaded plaques lie on the bed, readable for the escort behind the truck
     for i, c in enumerate(PLAQUES):
-        md3.moved(f"plaque_{c}", f"plaque_{c}_bed", (-53, (i - 1) * 35, 34), 180)
+        md3.moved(f"plaque_{c}", f"plaque_{c}_bed", (-52, (i - 1) * 36, 36), 180, flat=True)
         n = f"plaque_{i + 1}_bed"
         m.ent("misc_gamemodel", origin=(x + 69, y, z + 21), targetname=n, scriptname=n, model=f"{PLAQUE_DIR}plaque_{c}_bed.md3")
     b = (x + 69, y, z + 21)
@@ -123,9 +123,9 @@ def hall(m):
         m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
         m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=f"{PLAQUE_DIR}plaque_{PLAQUES[i]}.md3")
         m.ent("misc_commandmap_marker", origin=at(px, y, z + 60), targetname=f"plaque_{i + 1}_mcm", scriptname=f"plaque_{i + 1}_mcm")
-    toi(m, "hof_toi", "plaque_2_mcm", lb(px - 160, 780, z, px + 30, 1320, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
-        "Keep the three Hall of Fame plaques in the building.", "Carry the three Hall of Fame plaques to the Truck in the yard.", 19, objflags=2,
-        customimage="gfx/limbo/cm_goldbars")
+        toi(m, f"hof_toi_{i + 1}", f"plaque_{i + 1}_mcm", lb(px - 160, y - 90, z, px + 30, y + 90, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
+            "Keep the three Hall of Fame plaques in the building.", "Carry the three Hall of Fame plaques to the Truck in the yard.", 19, objflags=2,
+            customimage=f"gfx/wf_falkenstein/cm_plaque_{PLAQUES[i]}")
 
 
 def portal(m, t):

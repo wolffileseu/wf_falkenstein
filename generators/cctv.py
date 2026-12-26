@@ -117,9 +117,9 @@ def monitor_wall(m):
     m.add(lb(1136, y - 6, z + 28, 1376, y, z + 144, {"*": METAL}, True))                       # panel
     m.add(lb(cx - 68, y - 10, z + 46, cx + 68, y - 6, z + 134, {"*": METAL_L}, True))          # frame of the big screen
     m.add(lb(cx - 64, y - 11, z + 50, cx + 64, y - 10, z + 130, {"s": T("cctv_live", fit=(1, 1)), "*": METAL_L}, True))
-    for n, x0 in (("mon_status", 1140), ("mon_log", 1328)):
+    for n, x0 in (("mon_net", 1140), ("mon_log", 1328)):
         for k, zz in enumerate((50, 92)):
-            t = ("mon_status", "mon_log")[(k + (n == "mon_log")) % 2]
+            t = ("mon_net", "mon_log")[(k + (n == "mon_log")) % 2]
             m.add(lb(x0, y - 9, z + zz, x0 + 44, y - 6, z + zz + 38, {"s": T(t, fit=(1, 1)), "*": METAL_L}, True))
     for i in range(1, 5):
         m.ent("misc_portal_surface", origin=at(cx, y - 14, z + 90), target=f"cctv_cam_{i}", targetname=f"cctv_{i}", scriptname=f"cctv_{i}")

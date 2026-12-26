@@ -3,10 +3,11 @@ import numpy as np
 
 import building
 import layout as L
+import lighting
 from props import mdl
 
 FRONT = ("servers", "glass", "storage", "servers2", "door", "network", "glass", "servers", "tapes", "servers2", "door", "storage")
-REAR = ("rear", "rear2", "rear", "door", "rear2")
+REAR = ("rear", "rear2", "door", "rear2", "rear", "rear", "door", "rear2")
 OUT = {"n": (0, 1, 90), "s": (0, -1, 270), "e": (1, 0, 0), "w": (-1, 0, 180)}
 DEPTH, WIDTH = 6, 32
 
@@ -25,6 +26,12 @@ def build(m, terrain):
             keep.append([x - 30, y - 30, c, x + 30, y + 30, c + 80])
     keep = np.array([k for k in keep if k[2] < z + 80 and k[5] > z + 10])
     n = 0
+
+    def rear(x, y):
+        """Like in a real data centre: every rack turns its front to a cold aisle and its back to a hot one."""
+        x, y = x - L.BX, y - L.BY
+        d = lambda r: max(r[0] - x, x - r[2], 0) + max(r[1] - y, y - r[3], 0)
+        return min((r for r in lighting.AISLES if r[4] in ("light_cold", "light_hot")), key=d)[4] == "light_hot"
 
     def blocked(x, y, boxes, r=0):
         return bool(((boxes[:, 0] - r < x) & (x < boxes[:, 3] + r) & (boxes[:, 1] - r < y) & (y < boxes[:, 4] + r)).any())
@@ -48,10 +55,10 @@ def build(m, terrain):
             hi = v - (DEPTH + 1 if v < len(ok) or blocked(*pos(a + v + 1, 3), solid) else 0)
             num = max(0, (hi - lo) // WIDTH)
             start = a + lo + ((hi - lo) - num * WIDTH) // 2
-            names = FRONT if kind == "front" else REAR
             for i in range(num):
                 x, y = pos(start + WIDTH * i + WIDTH // 2, 0)
-                mdl(m, "rack_slim_" + names[(i * 5 + k * 7) % len(names)], x - L.BX, y - L.BY, z, yaw, _cs=0)   # the solid block behind casts the shadow
+                names = REAR if rear(*pos(start + WIDTH * i + WIDTH // 2, 40)) else FRONT
+                mdl(m, "rack_slim_" + names[(i * 7 + k * 5 + i // 3) % len(names)], x - L.BX, y - L.BY, z, yaw, _cs=0)   # the solid block behind casts the shadow
                 n += 1
             u = v
     print(n, "modelled racks")

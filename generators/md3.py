@@ -9,7 +9,21 @@ from mapfmt import ROOT
 DIR = ROOT / "src/models/mapobjects/wf_falkenstein"
 
 
-def moved(src, dst, offset, yaw=0):
+def reskin(src, dst, names):
+    """Copy of a model with other shader names {old: new}, e.g. for game entities instead of baked models."""
+    d = bytearray((DIR / f"{src}.md3").read_bytes())
+    used = 0
+    for a, b in names.items():
+        a, b = (f"models/mapobjects/wf_falkenstein/{q}.tga".encode().ljust(64, b"\0") for q in (a, b))
+        used += d.count(a)
+        d = d.replace(a, b)
+    if not used:
+        raise SystemExit(f"{src}.md3 uses none of {list(names)}")
+    (DIR / f"{dst}.md3").write_bytes(d)
+
+
+def moved(src, dst, offset, yaw=0, flat=False):
+    """flat: lay an upright model on its back, front up."""
     d = bytearray((DIR / f"{src}.md3").read_bytes())
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     frames, _, surfaces = struct.unpack_from("<3i", d, 76)
@@ -21,6 +35,12 @@ def moved(src, dst, offset, yaw=0):
         for k in range(n):
             q = o + xyz + 8 * k
             x, y, z, lat, lng = struct.unpack_from("<3hBB", d, q)
+            if flat:
+                x, z = -z, x
+                a, b = lat * math.pi / 128, lng * math.pi / 128
+                nx, ny, nz = math.cos(b) * math.sin(a), math.sin(b) * math.sin(a), math.cos(a)
+                nx, nz = -nz, nx
+                lat, lng = round(math.acos(max(-1, min(1, nz))) * 128 / math.pi) & 255, round(math.atan2(ny, nx) * 128 / math.pi) & 255
             p = (x / 64 * c - y / 64 * s + offset[0], x / 64 * s + y / 64 * c + offset[1], z / 64 + offset[2])
             pts.append(p)
             struct.pack_into("<3hBB", d, q, *(round(v * 64) for v in p), lat, round(lng + yaw * 256 / 360) & 255)

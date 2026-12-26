@@ -6,7 +6,7 @@ The floor plans are used unrotated (north up): sketch 02 shows the entrance on
 the long east side and the gate in front of the narrow south side, which also
 matches the windows in sketches 04 and 05.
 """
-VERSION = "a05"           # shown in file name, map title and at match start
+VERSION = "a06"           # shown in file name, map title and at match start
 
 # --- terrain -----------------------------------------------------------------
 PLAY = 5120              # playable half size (terrain data covers 10240)
@@ -61,6 +61,9 @@ ROADS = {
            (735, 1385), (780, 1330), (781, 1235)],
     "se": [(1420, 2130), (1330, 2110), (1230, 2040), (1150, 1930), (1080, 1800), (1010, 1660), (930, 1550), (840, 1465), (735, 1385)],
 }
+# trodden paths through the grass from the nearest road to the two quiet ways in, outer ends
+PATHS = {"turnstile": (256, 2070), "culvert": (-1880, 64)}
+PATH_HALF = 62
 ROAD_HALF = 136          # carriageway half width
 VERGE = 120              # green verge next to it
 

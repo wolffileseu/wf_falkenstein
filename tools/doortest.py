@@ -1,5 +1,5 @@
 """Open every swing door in the game and photograph it with its coordinates.
-Usage: doortest.py -> build/screenshots/doors/"""
+Usage: doortest.py [wc] -> build/screenshots/doors/ (wc: washroom doors, taps and flushes only)"""
 import sys
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "generators"))
@@ -15,14 +15,18 @@ SPOTS = [("lobby_n", 1223, L.BAND[1] - 62, 90), ("lobby_n_back", 1223, L.BAND[1]
          ("wing_s", L.WING_X + 78, 660, 180), ("wing_s_back", L.WING_X - 62, 660, 0),
          ("s2", 950, 714, 180), ("s2_back", 810, 714, 0),
          ("n1", L.WING_X + 78, 1340, 180), ("n2", 966, 1318, 180), ("n3", 125, 1470, 90), ("s3", 165, 538, 270)]
+SPOTS = [(*s, 0, 0) for s in SPOTS]
+if "wc" in sys.argv:       # name, x, y, yaw, level, pitch
+    SPOTS = [("wc_men", 330, 1472, 180, 1, 0), ("wc_men_in", 215, 1472, 0, 1, 0), ("wc_women", 330, 1182, 180, 1, 0), ("wc_author", 150, 1748, 180, 1, 10), ("wc_cubicle", 150, 1168, 180, 1, 10),
+             ("wc_tap", 226, 1610, 0, 1, 40), ("wc_flush", 85, 1168, 180, 1, 40), ("wc_urinal", 82, 1452, 180, 1, 40)]
 w = lambda s: out.append(f"wait {max(1, int(s * FPS))}")
 out += ["wait 60"]
 w(3); out.append("map_restart 0"); w(3)
 out.append("team b 2 8"); w(13)
 out += ["god", "set con_drawnotify 1", "set con_notifytime 3"]
-for name, x, y, yaw in SPOTS:
+for name, x, y, yaw, lvl, pitch in SPOTS:
     for _ in range(2):
-        out += [f"setviewpos {round(L.BX + x)} {round(L.BY + y)} {L.Z[0] + 66} 0 {yaw + 14} 0 1", "wait 3"]
+        out += [f"setviewpos {round(L.BX + x)} {round(L.BY + y)} {L.Z[lvl] + 66} {pitch} {yaw + (0 if lvl else 14)} 0 1", "wait 3"]
     w(0.4)
     out.append("+activate"); w(0.15); out.append("-activate"); w(1.1)
     out += ["viewpos", "wait 10", f"screenshotJPEG doors_{name}"]; w(3.2)

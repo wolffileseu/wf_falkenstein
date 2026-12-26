@@ -71,7 +71,7 @@ cmd("wait 90", "g_engineerChargeTime 1500", "g_soldierChargeTime 1500", f"timesc
 sleep(3); cmd("map_restart 0"); sleep(3)
 shot = lambda n: cmd(f"screenshotJPEG play_{run}_{n}", "wait 3")
 if run == "allies":
-    expect = ["Main Gate has been destroyed", "Mantrap is open", "captured the NOC", "Tape Vault door", "Uplink established", "Power Distribution has been destroyed",
+    expect = ["Main Gate has been destroyed", "Mantrap is open", "captured the Control Room", "Destroy the Power Distribution", "Power Distribution has been destroyed", "Tape Vault door is open", "Uplink established",
               "30 seconds remaining", "5 seconds remaining", "Transmission complete"]
     join("b")
     shot("spawn")
@@ -80,11 +80,14 @@ if run == "allies":
     shot("gate_open")
     build((*lb(1100, 1052, 0),), 180, 16); shot("reader")
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5); shot("noc")
-    dynamite(lb(712, 262, -1), 90); shot("power")
-    sleep(3)
+    go(lb(1300, 1960, 1), 200); sleep(2.5); shot("noc_board")
+    go(lb(1088, 1520, -1), 90); shot("vault_locked")
+    dynamite(lb(712, 262, -1), 90); shot("power"); go(lb(712, 60, -1), 90); sleep(30)
+    go(lb(712, 200, -1), 90); shot("power_wreck")
+    go(lb(1088, 1520, -1), 90); shot("vault_open")
     go(lb(1080, 1700, -1), 90); shot("vault"); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1); shot("tapes")
-    go(lb(704, 1060, 3), 270, 5); shot("terminal"); go(lb(704, 950, 3), 270); sleep(2); shot("uplink")
-    sleep(80)
+    go(lb(704, 1060, 3), 270, 5); shot("terminal"); go(lb(704, 950, 3), 270); sleep(8); go(lb(704, 1330, 3), 270, -14); shot("beam"); go(lb(704, 950, 3), 270); sleep(2); shot("uplink")
+    sleep(88)
     shot("end")
 elif run == "truck":
     # Second finale: plaques into the truck, damage and repair, escort to the tunnel.
@@ -109,6 +112,7 @@ elif run == "truck":
         if i == 2 and "short" in sys.argv: break
         walk(lb(960, y, 2), 0); sleep(0.5)
         go((round(x0 - 200), round(y0 + 60), 66), 0); shot(f"load_{i}"); cmd("+forward"); sleep(1.2); cmd("-forward"); sleep(1)
+        go((round(x0), round(y0 + 90), 130), 270, 40); shot(f"bed_{i}")
     # walk along next to the truck, at about the same speed
     side = 150
     for i in range(0 if "short" in sys.argv else truck.segments()):
@@ -132,7 +136,7 @@ elif run == "truck":
     shot("end")
 else:
     # Axis destroys the terminal during the transmission, an allied engineer rebuilds it.
-    expect = ["Drainage Culvert has been cleared", "Rear Fence has been breached", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
+    expect = ["Drainage Culvert has been cleared", "Rear Turnstile has been blown up", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
               "Uplink established", "Command Post constructed"]
     join("b")
     build((-1960, 64, 66), 0, 14); shot("culvert")

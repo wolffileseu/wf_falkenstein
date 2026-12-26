@@ -17,22 +17,47 @@ HOLES = [(L.BX, L.BY, L.BX + L.BW, L.BY + L.BL), PIT, TUNNEL]
 YARD_HOLES = HOLES[:2]                       # the yard runs across the tunnel
 
 
+RUNS = []                                    # (axis, line, from, to) of every stretch of fence
+
+
+def fence_models(m):
+    """Y posts every 128 units, NATO wire on top, a second coil in front of the south side, warning signs outside."""
+    rel, posts = "models/mapobjects/wf_falkenstein/", set()
+
+    def put(name, axis, at, u, z, yaw, **k):
+        m.ent("misc_model", origin=(round(u), at, z) if axis == "x" else (at, round(u), z), angle=yaw, model=f"{rel}{name}.md3", **k)
+    for axis, at, u0, u1 in RUNS:
+        n = max(1, round((u1 - u0) / 128))
+        yaw = 90 if axis == "x" else 0
+        out = {C[0]: 180, C[1]: 270, C[2]: 0, C[3]: 90}[at]
+        dx, dy = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[out]
+        for i in range(n + 1):
+            u = u0 + (u1 - u0) * i / n
+            key = (axis, at, round(u))
+            blocked = axis == "y" and L.BREACH_W[0] - 20 < u < L.BREACH_W[1] + 20
+            if key not in posts and not blocked:
+                posts.add(key)
+                put("fence_post_y", axis, at, u, 0, yaw)
+            if i == n:
+                break
+            c, s = u + (u1 - u0) / n / 2, f"1 {(u1 - u0) / n / 128:.4f} 1"
+            put("nato_coil", axis, at, c, 199, yaw, modelscale_vec=s)
+            if at == C[1]:
+                put("nato_coil_ground", axis, at - 36, c, 0, yaw, modelscale_vec=s)
+            if i % 4 == 1:
+                m.ent("misc_model", origin=(round(c), at + 3 * dy, 104) if axis == "x" else (at + 3 * dx, round(c), 104), angle=out, model=f"{rel}fence_sign.md3")
+        if at == C[1]:                                           # nobody walks through the wire
+            m.add(box(u0, at - 56, 0, u1, at - 16, 40, "common/clip", True))
+
+
 def fence_run(o, axis, at, u0, u1):
-    """Chain link with razor wire on top; posts every 256 units."""
-    f = T("fence", 0.5)
-    w = T("razorwire", (0.25, 32 / 64))
+    """Twin-wire mesh panels; posts and NATO wire are models, see fence_models()."""
+    f = T("fence_panel", 0.125)
+    RUNS.append((axis, at, u0, u1))
     if axis == "x":
         o.append(box(u0, at - 1, 0, u1, at + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
-        o.append(box(u0, at - 1, FENCE_H, u1, at + 1, FENCE_H + 32, {"n": w, "s": w, "*": CAULK}, True))
     else:
         o.append(box(at - 1, u0, 0, at + 1, u1, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
-        o.append(box(at - 1, u0, FENCE_H, at + 1, u1, FENCE_H + 32, {"e": w, "w": w, "*": CAULK}, True))
-    n = max(1, round((u1 - u0) / 256))
-    for i in range(n + 1):
-        u = round(u0 + (u1 - u0) * i / n)
-        u = min(max(u, u0 + 4), u1 - 4)
-        o.append(box(u - 4, at - 4, 0, u + 4, at + 4, WIRE_H, METAL_L, True) if axis == "x"
-                 else box(at - 4, u - 4, 0, at + 4, u + 4, WIRE_H, METAL_L, True))
     clip = "common/clip"
     o.append(box(u0, at - 4, FENCE_H, u1, at + 4, 480, clip, True) if axis == "x"
              else box(at - 4, u0, FENCE_H, at + 4, u1, 480, clip, True))
@@ -57,19 +82,24 @@ def fences():
     # gate portal with a beam that carries the logo
     y = C[1]
     for x in (g[0] - 32, g[1]):
-        o.append(box(x, y - 16, 0, x + 32, y + 16, 256, {"*": EXT}, True))
+        o.append(box(x, y - 16, 0, x + 32, y + 16, 208, {"*": EXT}, True))
     o.append(box(g[0] - 32, y - 16, 208, g[1] + 32, y + 16, 288, {"*": METAL}, True))
     o.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, 520, "common/clip", True))
     # breach N: posts stay when the segment is gone
-    for x in bn:
-        o.append(box(x - 6, C[3] - 6, 0, x + 6, C[3] + 6, WIRE_H, METAL_L, True))
-    o.append(box(bn[0], C[3] - 4, 168, bn[1], C[3] + 4, 480, "common/clip", True))
+    # turnstile between two plates, the fence goes on above it
+    for a, b in ((bn[0], bn[0] + 12), (bn[1] - 12, bn[1])):
+        o.append(box(a, C[3] - 6, 0, b, C[3] + 6, 124, METAL_L, True))
+    f = T("fence_panel", 0.125)
+    o.append(box(bn[0], C[3] - 1, 124, bn[1], C[3] + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
+    RUNS.append(("x", C[3], *bn))
+    o.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, 480, "common/clip", True))
     # breach W: concrete culvert through the fence line, 96 high
     x = C[0]
     o += [box(x - 96, bw[0] - 16, 0, x + 96, bw[0], 112, PLINTH, True), box(x - 96, bw[1], 0, x + 96, bw[1] + 16, 112, PLINTH, True),
           box(x - 96, bw[0] - 16, 112, x + 96, bw[1] + 16, 128, {"t": YARD, "*": PLINTH}, True)]
-    f = T("fence", 0.5)
-    o.append(box(x - 1, bw[0] - 16, 128, x + 1, bw[1] + 16, FENCE_H + 32, {"e": f, "w": f, "*": CAULK}, True))
+    f = T("fence_panel", 0.125)
+    RUNS.append(("y", x, bw[0] - 16, bw[1] + 16))
+    o.append(box(x - 1, bw[0] - 16, 128, x + 1, bw[1] + 16, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
     o.append(box(x - 4, bw[0] - 16, 192, x + 4, bw[1] + 16, 480, "common/clip", True))
     return o
 
@@ -83,7 +113,7 @@ def tower():
     o = []
     for sx in (-1, 1):
         for sy in (-1, 1):
-            o.append(box(cx + sx * r - 8, cy + sy * r - 8, 0, cx + sx * r + 8, cy + sy * r + 8, z + 120, METAL, True))
+            o.append(box(cx + sx * r - 9, cy + sy * r - 9, 0, cx + sx * r + 9, cy + sy * r + 9, z + 120, METAL, True))
     # X bracing
     for k in range(2):
         za, zb = 8 + k * 136, 136 + k * 136
@@ -159,4 +189,6 @@ def shed():
 
 
 def build(m):
+    RUNS.clear()
     m.add(yard(), fences(), tower(), outposts(), shed())
+    fence_models(m)

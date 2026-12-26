@@ -1,9 +1,10 @@
 """Models that make the rooms look lived in. Baked into the BSP as misc_model;
 collision comes from simple clip boxes."""
 import layout as L
+import md3
 from building import HOF2
-from gameplay import CLIP, Z, at, lb
-from mapfmt import box
+from gameplay import CLIP, SCREENS, STATUS_ROWS, Z, at, lb
+from mapfmt import CAULK, box
 from mats import *
 
 REL = "models/mapobjects/wf_falkenstein/"
@@ -34,6 +35,9 @@ def rack_row(m, x0, y_wall, z, yaw, kinds):
         m.add(lb(x - 2, y - 2, z + 116, x + 2, y + 2, z + L.CLEAR, METAL, True))
 
 
+EYE = 64                  # eye height of a standing player: middle of everything that hangs on a wall to be read
+
+
 def poster(m, x, y, zz, yaw, n):
     """Framed picture 72 x 72 on a wall that faces yaw 0 or 180 (x is the wall surface)."""
     s = 1 if yaw == 0 else -1
@@ -49,14 +53,17 @@ def hall_of_fame(m):
     # carpet and framed levelshots of real maps, four beside the plaques, four beside the door
     m.add(lb(a + 40, y0 := 990, z, c - 90, y0 + 128, z + 1, {"t": CARPET, "*": METAL_L}, True), lb(c - 110, 800, z, c - 70, 1300, z + 1, {"t": CARPET, "*": METAL_L}, True))
     for i, (wall_x, y) in enumerate([(c - 24, 760), (c - 24, 955), (c - 24, 1145), (c - 24, 1340), (a + 24, 760), (a + 24, 900), (a + 24, 1200), (a + 24, 1340)]):
-        poster(m, wall_x, y, z + 62, 180 if i < 4 else 0, i + 1)
+        poster(m, wall_x, y, z + EYE - 36, 180 if i < 4 else 0, i + 1)
     for y in (860, 1050, 1240):                          # spotlights for the plaques
         m.add(lb(c - 108, y - 6, z + L.CLEAR - 14, c - 96, y + 6, z + L.CLEAR, METAL_L, True))
         m.ent("light", origin=at(c - 102, y, z + 130), light=170, spawnflags=3, _color="1 0.95 0.86")
     # the old terminal in the middle, screen towards the door
     x, y = 800, 1050
     mdl(m, "desk", x, y, z + 1, 180)
-    mdl(m, "chair_office", x - 40, y + 14, z + 1, 20)
+    # easter egg: the author of the map at work
+    mdl(m, "chair_office", x - 38, y, z + 1, 0)
+    mdl(m, "author_pc", x - 38, y, z + 1, 0)
+    m.add(lb(x - 48, y - 12, z + 1, x - 17, y + 12, z + 54, SOLID, True))
     mdl(m, "retro_pc", x, y, z + 31, 180)
     m.add(lb(x - 17, y - 36, z + 1, x + 17, y + 36, z + 31, SOLID, True), lb(x - 8, y - 18, z + 30, x + 20, y + 18, z + 52, SOLID, True))
 
@@ -99,9 +106,16 @@ def offices(m):
     for y in (1720, 1850):
         for x in (850, 926, 1090, 1166, 1242):
             workplace(m, x, y, z, 270)
-    for i, n in enumerate(("mon_status", "term_p3", "mon_log", "mon_status")):
+    for i, n in enumerate(("mon_site", "mon_nosignal", "mon_log", "mon_net")):
         x = 830 + 124 * i
-        m.add(lb(x, 2008, z + 72, x + 120, 2016, z + 150, {"s": T(n, fit=(1, 1)), "*": METAL}, True))
+        m.add(lb(x, 2008, z + 71, x + 120, 2016, z + 151, {"s": T(n, fit=(1, 1)), "*": METAL}, True))
+    # alarm lamps of the site board and a copy of the uplink terminal, both switched by the script
+    for k, n in enumerate(STATUS_ROWS):
+        q = z + 151 - 18 - 8 * k
+        m.ent("func_static", [lb(830 + 84, 2007, q - 3, 830 + 114, 2008, q + 3, {"s": T("mon_alarm", fit=(1, 1)), "*": METAL})], targetname=f"st_{n}", scriptname=f"st_{n}")
+    for n in SCREENS:
+        t = "terminal" if n == "term_idle" else n
+        m.ent("func_static", [lb(954, 2007, z + 71, 1074, 2008, z + 151, {"s": T(t, fit=(1, 1)), "*": METAL})], targetname=n, scriptname=n)
     put(m, "shelf_binders", 1368, 1330, z, 180)
     put(m, "shelf_binders", 1368, 1380, z, 180)
     mdl(m, "plant", 500, 1290, z, 20)
@@ -109,23 +123,23 @@ def offices(m):
         mdl(m, ("rack_servers", "rack_network", "rack_door")[(y // 32) % 3], 506, y, z, 0)
     m.add(lb(484, 1574, z, 528, 1798, z + 88, SOLID, True))
     meeting(m, 660, 1700, z, 0, "chair_office")
-    for x in (560, 610, 660):
+    for x in (516, 566, 616):
         put(m, "shelf_binders", x, 2005, z, 270)
     # landing and west hall
-    for i, y in enumerate((1190, 1300, 1410, 1520)):
-        poster(m, 32, y, z + 62, 0, i + 1)
+    for i, y in enumerate((1260, 1345, 1580, 1665)):
+        poster(m, 280, y, z + EYE - 36, 0, i + 1)
     for i, y in enumerate((330, 440, 550)):
-        poster(m, 464, y, z + 62, 180, i + 5)
+        poster(m, 464, y, z + EYE - 36, 180, i + 5)
     for y in (420, 520):
         put(m, "sofa", 51, y, z, 0)
     mdl(m, "plant", 58, 610, z, 30)
-    mdl(m, "plant", 58, 1650, z, 200)
+    mdl(m, "plant", 446, 1640, z, 200)
     # north office
     put(m, "shelf_binders", 495, 480, z, 0)
     put(m, "locker", 855, 480, z, 180)
     for x in (540, 640, 770):
         workplace(m, x, 840, z, 270)
-    mdl(m, "whiteboard", 480, 760, z + 40, 0)
+    mdl(m, "whiteboard", 480, 760, z + EYE, 0)
     put(m, "shelf_binders", 856, 730, z, 180)
     mdl(m, "plant", 845, 420, z, 60)
     mdl(m, "bin", 590, 845, z, 0)
@@ -133,7 +147,7 @@ def offices(m):
     for x in (560, 780):
         workplace(m, x, 51, z, 90)
     meeting(m, 620, 260, z, 90, "chair_office")
-    mdl(m, "whiteboard", 480, 260, z + 40, 0)
+    mdl(m, "whiteboard", 480, 260, z + EYE, 0)
     put(m, "shelf_binders", 670, 41, z, 90)
     mdl(m, "bin", 505, 46, z, 0)
     # canteen
@@ -144,8 +158,8 @@ def offices(m):
     put(m, "coffee_station", 1362, 728, z, 180)
     mdl(m, "bin", 1366, 685, z, 0)
     mdl(m, "plant", 1350, 500, z, 0)
-    poster(m, 880, 780, z + 62, 0, 4)
-    poster(m, 1376, 560, z + 62, 180, 7)
+    poster(m, 880, 780, z + EYE - 36, 0, 4)
+    poster(m, 1376, 560, z + EYE - 36, 180, 7)
     # break room
     meeting(m, 1120, 250, z, 90, "chair_simple")
     put(m, "sofa", 1190, 51, z, 90)
@@ -176,11 +190,17 @@ def vault(m):
 def outside(m):
     """Logo on the facade and in the lobby, scrap racks and the old forklift in the yard."""
     zl = Z[2] + 110
-    mdl(m, "logo_facade", 770, 0, zl, 270)                # south front, seen from the gate
-    mdl(m, "logo_facade", L.BW, 1372, zl, 0)              # east front beside the entrance
-    for d in (-170, 0, 170):
-        m.ent("light", origin=at(770 + d, -60, zl), light=130, spawnflags=3, _color="1 0.10 0.06")
-        m.ent("light", origin=at(L.BW + 60, 1372 + d, zl), light=130, spawnflags=3, _color="1 0.10 0.06")
+    md3.reskin("logo_facade", "logo_letters", {"logo_sign": "logo_letters"})
+    tag, halo = T("logo_tag", fit=(1, 1)), T("logo_halo", fit=(1, 1))
+    for side, u in (("s", 770), ("e", 1372)):             # south front seen from the gate, east front beside the entrance
+        def plate(d, u0, z0, u1, z1, tex):
+            m.add(lb(u + u0, -d - 1, zl + z0, u + u1, -d, zl + z1, {"s": tex, "*": CAULK}, True) if side == "s" else
+                  lb(L.BW + d, u + u0, zl + z0, L.BW + d + 1, u + u1, zl + z1, {"e": tex, "*": CAULK}, True))
+        mdl(m, "logo_letters", *((u, 0) if side == "s" else (L.BW, u)), zl, 270 if side == "s" else 0, _cs=0)
+        plate(1, -272, -90, 272, 90, halo)
+        plate(9, 24, -60, 240, -5, tag)
+        for d in (-150, 0, 150):
+            m.ent("light", origin=at(*((u + d, -70) if side == "s" else (L.BW + 70, u + d)), zl), light=70, spawnflags=3, _color="1 0.16 0.08")
     mdl(m, "logo_sign", 1220, 875, Z[0] + 130, 90)
     yard = [("forklift", 1150, 330, 205, (60, 34, 70)), ("old_rack_a", 1255, 520, 170, (24, 24, 92)), ("old_rack_b", 1262, 620, 180, (24, 35, 92)),
             ("old_rack_down", 1215, 190, 250, (36, 46, 30)), ("pallet", 1250, 420, 95, (24, 32, 8)), ("pallet", 1250, 420, 88, None), ("old_rack_a", 1240, 60, 200, (24, 24, 92))]
@@ -190,29 +210,53 @@ def outside(m):
             m.add(box(x - c[0], y - c[1], 0, x + c[0], y + c[1], c[2], SOLID, True))
 
 
-COVER = {"ac_unit": (24, 48, 56), "roof_vent": (12, 12, 44), "antenna_mast": (12, 12, 230), "generator": (26, 60, 68), "container_hq": (46, 112, 98),
-         "cable_drum": (32, 20, 62), "crate_wf": (24, 24, 40), "barrel": (12, 12, 36), "barrier": (12, 48, 40)}
+COVER = {"roof_ac": (16, 25, 68), "ac_unit": (24, 48, 56), "roof_vent": (12, 12, 44), "antenna_mast": (12, 12, 230), "generator": (26, 60, 68), "container_hq": (46, 112, 98),
+         "cable_drum": (32, 20, 62), "crate_wf": (24, 24, 40), "barrel": (12, 12, 36), "barrier": (12, 48, 40),
+         "van": (100, 40, 84), "dumpster": (24, 40, 50), "boom_barrier": (12, 12, 46), "bollard": (7, 7, 36), "bike_stand": (30, 40, 30), "floodlight_trailer": (34, 24, 60),
+         "pallet_tarp": (25, 32, 54), "pallet_boxes": (24, 32, 44), "pipe_stack": (36, 58, 60), "gas_bottles": (12, 30, 58), "sandbags": (14, 55, 38), "crt_pile": (28, 36, 30),
+         "tool_cart": (12, 19, 42)}
+
+
+BREAKABLE = {"crate_wf": ("wood", 60, 0), "barrel": ("metal", 90, 90)}      # debris, health, damage around it
 
 
 def cover(m, name, x, y, z, yaw):
     """Technical prop at world coordinates that gives cover; yaw in steps of 90 degrees."""
-    m.ent("misc_model", origin=(x, y, z), angle=yaw, model=f"{REL}{name}.md3")
     a, b, h = COVER[name]
     if yaw % 180:
         a, b = b, a
+    if name in BREAKABLE:
+        kind, health, dmg = BREAKABLE[name]
+        md3.reskin(name, f"{name}_ent", {"tech_b": "tech_ent", "crate_transport": "crate_transport_ent"})
+        m.ent("func_explosive", [box(x - a, y - b, z, x + a, y + b, z + h, SOLID), box(x - 2, y - 2, z - 2, x + 2, y + 2, z + 2, "common/origin")],
+              model2=f"{REL}{name}_ent.md3", type=kind, health=health, dmg=dmg, mass=120)
+        return
+    m.ent("misc_model", origin=(x, y, z), angle=yaw, model=f"{REL}{name}.md3")
     m.add(box(x - a, y - b, z, x + a, y + b, z + h, SOLID, True))
 
 
 def technics(m, t):
     zr = Z[3]
-    for n, x, y, yaw in (("ac_unit", 1180, 1470, 0), ("ac_unit", 1180, 1620, 0), ("ac_unit", 300, 1560, 180), ("ac_unit", 560, 1730, 90), ("ac_unit", 200, 900, 180),
+    for n, x, y, yaw in (("ac_unit", 560, 1730, 90), ("ac_unit", 200, 900, 180),
                          ("roof_vent", 980, 1760, 0), ("roof_vent", 430, 1400, 0), ("roof_vent", 1250, 700, 0), ("roof_vent", 860, 1560, 0),
                          ("antenna_mast", 1290, 1880, 0), ("antenna_mast", 170, 200, 90), ("crate_wf", 520, 1260, 0), ("crate_wf", 930, 1200, 90)):
         cover(m, n, L.BX + x, L.BY + y, zr, yaw)
     for n, x, y, yaw in (("generator", -1420, 640, 180), ("barrel", -1430, 540, 0), ("barrel", -1404, 526, 90), ("barrel", -1436, 512, 270), ("cable_drum", -1480, 250, 0),
                          ("cable_drum", -1420, 180, 90), ("crate_wf", -440, -690, 0), ("crate_wf", -440, -636, 90), ("barrier", -340, -960, 90), ("barrier", 330, -960, 90),
-                         ("barrier", 420, 1840, 90), ("barrier", -700, 1840, 90), ("ac_unit", -900, 1700, 90), ("crate_wf", 300, 1500, 0)):
+                         ("barrier", 420, 1840, 90), ("barrier", -700, 1840, 90), ("ac_unit", -900, 1700, 90), ("crate_wf", 300, 1500, 0),
+                         # vehicles and work places; the road of the truck stays free
+                         ("van", 1180, 1240, 270), ("van", -860, -1040, 0), ("bike_stand", 172, 900, 0), ("dumpster", -1322, 1350, 180), ("dumpster", -1322, 1256, 180),
+                         ("crt_pile", -1326, 1160, 180), ("boom_barrier", 215, -1060, 0), *[("bollard", 240, 440 - 110 * i, 0) for i in range(5)],
+                         ("floodlight_trailer", 980, -330, 180), ("floodlight_trailer", -1000, 1880, 270), ("pallet_tarp", 1290, 790, 0), ("pallet_tarp", 1290, 866, 0),
+                         ("pallet_tarp", -1700, -520, 0), ("pallet_tarp", -1700, -600, 180), ("pallet_boxes", 1160, 960, 90), ("pallet_boxes", -440, -540, 0), ("pallet_boxes", 1010, 520, 0),
+                         ("pipe_stack", -1690, 1340, 0), ("pipe_stack", 760, 1930, 90), ("gas_bottles", -640, 1646, 90), ("gas_bottles", -570, 1646, 90),
+                         ("sandbags", -330, -520, 270), ("sandbags", 960, -560, 270), ("sandbags", 250, 1690, 90), ("sandbags", -1560, -180, 180), ("sandbags", 560, 1290, 0),
+                         ("crt_pile", 1270, 990, 180), ("tool_cart", 1080, 430, 180), ("crate_wf", 960, 560, 0), ("crate_wf", 1290, 1090, 0), ("crate_wf", 1290, 1140, 90),
+                         ("crate_wf", -1700, -440, 0), ("crate_wf", -1500, 1500, 0), ("crate_wf", 700, 1420, 90), ("crate_wf", 240, -560, 0), ("barrel", 1000, -270, 0), ("barrel", 1026, -262, 0),
+                         ("barrel", 860, 1920, 0)):
         cover(m, n, x, y, 0, yaw)
+    for x, y, dx, dy in ((980, -330, -1, 0), (-1000, 1880, 0, -1)):
+        m.ent("light", origin=(x + 60 * dx, y + 60 * dy, 176), light=750, spawnflags=3, _color="0.9 0.95 1")
     # mobile field office at the allied camps, on level ground away from the road;
     # not in the south-east, the truck passes through there
     for k in ("SW", "NW", "NE"):

@@ -27,7 +27,8 @@ def draw():
     fi = np.clip(((c + T.HALF) / L.GRID * 8 + 4).astype(int), 0, h.shape[0] - 1)
     hh = h[np.ix_(fi, fi[::-1])].T
     lay = t.layer[np.ix_(gi, gi[::-1])].T
-    pal = np.zeros((4, 3))
+    pal = np.zeros((5, 3))
+    pal[T.PATH] = (150, 138, 108)
     pal[T.GRASS], pal[T.ROCK], pal[T.DIRT], pal[T.ROAD] = (92, 98, 62), (104, 98, 86), (106, 92, 64), (170, 160, 136)
     img = np.stack([np.asarray(Image.fromarray(pal[lay][..., i].astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))) for i in range(3)], -1).astype(float)
     gy, gx = np.gradient(hh, 2 * H / n)
