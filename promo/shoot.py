@@ -3,6 +3,7 @@
 The game gets a fixed time step, so every picture is exactly 8 ms of game time later than the one before, however long it takes to draw.
 Several of them ("sub" in takes.json, default 4) make one frame of the film with the shutter open."""
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -67,12 +68,21 @@ def shoot(name, port=27995):
     d.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(d / "screenshots", ignore_errors=True)
     shutil.copy2(ROOT / "promo" / "promo.cfg", d)
+    script = d / "maps" / f"{MAPNAME}.script"
+    script.unlink(missing_ok=True)
+    if "bolts" in t:                                       # lightning again and again, only where the camera looks
+        script.parent.mkdir(exist_ok=True)
+        text = (ROOT / "src" / "maps" / script.name).read_text()
+        for i in range(1, 7):
+            text = re.sub(rf"accum 0 trigger_if_equal {i - 1} storm strike{i}\b", f"accum 0 trigger_if_equal {i - 1} storm strike{t['bolts'][i % len(t['bolts'])]}", text)
+        text = re.sub(r"(togglespeaker thunder_\w+)", "wait 50", text.replace("wait random 14000 38000", "wait random 500 900"))
+        script.write_text(re.sub(r"\bwait (250|400|1500|1900|2600|3200)\n(\t*wait 50\n)", r"wait 100\n\2", text), newline="\n")
     p = path(t["keys"], n)
     p = np.concatenate([p, np.repeat(p[-1:], LEAD, 0)])
     view = lambda v: "setviewpos " + " ".join(f"{q:.2f}" for q in v) + " 0 1"
     lines = ["exec promo.cfg", "wait 200", "team b 2 8", "wait 700", "god", "exec promo.cfg", f"cg_fov {t.get('fov', 90)}"]
     lines += PRE[t["pre"]]() if "pre" in t else []
-    lines += [view(p[0]), "wait 60", "fixedtime 4", "wait 200"]
+    lines += ([] if "pre" in t else ["noclip"]) + [view(p[0]), "wait 60", "fixedtime 4", "wait 200"]      # a walking camera would touch the ground and bounce
     if "pre" in t:
         lines[-3:] = [view(p[0]), "fixedtime 4", "wait 8"]
     for i, v in enumerate(p):

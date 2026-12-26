@@ -9,12 +9,12 @@ from layout import VERSION
 
 v = sys.argv[1] if len(sys.argv) > 1 else VERSION
 pk3 = ROOT / "dist" / f"{MAPNAME}_{v}.pk3"
-H = home(f"pack_{v}")
+H = BUILD / "home" / f"packed_{v}"                    # not home(): that links the stage folder with the loose files
 (H / "etmain").mkdir(parents=True, exist_ok=True)
 shutil.copy2(pk3, H / "etmain" / pk3.name)
 args = [str(x) for x in engine_args(H)]
 # the stage folder with the loose files must not be on the search path
-assert "fs_basepath" in " ".join(args)
+assert (H / "etmain").resolve() != GAME.resolve() and [q.name for q in (H / "etmain").iterdir()] == [pk3.name]
 # test versions announce themselves, a release only shows up as the loaded pk3
 mark = [f"version {v}"] if v[0] == "a" else [pk3.name, "Game Initialization completed"]
 for k in range(12):

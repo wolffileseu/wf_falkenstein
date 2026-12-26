@@ -1,6 +1,6 @@
-"""Cut the filmed takes to the song and grade them. Usage: cut.py [--fast]   -> build/promo/clip.mp4
+"""Cut the filmed takes to the song and grade them. Usage: cut.py [--fast] [--part from to] [--gaps]   -> build/promo/trailer.mp4 or draft.mp4
 
-Times are seconds of the song. Everything is computed from the frame number, so a second run gives the same film."""
+The order of the takes is in cutlist.py. Everything is computed from the frame number, so a second run gives the same film."""
 import subprocess
 import sys
 import wave
@@ -11,26 +11,25 @@ from pathlib import Path
 import cv2
 import moderngl
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cutlist import *
 from ledwall import wall
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / "build" / "promo"
 FF = str(ROOT / "_tools" / "ffmpeg" / "ffmpeg.exe")
 FAST = "--fast" in sys.argv
+if "--part" in sys.argv:                     # --part 0 31: only these seconds of the song
+    START, END = (float(q) for q in sys.argv[sys.argv.index("--part") + 1:][:2])
 W, H, FPS = (1280, 720, 30) if FAST else (2560, 1440, 60)
-BEAT, DROP = .4294, 29.55                  # measured from the drop to the last hit at 144.6 s
-b = lambda n: DROP + n * BEAT
-START, END = b(-13), b(18)
 BOOM = int((P / "boom_frame.txt").read_text()) if (P / "boom_frame.txt").exists() else 60       # frame of the take in which the gate goes off
-# start, take, first frame of the take, speed; EXPOSURE keeps the night dark and the white vault from burning out
-EXPOSURE = {"fence": .62, "gate": .72, "boom": .72, "facade": .78, "noc": .72, "racks": .85, "vault": .52, None: 1}
-CUTS = [(b(-13), "fence", 8, 1), (b(-9), "gate", 10, 1), (b(-5), "noc", 10, 1), (b(-2), "boom", BOOM - 26, .5), (DROP, "boom", BOOM, .8),
-        (b(4), "racks", 6, 1.2), (b(6), "vault", 6, 1.2), (b(8), "facade", 6, 1.2), (b(10), None, 0, 1)]
-FLASH = {b(-9): .15, b(-5): .15, DROP: 1.6, b(4): .3, b(6): .22, b(8): .25, b(10): .4}            # white flashes that fade quickly
-LIGHTNING = [b(-11.5), b(-11.2), b(-7), b(-6.7)]
-SHAKE = {DROP: 1.0, b(4): .25, b(6): .25, b(8): .25, b(10): .7}
+CUTS = cuts(BOOM)
+HARD = hard(CUTS)
+FLASH = {DROP: 1.6, LAST: .5, b(108): .5, **{q: .2 for q in HARD}}                                # white flashes that fade quickly
+SHAKE = {DROP: 1.0, LAST: .7, b(108): .5, b(9.6): .6, b(150.4): .8, b(154): .5, **{q: .22 for q in HARD if q != b(108)}}
+HITS = {DROP: 1, LAST: .7, b(108): .5, b(9.6): .5, b(150.4): .7}                                  # deep explosions under the song
 fall = lambda t, t0, k: np.exp(-(t - t0) * k) if t >= t0 else 0.
 rng = np.random.default_rng(7)
 SPARKS = np.c_[rng.normal(0, 1, 900), rng.random(900) ** .6, rng.random(900), rng.random(900)]    # direction, speed, lifetime, brightness
@@ -56,22 +55,66 @@ def sparks(im, t, x0, y0, force):
     im += lay + cv2.GaussianBlur(lay, (0, 0), 7 * s) * 2.2
 
 
+FILES, EXPOSURE = {}, {}
+for _, take, _, _ in CUTS:
+    if take and not take.startswith("card:") and take not in FILES:
+        FILES[take] = sorted((P / "takes" / take).glob("m*.jpg"))
+
+
+def expose():
+    """One exposure per take: the night stays dark and the white rooms do not burn out."""
+    for k, f in FILES.items():
+        m = np.median([cv2.imread(str(q), cv2.IMREAD_REDUCED_GRAYSCALE_8).mean() for q in f[::8]]) if f else 80
+        EXPOSURE[k] = float(np.clip(.72 * (80 / m) ** .6, .5, 1.0))
+
+
+def check():
+    """Every cut needs enough filmed pictures."""
+    ok = True
+    for c, e in zip(CUTS, [q[0] for q in CUTS[1:]] + [END]):
+        if c[1] in FILES and (need := c[2] + (e - c[0]) * 60 * c[3]) > len(FILES[c[1]]) + 1:
+            print(f"{c[1]} at {c[0]:.1f} s needs {need:.0f} pictures, has {len(FILES[c[1]])}")
+            ok = False
+    return ok
+
+
+def card(text, u, length):
+    """Words in linear light, slowly growing, with soft edges in time."""
+    im = np.zeros((H, W, 3), np.uint8)
+    if text:
+        s = H / 1440 * (1 + .012 * u)
+        f = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", round(92 * s))
+        f.set_variation_by_name("SemiBold Condensed")
+        gap = 20 * s * (1 + .10 * u)
+        w = sum(f.getlength(q) + gap for q in text) - gap
+        p = Image.new("L", (W, H)); d = ImageDraw.Draw(p); x = (W - w) / 2
+        for q in text:
+            d.text((x, H / 2), q, font=f, fill=255, anchor="lm"); x += f.getlength(q) + gap
+        k = min(1, u / .22) * min(1, max(0, length - u) / .25)
+        im = (np.asarray(p, np.float32)[..., None] * k * np.array([1, .96, .92], np.float32)).astype(np.uint8)
+    return im
+
+
 def prepare(i):
     """Everything the processor does for one frame: load, sparks, end card, blurred highlights at quarter size."""
     t = START + i / FPS
     c = [q for q in CUTS if q[0] <= t + 1e-6][-1]
     s = H / 1440
-    expo = EXPOSURE[c[1]] * np.prod([1 + 2.2 * fall(t, q, 11) for q in LIGHTNING])
+    text = c[1] is not None and c[1].startswith("card:")
+    expo = .8 if text else EXPOSURE.get(c[1], 1)
     add = np.zeros((H // 2, W // 2, 3), np.float32)
-    if c[1]:
+    if text:
+        im = card(c[1][5:], t - c[0], next((q[0] for q in CUTS if q[0] > t + 1e-6), END) - c[0])
+        sm = (cv2.resize(im, (W // 4, H // 4), interpolation=cv2.INTER_AREA).astype(np.float32) / 255) ** 2.2
+    elif c[1]:
         f = c[2] + (t - c[0]) * 60 * c[3]
-        files = sorted((P / "takes" / c[1]).glob("m*.jpg"))
+        files = FILES[c[1]]
         lo = min(int(f), len(files) - 1); hi = min(lo + 1, len(files) - 1); m = f - int(f)
         rd = lambda q: cv2.resize(cv2.imread(str(files[q])), (W, H), interpolation=cv2.INTER_AREA)
         im = rd(lo)
         if m > .02 and hi != lo:
             im = cv2.addWeighted(im, 1 - m, rd(hi), m, 0)
-        if c[1] == "boom" and t >= DROP:
+        if c[1] == "boom" and DROP <= t:
             sparks(add, t - DROP, W * .5, H * .56, 1)
         sm = (cv2.resize(im, (W // 4, H // 4), interpolation=cv2.INTER_AREA).astype(np.float32) / 255) ** 2.2
     else:
@@ -79,20 +122,20 @@ def prepare(i):
         sm = cv2.resize(lin, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
         top = np.clip(lin / 4, 0, 1)                                    # lights brighter than white fit into the 8 bits as a quarter
         im = (top ** (1 / 2.2) * 255 + .5).astype(np.uint8); expo *= 4
-    sm = sm * (expo / 4 if not c[1] else expo) + cv2.resize(add, (W // 4, H // 4)) * EXPOSURE[c[1]]
+    sm = sm * (expo / 4 if not c[1] else expo) + cv2.resize(add, (W // 4, H // 4)) * EXPOSURE.get(c[1], 1)
     hot = np.maximum(sm - .42, 0) * 1.4
     bl = sum(cv2.GaussianBlur(hot, (0, 0), r * s) * g for r, g in ((4, .5), (14, .5), (45, .55)))
     st = cv2.GaussianBlur(np.maximum(sm.max(2) - .62, 0), (0, 0), sigmaX=90 * s, sigmaY=.8)
     bl += st[..., None] * np.array([1.5, .75, .45], np.float32) * .8
     amp = sum(v * fall(t, q, 4.5) for q, v in SHAKE.items())
-    u = dict(expo=expo, spark=EXPOSURE[c[1]], flash=sum(v * fall(t, q, 14) for q, v in FLASH.items()), zoom=1.03 + sum(.05 * v * fall(t, q, 6) for q, v in SHAKE.items()),
+    u = dict(lift=0. if text else 1., expo=expo, spark=EXPOSURE.get(c[1], 1), flash=sum(v * fall(t, q, 14) for q, v in FLASH.items()), zoom=1.03 + sum(.05 * v * fall(t, q, 6) for q, v in SHAKE.items()),
              rot=np.radians(1.1 * amp * np.sin(t * 59)), move=(34 * amp * s * np.sin(t * 71) / W, 34 * amp * s * np.sin(t * 83 + 1.3) / H),
-             split=(1.5 * s + 7 * s * amp) / W, seed=float(i % 997), fade=min(1., max(0., (END - t) / .5)))
+             split=(1.5 * s + 7 * s * amp) / W, seed=float(i % 997), fade=min(1., (t - START) / 1.5, max(0., (END - t) / .8)))
     return im.tobytes(), add.astype(np.float16).tobytes(), bl.astype(np.float16).tobytes(), u
 
 
 SHADER = """#version 330
-uniform sampler2D pic, sparks, bloom; uniform float expo, spark, flash, zoom, rot, split, seed, fade, aspect; uniform vec2 move, size; in vec2 uv; out vec4 o;
+uniform sampler2D pic, sparks, bloom; uniform float lift, expo, spark, flash, zoom, rot, split, seed, fade, aspect; uniform vec2 move, size; in vec2 uv; out vec4 o;
 vec3 look(vec2 p) {                                     // channels in the order blue, green, red
     vec2 q = p - .5 - move; q.x *= aspect; q = mat2(cos(rot), sin(rot), -sin(rot), cos(rot)) * q / zoom; q.x /= aspect; q += .5;
     vec3 c = pow(texture(pic, q).rgb, vec3(2.2)) * expo + texture(sparks, q).rgb * spark + texture(bloom, q).rgb + flash * vec3(.86, .95, 1.);
@@ -100,7 +143,7 @@ vec3 look(vec2 p) {                                     // channels in the order
     float l = dot(c, vec3(1. / 3.));
     c = l + (c - l) * vec3(1.08, 1.06, 1.14);
     c.g -= max(0., c.g - max(c.r, c.b)) * .55;            // calmer grass and fence, red stays red
-    c = c * (1. + (l - .35) * vec3(-.30, .02, .26)) + pow(1. - min(l, 1.), 6.) * vec3(.018, .008, .002);
+    c = c * (1. + (l - .35) * vec3(-.30, .02, .26)) + pow(1. - min(l, 1.), 6.) * vec3(.018, .008, .002) * lift;
     c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
     return c + (c - .5) * .10;
 }
@@ -156,9 +199,9 @@ def audio():
         low = np.sin(2 * np.pi * (28 * u + 60 * (1 - np.exp(-u * 9)) / 9)) * np.exp(-u * 2.2)
         nz = gen.normal(0, 1, n); nz = np.convolve(nz, np.ones(40) / 40, "same") * 4 * np.exp(-u * 3.4)
         return (low * .5 + nz * .22) * on * g
-    fx = hit(DROP, 1) + hit(b(10), .6)
+    fx = sum(hit(at, g) for at, g in HITS.items())
     a += fx[:, None]
-    a[:int(.15 * r)] *= np.linspace(0, 1, int(.15 * r))[:, None]; a[-int(.5 * r):] *= np.linspace(1, 0, int(.5 * r))[:, None]
+    a[:int(.05 * r)] *= np.linspace(0, 1, int(.05 * r))[:, None]; a[-int(.5 * r):] *= np.linspace(1, 0, int(.5 * r))[:, None]
     a = np.tanh(a * 1.05) * .95
     with wave.open(str(P / "clip.wav"), "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(r); w.writeframes((a * 32767).astype("<i2").tobytes())
@@ -167,8 +210,11 @@ def audio():
 if __name__ == "__main__":
     cv2.setNumThreads(1)
     n = int((END - START) * FPS)
+    if not check() and "--gaps" not in sys.argv:
+        sys.exit("takes are too short")
+    expose()
     audio()
-    out = P / ("draft.mp4" if FAST else "clip.mp4")
+    out = P / ("draft.mp4" if FAST else "trailer.mp4")
     enc = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(P / "clip.wav"), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
                             "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-shortest", str(out)], stdin=subprocess.PIPE)
