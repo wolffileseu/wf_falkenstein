@@ -143,6 +143,9 @@ Auf Wunsch des Autors direkt nach der a08. Änderungen gegenüber a08:
 - Noch nicht getestet: das originale W:ET 2.60b. Dort auch die Türsounds prüfen: `door1_*.wav` liegt im Paket von ET: Legacy, in pak0 bis pak2 war es nicht zu finden.
 - Bekannt und ohne Folgen: `geocheck` meldet einen 11 Units breiten Spalt zwischen zwei Mod-Schildern in einer Ecke der Galerie.
 
+## Blender-Dateien (26.12.2026)
+Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `blender/`, 184 Modelle, nach Themen sortiert. Jedes Modell wurde mit seiner MD3 verglichen (Dreiecke, Maße, Materialien: keine Abweichung). Die Python-Skripte dazu gehören nicht mehr ins Repo. Vom Generator abgeleitete Varianten (`*_ent`, `*_bed`, `crt_compile`, `logo_letters`, `turnstile_n`) und das ungenutzte `battery_rack` fehlen dort absichtlich.
+
 ## Weg zu 1.0 (Entscheidung des Autors, 26.12.2026)
 Nach dem Test der a08 mit Mitspielern folgt das Release 1.0, nicht wie geplant eine b1. Offen bis dahin: Funde aus dem Spielertest, Inhalt der drei Hall-of-Fame-Tafeln, die elf leeren Räume, FPS draußen und im Kontrollraum, Final-Compile, Test auf W:ET 2.60b, `.blend`-Dateien und Klon-Test für GitHub.
 
