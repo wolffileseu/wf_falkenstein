@@ -3,6 +3,7 @@
 Names are written as in the game, colour codes included (^ and a character). One line per tester; new ones simply go below."""
 TESTERS = [
     ("^>=^SW^>F^S= ^6Dennis", "double flag, stretched mountains, make it thunder!"),
+    ("^0La-^QC^xo^/@^rs^ET", "does not load on 2.60b!"),
 ]
 
 # colour table of the game (g_color_table), index = (character - '0') & 31

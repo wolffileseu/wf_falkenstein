@@ -155,7 +155,7 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
 ## Version 1.0.6 (27.12.2026)
-Fund des Autors: Das originale W:ET 2.60b brach beim Laden ab (`plaque_silver_bed.md3 has more than 1025 verts on a surface`). Bis dahin war nur mit ET: Legacy getestet, das viel größere Modelle annimmt. Betroffen war jede Version mit diesen Modellen.
+Fund von La-Co@sT (steht jetzt mit den eigenen Namensfarben auf dem Whiteboard der Map-Tester und in den Readmes): Das originale W:ET 2.60b brach beim Laden ab (`plaque_silver_bed.md3 has more than 1025 verts on a surface`). Bis dahin war nur mit ET: Legacy getestet, das viel größere Modelle annimmt. Betroffen war jede Version mit diesen Modellen.
 - Sieben Modelle (sechs Tafeln, Ortsschild) sind in mehrere Flächen geteilt (`tools/md3split.py`), das Aussehen ist gleich.
 - Fünf Bilder hatten Kantenlängen, die keine Zweierpotenz sind, und fehlten in 2.60b. `tools/pack.py` passt solche Bilder jetzt beim Packen an.
 - `tools/md3limits.py` prüft bei jedem Packen alle Modelle gegen die Grenzen von 2.60b.

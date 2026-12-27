@@ -31,7 +31,8 @@ Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
 New       1.0.6: loads on the original W:ET 2.60b again (models and pictures
-          were too big for the old engine).
+          were too big for the old engine), found by La-Co@sT, who is now
+          on the whiteboard of the map testers.
           1.0.5: real materials: walls, floors, doors, ground, rock, trees
           and equipment made from photographs instead of painted patterns.
           1.0.4: correct signs inside the Tape Vault and the power room,
@@ -44,7 +45,7 @@ New       1.0.6: loads on the original W:ET 2.60b again (models and pictures
           stretched, only one flag in the Control Room, cables and glowing
           lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
-Tested by =WF= Dennis
+Tested by =WF= Dennis, La-Co@sT
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
           the source repository. Photographs: Poly Haven (CC0).
 
@@ -77,7 +78,8 @@ Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
 Neu           1.0.6: laedt wieder auf dem originalen W:ET 2.60b (Modelle und
-              Bilder waren zu gross fuer die alte Engine).
+              Bilder waren zu gross fuer die alte Engine), gefunden von La-Co@sT,
+              jetzt auf dem Whiteboard der Map-Tester.
               1.0.5: echtes Material: Waende, Boeden, Tueren, Gelaende, Fels,
               Baeume und Geraete aus Fotos statt gemalter Muster.
               1.0.4: richtige Schilder innen im Bandtresor und in der
@@ -91,6 +93,6 @@ Neu           1.0.6: laedt wieder auf dem originalen W:ET 2.60b (Modelle und
               verzerrt, nur noch eine Flagge im Kontrollraum, Kabel und
               leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu
-Getestet von  =WF= Dennis
+Getestet von  =WF= Dennis, La-Co@sT
 Credits       Siehe wf_falkenstein_sound_credits.txt in dieser pk3 und
               CREDITS.md im Quell-Repository. Fotos: Poly Haven (CC0).
