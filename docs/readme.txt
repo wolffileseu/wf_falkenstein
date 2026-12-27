@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.6)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.7)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -30,7 +30,10 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.6: loads on the original W:ET 2.60b again (models and pictures
+New       1.0.7: the road tunnel has a real far end: a gorge at night with
+          Wolfsgrund, the village of the next map, below. The truck now
+          drives through the whole tunnel, and only then the round is won.
+          1.0.6: loads on the original W:ET 2.60b again (models and pictures
           were too big for the old engine), found by La-Co@sT, who is now
           on the whiteboard of the map testers.
           1.0.5: real materials: walls, floors, doors, ground, rock, trees
@@ -77,7 +80,10 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.6: laedt wieder auf dem originalen W:ET 2.60b (Modelle und
+Neu           1.0.7: Der Strassentunnel hat ein echtes Ende: eine Schlucht bei
+              Nacht, unten liegt Wolfsgrund, das Dorf der naechsten Karte. Der
+              LKW faehrt durch den ganzen Tunnel, erst dann ist gewonnen.
+              1.0.6: laedt wieder auf dem originalen W:ET 2.60b (Modelle und
               Bilder waren zu gross fuer die alte Engine), gefunden von La-Co@sT,
               jetzt auf dem Whiteboard der Map-Tester.
               1.0.5: echtes Material: Waende, Boeden, Tueren, Gelaende, Fels,

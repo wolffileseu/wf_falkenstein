@@ -2227,7 +2227,7 @@ truck
 
 	trigger check_end
 	{
-		accum 3 abort_if_not_equal 23
+		accum 3 abort_if_not_equal 25
 		accum 1 bitset 4
 	}
 
@@ -2278,6 +2278,8 @@ truck
 		accum 3 trigger_if_equal 20 truck seg_20
 		accum 3 trigger_if_equal 21 truck seg_21
 		accum 3 trigger_if_equal 22 truck seg_22
+		accum 3 trigger_if_equal 23 truck seg_23
+		accum 3 trigger_if_equal 24 truck seg_24
 	}
 
 	trigger seg_0
@@ -2441,9 +2443,23 @@ truck
 		trigger truck arrived
 	}
 
+	trigger seg_23
+	{
+		followspline 0 wftr_23 110 wait length 240
+		accum 3 set 24
+		trigger truck arrived
+	}
+
+	trigger seg_24
+	{
+		followspline 0 wftr_24 110 wait length 240
+		accum 3 set 25
+		trigger truck arrived
+	}
+
 	trigger arrived
 	{
-		accum 3 trigger_if_equal 23 truck escaped
+		accum 3 trigger_if_equal 25 truck escaped
 		trigger truck wreck
 		trigger truck check
 		trigger truck stop_if_needed

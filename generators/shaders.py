@@ -51,6 +51,10 @@ for n, parms in (("metal_grate", ("metalsteps", "trans", "alphashadow", "nomarks
        *[f"surfaceparm {p}" for p in parms],
        *stage(n, "alphaFunc GE128", "depthWrite", "rgbGen identity"),
        "{", "\tmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "\tdepthFunc equal", "}")
+# the next village behind the road tunnel: a picture with the real sky above it
+for n in ("village_night_1", "village_night_2"):
+    sh(n, f"qer_editorimage {B}{n}.tga", "nofog", "nopicmip", "surfaceparm nolightmap", "surfaceparm alphashadow", "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks",
+       *[l.replace("map ", "clampMap ", 1) for l in stage(n, "alphaFunc GE128", "depthWrite", "rgbGen identity")])
 # glass
 for n in ("glass", "door_glass"):
     sh(n, f"qer_editorimage {B}{n}.tga", "qer_trans 0.5", "cull disable", "surfaceparm trans", "surfaceparm glass", "surfaceparm nomarks",
@@ -64,7 +68,7 @@ def lcd(name, *frames, fps=2):
 lcd("terminal", "terminal", "terminal_b", fps=1.5)
 for n in range(6):
     lcd(f"term_p{n}", f"term_p{n}", *(f"term_p{n}_{t}" for t in (1, 2, 3)), fps=3)
-for n in ("village_view", "term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4", "vault_locks", "lock_open"):
+for n in ("term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4", "vault_locks", "lock_open"):
     lcd(n, n)
 # live picture (portal view of a misc_portal_camera); fades to static noise with distance
 sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm nolightmap", "surfaceparm nomarks",

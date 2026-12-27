@@ -59,6 +59,10 @@ def build(m, t):
             return False
         return not len(placed) or np.hypot(*(placed - (x, y)).T).min() > gap
 
+    first = len(m.ents)
+    real, t.h = t.h, t.solid                                   # the valley behind the tunnel leaves every other tree where it was
+    dug = lambda x, y: x > L.PORTAL_X and t.exit[round((x + HALF) / L.GRID), round((y + HALF) / L.GRID)]
+
     def put(name, x, y, sink=0.0, scale=1.0):
         z = min(t.z_at(x + a, y + b) for a in (-12, 12) for b in (-12, 12)) - sink
         yaw = int(rng.integers(360))
@@ -114,4 +118,7 @@ def build(m, t):
             elif name.startswith("rock"):
                 r, h = (30, 50) if name == "rock_a" else (18, 26)
                 m.add(box(a - r, b - r, z - 16, a + r, b + r, z + round(h * s), "common/clipweap", True))
+    t.h = real
+    gone = lambda e: e.keys["classname"] == "misc_model" and "origin" in e.keys and dug(*map(float, e.keys["origin"].split()[:2]))
+    m.ents[first:] = [e for e in m.ents[first:] if not gone(e)]
     print("nature:", sum(count.values()), count)

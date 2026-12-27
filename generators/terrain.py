@@ -94,7 +94,7 @@ class Terrain:
         self.path_z = np.concatenate(self.path_z)
         X, Y = np.meshgrid(XS, XS, indexing="ij")
         self.h, self.layer = self.field(X, Y)
-        self.h = np.rint(self.h).astype(int)
+        self.h, self.solid = np.rint(self.h).astype(int), np.rint(self.solid).astype(int)
 
     def field(self, X, Y):
         q = np.stack([X.ravel(), Y.ravel()], 1)
@@ -145,6 +145,17 @@ class Terrain:
         sx, sy = L.SPAWN["SE"]
         cut = (X >= sx) & (X <= L.PORTAL_X + L.PORTAL_LEN + 40) & (np.abs(Y - sy) <= 230)
         h = np.where(cut, self.spawn_z["SE"], h)
+        # Behind the tunnel: the gorge opens into a valley, the road runs down towards the next village (seen through the tube only).
+        self.solid = h                                                   # the closed mountain: nature.py keeps its places
+        s, dy = np.maximum(X - (L.PORTAL_X + L.PORTAL_LEN), 0), np.abs(Y - sy + 60 * np.sin((X - L.PORTAL_X) / 330) * (X > 5800))
+        q = np.clip(s - 140, 0, None)
+        floor = self.spawn_z["SE"] - 0.30 * q ** 2 / (q + 150)
+        half = 195 + 300 * smoothstep(s / 1300)                         # half width of the bottom, it widens like a funnel
+        bank = 190 + 1050 * smoothstep(s / 1300)
+        self.exit = (s > 0) & (dy < half + bank)
+        edge = np.clip((dy - half) / bank, 0, 1) ** 1.25
+        verge = (60 * smoothstep((dy - 150) / 260) + 45 * noise * smoothstep((dy - 150) / 120)) * (1 - edge)
+        h = np.where(self.exit, floor * (1 - edge) + verge + h * edge + 170 * noise * np.sin(np.pi * edge), h)
         # Texture layers.
         gx, gy = np.gradient(h, L.GRID)
         slope = np.hypot(gx, gy)
@@ -156,8 +167,10 @@ class Terrain:
         for sx, sy in L.SPAWN.values():
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
         layer[cut & (np.abs(Y - L.SPAWN["SE"][1]) < 150)] = ROAD
+        layer[self.exit & (layer == DIRT)] = GRASS
+        layer[self.exit & (dy < 125)] = ROAD
         # the road ends at the foot of a rock face
-        layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & (dc > 0)] = ROCK
+        layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & ~(self.exit & (dy < 125)) & (dc > 0)] = ROCK
         self.slope = slope
         return h, layer
 
@@ -200,7 +213,7 @@ class Terrain:
                 m = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
                 e = abs(h[m] - (h[a] + h[b]) / 2)
                 r = max(abs(XS[m[0]]), abs(XS[m[1]]))
-                e *= 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
+                e *= 0.8 if self.exit[m] else 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
                 xs, ys = (a[0], b[0], c[0]), (a[1], b[1], c[1])
                 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
                 # Never straddle the compound outline.
@@ -240,24 +253,27 @@ class Terrain:
             for v in q:
                 around.setdefault(v, []).append(q)
         three = lambda q: len({int(self.layer[v]) for v in q}) == 3
-        rng = np.random.default_rng(5)             # a random step now and then leads out of dead ends
-        for _ in range(400):
-            mixed = [q for q in tris if three(q)]
-            if not mixed:
-                return tris
-            for q in mixed:
-                if not three(q):
-                    continue
-                best, free = None, rng.random() < 0.25
-                for v in q:
-                    old = self.layer[v]
-                    for new in {int(self.layer[w]) for w in q} - {int(old)}:
-                        self.layer[v] = new
-                        score = (rng.random() if free else sum(map(three, around[v])), old == ROAD, sum(int(self.layer[w]) != new for r in around[v] for w in r))
-                        if best is None or score < best[0]:
-                            best = (score, v, new)
-                    self.layer[v] = old
-                self.layer[best[1]] = best[2]
+        start = self.layer.copy()
+        for seed in range(5, 25):                    # and a new start when it circles around the last few
+            self.layer[:] = start
+            rng = np.random.default_rng(seed)             # a random step now and then leads out of dead ends
+            for _ in range(400):
+                mixed = [q for q in tris if three(q)]
+                if not mixed:
+                    return tris
+                for q in mixed:
+                    if not three(q):
+                        continue
+                    best, free = None, rng.random() < 0.25
+                    for v in q:
+                        old = self.layer[v]
+                        for new in {int(self.layer[w]) for w in q} - {int(old)}:
+                            self.layer[v] = new
+                            score = (rng.random() if free else sum(map(three, around[v])), old == ROAD, sum(int(self.layer[w]) != new for r in around[v] for w in r))
+                            if best is None or score < best[0]:
+                                best = (score, v, new)
+                        self.layer[v] = old
+                    self.layer[best[1]] = best[2]
         raise AssertionError(f"{len(mixed)} triangles with three layers")
 
     def build(self, m, holes):

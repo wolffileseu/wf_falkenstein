@@ -154,6 +154,14 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.7 (27.12.2026)
+Wunsch des Autors: Der Tunnelausgang soll echt wirken, bei Nacht. Der Autor hat die Bilder bestätigt.
+- Statt der gemalten Bildwand liegt hinter dem Tunnel eine gebaute Schlucht mit Straße, Laterne, Fichten und dem echten Himmel der Map. Das Dorf in der Tiefe ist ein Bild der Map Wolfsgrund, mit Nachtlicht neu berechnet (`village_night_1/2`).
+- Spieler können durch den Tunnel bis kurz hinter die Mündung gehen.
+- Der LKW fährt durch den ganzen Tunnel, erst draußen gewinnen die Alliierten. Die Achse kann ihn also noch im Tunnel stoppen.
+- Alle übrigen Bäume stehen, wo sie standen.
+- **Tests:** LKW-Finale, ganze Runde, Paket, Wege, Texturen und 2.60b (alle Kamerapunkte, `com_hunkMegs 128`) bestanden. Bot-Match komplett, Sieg der Alliierten nach 11:11.
+
 ## Version 1.0.6 (27.12.2026)
 Fund von La-Co@sT (steht jetzt mit den eigenen Namensfarben auf dem Whiteboard der Map-Tester und in den Readmes): Das originale W:ET 2.60b brach beim Laden ab (`plaque_silver_bed.md3 has more than 1025 verts on a surface`). Bis dahin war nur mit ET: Legacy getestet, das viel größere Modelle annimmt. Betroffen war jede Version mit diesen Modellen.
 - Sieben Modelle (sechs Tafeln, Ortsschild) sind in mehrere Flächen geteilt (`tools/md3split.py`), das Aussehen ist gleich.

@@ -860,6 +860,42 @@ textures/wf_falkenstein/razorwire
 	}
 }
 
+textures/wf_falkenstein/village_night_1
+{
+	qer_editorimage textures/wf_falkenstein/village_night_1.tga
+	nofog
+	nopicmip
+	surfaceparm nolightmap
+	surfaceparm alphashadow
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		clampMap textures/wf_falkenstein/village_night_1.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/village_night_2
+{
+	qer_editorimage textures/wf_falkenstein/village_night_2.tga
+	nofog
+	nopicmip
+	surfaceparm nolightmap
+	surfaceparm alphashadow
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		clampMap textures/wf_falkenstein/village_night_2.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/glass
 {
 	qer_editorimage textures/wf_falkenstein/glass.tga
@@ -965,17 +1001,6 @@ textures/wf_falkenstein/term_p5
 	surfaceparm nomarks
 	{
 		animMap 3 textures/wf_falkenstein/term_p5.tga textures/wf_falkenstein/term_p5_1.tga textures/wf_falkenstein/term_p5_2.tga textures/wf_falkenstein/term_p5_3.tga
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/village_view
-{
-	qer_editorimage textures/wf_falkenstein/village_view.tga
-	surfaceparm nolightmap
-	surfaceparm nomarks
-	{
-		map textures/wf_falkenstein/village_view.tga
 		rgbGen identity
 	}
 }

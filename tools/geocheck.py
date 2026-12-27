@@ -6,7 +6,7 @@ or play wrong. Usage: geocheck.py [map file]
   windows   openings of the outer wall that are cut by an inner wall
   doorways  cabinets, guns, command post standing in front of a door
   guns      machine guns a player cannot mount
-  truck     its road under the terrain, in the air, too steep, or sticking out of the tunnel
+  truck     its road under the terrain, in the air, too steep, or not ending beyond the tunnel
   escape    a way up the rim on any of the four sides
   ceiling   lamps that hang in the air
   flicker   faces of two brushes in the same plane with different textures (z-fighting)
@@ -343,8 +343,8 @@ def truck_route():
         if abs(pitch) > 12 or abs(dz) > 14:
             out.append(f"truck segment {i} at ({p[0]:.0f} {p[1]:.0f} {p[2]:.0f}): pitch {pitch:.0f}, {dz:.0f} above the road")
     end = P(mid[n])
-    if end[0] < L.PORTAL_X or end[0] + 285 > L.PORTAL_X + L.PORTAL_LEN - 8:
-        out.append(f"truck stops at x {end[0]:.0f}, tunnel {L.PORTAL_X}..{L.PORTAL_X + L.PORTAL_LEN}")
+    if end[0] < L.PORTAL_X + L.PORTAL_LEN or end[0] + 285 > L.PORTAL_X + 1900:      # outside, but well before the picture of the village
+        out.append(f"truck stops at x {end[0]:.0f}, far mouth of the tunnel {L.PORTAL_X + L.PORTAL_LEN}")
     return out
 
 
