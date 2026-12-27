@@ -50,14 +50,14 @@ def go(p, yaw, pitch=0):
     sleep(0.4)
 
 
-def dynamite(p, yaw):
+def dynamite(p, yaw, hold=2.4):
     """Plant one charge and arm it, searching the floor in front with the pliers."""
     go(p, yaw, 50)
     cmd("weaponbank 6"); sleep(1.2)
     cmd("+attack"); sleep(0.4); cmd("-attack"); sleep(2)
     cmd("weaponbank 5"); sleep(1.2)
     cmd("+attack")
-    for dy, pitch, secs in ((-15, 45, 1.6), (-30, 45, 1.2)):  # armed after 2 seconds of game time; much longer defuses it again
+    for dy, pitch, secs in ((-15, 45, 1.6), (-30, 45, hold)):  # armed after 2 seconds of game time; much longer defuses it again
         cmd(f"setviewpos {p[0]} {p[1]} {p[2]} {pitch} {yaw + dy} 0 1"); sleep(secs)
     cmd("-attack")
 
@@ -90,8 +90,8 @@ if run == "allies":
               "30 seconds remaining", "5 seconds remaining", "Transmission complete"]
     join("b")
     shot("spawn")
-    dynamite((-40, -1225, 66), 90); shot("gate"); go((-40, -1700, 40), 90)
-    sleep(27)
+    dynamite((-40, -1225, 66), 90); shot("gate"); go((-40, -1700, 40), 90)    # found with the second look only
+    sleep(30)
     shot("gate_open")
     build((*lb(1100, 1052, 0),), 180, 16); shot("reader")
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5); shot("noc")
