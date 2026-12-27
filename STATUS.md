@@ -154,6 +154,16 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.6 (27.12.2026)
+Fund des Autors: Das originale W:ET 2.60b brach beim Laden ab (`plaque_silver_bed.md3 has more than 1025 verts on a surface`). Bis dahin war nur mit ET: Legacy getestet, das viel größere Modelle annimmt. Betroffen war jede Version mit diesen Modellen.
+- Sieben Modelle (sechs Tafeln, Ortsschild) sind in mehrere Flächen geteilt (`tools/md3split.py`), das Aussehen ist gleich.
+- Fünf Bilder hatten Kantenlängen, die keine Zweierpotenz sind, und fehlten in 2.60b. `tools/pack.py` passt solche Bilder jetzt beim Packen an.
+- `tools/md3limits.py` prüft bei jedem Packen alle Modelle gegen die Grenzen von 2.60b.
+- `tools/test260.py` startet das echte 2.60b (Paket des Herstellers, ohne PunkBuster) mit der fertigen pk3 und fährt alle Kamerapunkte ab: 150 Bilder, keine Warnung.
+- Speicher: 2.60b gibt einer Map von Haus aus 56 MB. Falkenstein braucht mehr als 80, mit 96 läuft es; Empfehlung `com_hunkMegs 128`. Der größte Teil sind 525.000 Eckpunkte fest eingebauter Modelle (`tools/bspverts.py`). Unter 56 MB käme die Map nur mit etwa halb so vielen Details.
+- Neuer NVIDIA-Treiber und 2.60b: Die Liste der Grafikerweiterungen wird abgeschnitten, das Spiel zeichnet dann Punkt für Punkt (2 fps). Mit `r_primitives 2` sind es 80 fps.
+- Nicht geprüft unter 2.60b: ein ganzer Spieldurchlauf und mehrere Spieler.
+
 ## Version 1.0.5 (27.12.2026)
 Wunsch des Autors: Die Assets sollen lebhaft und nicht nach Comic aussehen, mit echtem Material. Aufbau, Spielablauf und Licht sind unverändert.
 - `generators/photo.py` setzt 56 Oberflächen aus CC0-Fotos zusammen (Poly Haven, `tools/fetch_photos.py`). Die gemalte `.tga` bleibt als Größen- und Farbvorgabe, der Spieler sieht `<name>_p.jpg` in doppelter Auflösung.

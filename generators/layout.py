@@ -6,7 +6,7 @@ The floor plans are used unrotated (north up): sketch 02 shows the entrance on
 the long east side and the gate in front of the narrow south side, which also
 matches the windows in sketches 04 and 05.
 """
-VERSION = "1.0.5"           # shown in file name, map title and at match start
+VERSION = "1.0.6"           # shown in file name, map title and at match start
 
 # --- terrain -----------------------------------------------------------------
 PLAY = 5120              # playable half size (terrain data covers 10240)

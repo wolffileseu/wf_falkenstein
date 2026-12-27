@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.5)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.6)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -12,6 +12,10 @@ to save the archive of "Project Wolffiles"; the Axis defend their workplace.
 Install   Copy the pk3 into the folder "etmain". Delete all older versions
           (wf_falkenstein_1.0 and wf_falkenstein_a02 ... a08) first.
 Start     /map wf_falkenstein
+W:ET      The original 2.60b needs more memory for this map. Start the game
+2.60b     with   et.exe +set com_hunkMegs 128
+          Very low frame rate on a new NVIDIA driver? In the console:
+          /r_primitives 2
 
 Allies    1. Get into the compound: blow up the main gate or the rear
              turnstile, or clear the drainage culvert.
@@ -26,7 +30,9 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.5: real materials: walls, floors, doors, ground, rock, trees
+New       1.0.6: loads on the original W:ET 2.60b again (models and pictures
+          were too big for the old engine).
+          1.0.5: real materials: walls, floors, doors, ground, rock, trees
           and equipment made from photographs instead of painted patterns.
           1.0.4: correct signs inside the Tape Vault and the power room,
           team messages name the place (ET: Legacy).
@@ -51,6 +57,10 @@ ihren Arbeitsplatz.
 Installation  Die pk3 in den Ordner "etmain" kopieren. Vorher aeltere
               Versionen (wf_falkenstein_1.0 und a02 ... a08) loeschen.
 Start         /map wf_falkenstein
+W:ET 2.60b    Das Original braucht fuer diese Map mehr Speicher. Das Spiel so
+              starten:   et.exe +set com_hunkMegs 128
+              Sehr wenig Bilder pro Sekunde mit neuem NVIDIA-Treiber? In der
+              Konsole:   /r_primitives 2
 
 Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
                  sprengen oder den Durchlass freiraeumen.
@@ -66,7 +76,9 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.5: echtes Material: Waende, Boeden, Tueren, Gelaende, Fels,
+Neu           1.0.6: laedt wieder auf dem originalen W:ET 2.60b (Modelle und
+              Bilder waren zu gross fuer die alte Engine).
+              1.0.5: echtes Material: Waende, Boeden, Tueren, Gelaende, Fels,
               Baeume und Geraete aus Fotos statt gemalter Muster.
               1.0.4: richtige Schilder innen im Bandtresor und in der
               Stromverteilung; Teamnachrichten nennen den Ort (ET: Legacy).
