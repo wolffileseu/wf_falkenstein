@@ -154,6 +154,13 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.5 (27.12.2026)
+Wunsch des Autors: Die Assets sollen lebhaft und nicht nach Comic aussehen, mit echtem Material. Aufbau, Spielablauf und Licht sind unverändert.
+- `generators/photo.py` setzt 56 Oberflächen aus CC0-Fotos zusammen (Poly Haven, `tools/fetch_photos.py`). Die gemalte `.tga` bleibt als Größen- und Farbvorgabe, der Spieler sieht `<name>_p.jpg` in doppelter Auflösung.
+- Fichten, Birken, Büsche, Rinde und Felsbrocken kommen aus Wolfsgrund (Karte 2).
+- 28 Modelltexturen haben ruhigere Farben und eine echte Blechoberfläche, Tischplatten echtes Furnier. Die Originale liegen in `blender/painted/`.
+- Unverändert gemalt: Figuren, Bildschirme, Tafeln, Racks, Poster.
+
 ## Version 1.0.4 (26.12.2026)
 Innen über den Türen von Bandtresor und Stromverteilung hing "CO2-Raum verlassen" (Fund des Autors). Dort steht jetzt "Bandarchiv" und "Serverhalle, Ausgang". Im USV-Raum und außen am Tresor bleiben die CO2-Schilder.
 

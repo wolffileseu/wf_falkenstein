@@ -42,3 +42,10 @@ Map by **wahke** for [Wolffiles.eu](https://wolffiles.eu). Sketches and terrain 
 | `outside/rooftop_hvac_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | Ligidium | Air Conditioning Unit 2.wav | https://freesound.org/people/Ligidium/sounds/192240/ | CC0 |
 | `outside/electrical_hum_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | zazz.sound.design | ELECBuzz_Electric Hum Buzz 50Hz 01_FC_HOME_C411.wav | https://freesound.org/people/zazz.sound.design/sounds/613566/ | CC0 |
 | `outside/distant_speaker_hum_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | RealSquink | Speaker Hum (looping) | https://freesound.org/people/RealSquink/sounds/851296/ | CC0 |
+
+## Photographs for surfaces and plants
+
+Source: Poly Haven, https://polyhaven.com, licence CC0 1.0 (public domain, no conditions). Fetched by `tools/fetch_photos.py`, coloured and put together by `generators/photo.py`.
+
+- Surfaces: green_metal_rust, blue_metal_plate, concrete_wall_006, concrete_wall_007, concrete_wall_008, dirty_concrete, painted_plaster_wall, white_plaster_02, brushed_concrete, concrete_pavement, granular_concrete, concrete_floor_worn_001, leather_white, garage_floor, poly_wool_herringbone, hessian_230, ceiling_interior, tarred_gravel, asphalt_04, forrest_ground_01, leafy_grass, brown_mud_03, rocks_ground_02, rock_face_03, mossy_rock, corrugated_iron, rusty_metal_02, oak_veneer_01, old_planks_02
+- Leaves, twigs, bark (made for wf_wolfsgrund): fir_tree_01, shrub_01, grass_bermuda_01, island_tree_02, pine_bark, rock_face_03, mossy_rock

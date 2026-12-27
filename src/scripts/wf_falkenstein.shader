@@ -8,7 +8,7 @@ textures/wf_falkenstein/ext_concrete
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ext_concrete.tga
+		map textures/wf_falkenstein/ext_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -22,7 +22,7 @@ textures/wf_falkenstein/ext_siding
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ext_siding.tga
+		map textures/wf_falkenstein/ext_siding_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -36,7 +36,7 @@ textures/wf_falkenstein/ext_plinth
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ext_plinth.tga
+		map textures/wf_falkenstein/ext_plinth_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -50,7 +50,7 @@ textures/wf_falkenstein/ext_trim
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ext_trim.tga
+		map textures/wf_falkenstein/ext_trim_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -64,7 +64,7 @@ textures/wf_falkenstein/int_wall
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/int_wall.tga
+		map textures/wf_falkenstein/int_wall_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -78,7 +78,7 @@ textures/wf_falkenstein/int_white
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/int_white.tga
+		map textures/wf_falkenstein/int_white_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -92,7 +92,7 @@ textures/wf_falkenstein/int_concrete
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/int_concrete.tga
+		map textures/wf_falkenstein/int_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -106,7 +106,7 @@ textures/wf_falkenstein/floor_tile
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/floor_tile.tga
+		map textures/wf_falkenstein/floor_tile_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -120,7 +120,7 @@ textures/wf_falkenstein/floor_lino
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/floor_lino.tga
+		map textures/wf_falkenstein/floor_lino_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -134,7 +134,7 @@ textures/wf_falkenstein/floor_concrete
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/floor_concrete.tga
+		map textures/wf_falkenstein/floor_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -148,7 +148,7 @@ textures/wf_falkenstein/ceil_panel
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ceil_panel.tga
+		map textures/wf_falkenstein/ceil_panel_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -162,7 +162,7 @@ textures/wf_falkenstein/ceil_concrete
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/ceil_concrete.tga
+		map textures/wf_falkenstein/ceil_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -176,7 +176,7 @@ textures/wf_falkenstein/stair_step
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/stair_step.tga
+		map textures/wf_falkenstein/stair_step_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -190,7 +190,7 @@ textures/wf_falkenstein/pyramid_tile
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/pyramid_tile.tga
+		map textures/wf_falkenstein/pyramid_tile_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -204,7 +204,7 @@ textures/wf_falkenstein/yard_concrete
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/yard_concrete.tga
+		map textures/wf_falkenstein/yard_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -218,7 +218,7 @@ textures/wf_falkenstein/asphalt
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -233,7 +233,7 @@ textures/wf_falkenstein/floor_carpet
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/floor_carpet.tga
+		map textures/wf_falkenstein/floor_carpet_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -248,7 +248,7 @@ textures/wf_falkenstein/roof_felt
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/roof_felt.tga
+		map textures/wf_falkenstein/roof_felt_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -263,7 +263,7 @@ textures/wf_falkenstein/rock
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -278,7 +278,7 @@ textures/wf_falkenstein/floor_raised
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/floor_raised.tga
+		map textures/wf_falkenstein/floor_raised_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -293,7 +293,7 @@ textures/wf_falkenstein/metal_dark
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/metal_dark.tga
+		map textures/wf_falkenstein/metal_dark_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -308,7 +308,7 @@ textures/wf_falkenstein/metal_light
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/metal_light.tga
+		map textures/wf_falkenstein/metal_light_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -323,7 +323,7 @@ textures/wf_falkenstein/metal_yellow
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/metal_yellow.tga
+		map textures/wf_falkenstein/metal_yellow_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -338,7 +338,7 @@ textures/wf_falkenstein/metal_red
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/metal_red.tga
+		map textures/wf_falkenstein/metal_red_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -353,7 +353,7 @@ textures/wf_falkenstein/frame_white
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/frame_white.tga
+		map textures/wf_falkenstein/frame_white_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -368,7 +368,7 @@ textures/wf_falkenstein/wc_tile
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/wc_tile.tga
+		map textures/wf_falkenstein/wc_tile_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -383,7 +383,7 @@ textures/wf_falkenstein/wc_floor
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/wc_floor.tga
+		map textures/wf_falkenstein/wc_floor_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -398,7 +398,7 @@ textures/wf_falkenstein/hpl_blue
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hpl_blue.tga
+		map textures/wf_falkenstein/hpl_blue_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -413,7 +413,7 @@ textures/wf_falkenstein/hpl_wood
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hpl_wood.tga
+		map textures/wf_falkenstein/hpl_wood_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -428,7 +428,7 @@ textures/wf_falkenstein/hpl_blue_door
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hpl_blue_door.tga
+		map textures/wf_falkenstein/hpl_blue_door_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -443,7 +443,7 @@ textures/wf_falkenstein/hpl_blue_door_busy
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hpl_blue_door_busy.tga
+		map textures/wf_falkenstein/hpl_blue_door_busy_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -458,7 +458,7 @@ textures/wf_falkenstein/hpl_wood_door
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hpl_wood_door.tga
+		map textures/wf_falkenstein/hpl_wood_door_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -473,7 +473,7 @@ textures/wf_falkenstein/panel_red
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/panel_red.tga
+		map textures/wf_falkenstein/panel_red_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -488,7 +488,7 @@ textures/wf_falkenstein/panel_blue
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/panel_blue.tga
+		map textures/wf_falkenstein/panel_blue_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -503,7 +503,7 @@ textures/wf_falkenstein/panel_cream
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/panel_cream.tga
+		map textures/wf_falkenstein/panel_cream_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -518,7 +518,7 @@ textures/wf_falkenstein/hazard
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/hazard.tga
+		map textures/wf_falkenstein/hazard_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -533,7 +533,7 @@ textures/wf_falkenstein/door_metal
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_metal.tga
+		map textures/wf_falkenstein/door_metal_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -548,7 +548,7 @@ textures/wf_falkenstein/door_steel
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_steel.tga
+		map textures/wf_falkenstein/door_steel_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -563,7 +563,7 @@ textures/wf_falkenstein/door_steel_win
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_steel_win.tga
+		map textures/wf_falkenstein/door_steel_win_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -578,7 +578,7 @@ textures/wf_falkenstein/door_fire
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_fire.tga
+		map textures/wf_falkenstein/door_fire_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -593,7 +593,7 @@ textures/wf_falkenstein/door_fire_mirror
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_fire_mirror.tga
+		map textures/wf_falkenstein/door_fire_mirror_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -608,7 +608,7 @@ textures/wf_falkenstein/rack_side
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rack_side.tga
+		map textures/wf_falkenstein/rack_side_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -623,7 +623,7 @@ textures/wf_falkenstein/rack_bulkhead
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rack_bulkhead.tga
+		map textures/wf_falkenstein/rack_bulkhead_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -638,7 +638,7 @@ textures/wf_falkenstein/gate
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/gate.tga
+		map textures/wf_falkenstein/gate_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -653,7 +653,7 @@ textures/wf_falkenstein/door_security
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_security.tga
+		map textures/wf_falkenstein/door_security_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -668,7 +668,7 @@ textures/wf_falkenstein/reader
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/reader.tga
+		map textures/wf_falkenstein/reader_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -683,7 +683,7 @@ textures/wf_falkenstein/reader_hacked
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/reader_hacked.tga
+		map textures/wf_falkenstein/reader_hacked_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -698,7 +698,7 @@ textures/wf_falkenstein/bypass_box
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/bypass_box.tga
+		map textures/wf_falkenstein/bypass_box_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -713,7 +713,7 @@ textures/wf_falkenstein/door_wood
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/door_wood.tga
+		map textures/wf_falkenstein/door_wood_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -728,7 +728,7 @@ textures/wf_falkenstein/wood_plank
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/wood_plank.tga
+		map textures/wf_falkenstein/wood_plank_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -744,7 +744,7 @@ textures/wf_falkenstein/wood_soft
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/wood_plank.tga
+		map textures/wf_falkenstein/wood_plank_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -760,7 +760,7 @@ textures/wf_falkenstein/metal_soft
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/metal_dark.tga
+		map textures/wf_falkenstein/metal_dark_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -776,7 +776,7 @@ textures/wf_falkenstein/metal_grate
 	surfaceparm alphashadow
 	surfaceparm nomarks
 	{
-		map textures/wf_falkenstein/metal_grate.tga
+		map textures/wf_falkenstein/metal_grate_p.tga
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -800,7 +800,7 @@ textures/wf_falkenstein/fence
 	surfaceparm nonsolid
 	surfaceparm playerclip
 	{
-		map textures/wf_falkenstein/fence.tga
+		map textures/wf_falkenstein/fence_p.tga
 		alphaFunc GE128
 		depthWrite
 		rgbGen identity
@@ -1304,7 +1304,7 @@ textures/wf_falkenstein/terrain_0
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
@@ -1324,11 +1324,11 @@ textures/wf_falkenstein/terrain_0to1
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1350,11 +1350,11 @@ textures/wf_falkenstein/terrain_0to2
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1376,11 +1376,11 @@ textures/wf_falkenstein/terrain_0to3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1402,11 +1402,11 @@ textures/wf_falkenstein/terrain_0to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1428,7 +1428,7 @@ textures/wf_falkenstein/terrain_1
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
@@ -1448,11 +1448,11 @@ textures/wf_falkenstein/terrain_1to2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1474,11 +1474,11 @@ textures/wf_falkenstein/terrain_1to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1500,11 +1500,11 @@ textures/wf_falkenstein/terrain_1to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1526,7 +1526,7 @@ textures/wf_falkenstein/terrain_2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
@@ -1546,11 +1546,11 @@ textures/wf_falkenstein/terrain_2to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1572,11 +1572,11 @@ textures/wf_falkenstein/terrain_2to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1598,7 +1598,7 @@ textures/wf_falkenstein/terrain_3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
@@ -1618,11 +1618,11 @@ textures/wf_falkenstein/terrain_3to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1644,7 +1644,7 @@ textures/wf_falkenstein/terrain_4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 	}
 	{
@@ -1673,7 +1673,7 @@ textures/wf_falkenstein/terrainx_0
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
@@ -1693,11 +1693,11 @@ textures/wf_falkenstein/terrainx_0to1
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1719,11 +1719,11 @@ textures/wf_falkenstein/terrainx_0to2
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1745,11 +1745,11 @@ textures/wf_falkenstein/terrainx_0to3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1771,11 +1771,11 @@ textures/wf_falkenstein/terrainx_0to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1797,7 +1797,7 @@ textures/wf_falkenstein/terrainx_1
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
@@ -1817,11 +1817,11 @@ textures/wf_falkenstein/terrainx_1to2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1843,11 +1843,11 @@ textures/wf_falkenstein/terrainx_1to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1869,11 +1869,11 @@ textures/wf_falkenstein/terrainx_1to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1895,7 +1895,7 @@ textures/wf_falkenstein/terrainx_2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
@@ -1915,11 +1915,11 @@ textures/wf_falkenstein/terrainx_2to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1941,11 +1941,11 @@ textures/wf_falkenstein/terrainx_2to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1967,7 +1967,7 @@ textures/wf_falkenstein/terrainx_3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
@@ -1987,11 +1987,11 @@ textures/wf_falkenstein/terrainx_3to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2013,7 +2013,7 @@ textures/wf_falkenstein/terrainx_4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 	}
 	{
@@ -2042,7 +2042,7 @@ textures/wf_falkenstein/terrainy_0
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
@@ -2062,11 +2062,11 @@ textures/wf_falkenstein/terrainy_0to1
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2088,11 +2088,11 @@ textures/wf_falkenstein/terrainy_0to2
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2114,11 +2114,11 @@ textures/wf_falkenstein/terrainy_0to3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2140,11 +2140,11 @@ textures/wf_falkenstein/terrainy_0to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/grass.tga
+		map textures/wf_falkenstein/grass_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2166,7 +2166,7 @@ textures/wf_falkenstein/terrainy_1
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
@@ -2186,11 +2186,11 @@ textures/wf_falkenstein/terrainy_1to2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2212,11 +2212,11 @@ textures/wf_falkenstein/terrainy_1to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2238,11 +2238,11 @@ textures/wf_falkenstein/terrainy_1to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/asphalt.tga
+		map textures/wf_falkenstein/asphalt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2264,7 +2264,7 @@ textures/wf_falkenstein/terrainy_2
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
@@ -2284,11 +2284,11 @@ textures/wf_falkenstein/terrainy_2to3
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2310,11 +2310,11 @@ textures/wf_falkenstein/terrainy_2to4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2336,7 +2336,7 @@ textures/wf_falkenstein/terrainy_3
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
@@ -2356,11 +2356,11 @@ textures/wf_falkenstein/terrainy_3to4
 	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
 	}
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2382,7 +2382,7 @@ textures/wf_falkenstein/terrainy_4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 	}
 	{

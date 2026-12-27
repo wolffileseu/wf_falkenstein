@@ -28,15 +28,15 @@ out.mkdir(parents=True, exist_ok=True)
 def shoot(job):
     """One client takes every n-th picture; each client has its own homepath."""
     idx, part = job
-    lines = ["wait 60", "team s", "wait 25", f"cg_draw2D {int(a.hud)}", "cg_drawGun 0", f"cg_fov {a.fov}", "r_gamma 1.0", "cg_atmosphericEffects 1"]
+    lines = ["wait 120", "team s", "wait 60", f"cg_draw2D {int(a.hud)}", "cg_drawGun 0", f"cg_fov {a.fov}", "r_gamma 1.0", "cg_atmosphericEffects 1"]
     lines += [c.strip() for c in a.extra.split(";") if c.strip()]
     for c in part:
         x, y, z, pitch, yaw = c["view"]
         lines += [f"cg_fov {c.get('fov', a.fov)}"]
         # Repeating the command cancels the push that follows a teleport.
         for _ in range(4):
-            lines += [f"setviewpos {x} {y} {z} {pitch} {yaw} 0 1", "wait 3"]
-        lines += [f"wait {c.get('pause', 1)}", f"screenshotJPEG {c['name']}", "wait 3"]
+            lines += [f"setviewpos {x} {y} {z} {pitch} {yaw} 0 1", "wait 9"]
+        lines += [f"wait {2 * c.get('pause', 1) + 2}", f"screenshotJPEG {c['name']}", "wait 6"]
     H = home(f"client{idx}")
     cfg = H / "legacy" / "wfshots.cfg"
     cfg.parent.mkdir(parents=True, exist_ok=True)

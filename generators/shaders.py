@@ -14,6 +14,9 @@ LM = ["{", "\tmap $lightmap", "\trgbGen identity", "}"]
 
 
 def stage(img, *more):
+    d = ROOT / "src" / B                             # photo version of photo.py if there is one; an opaque one travels as jpg
+    if (d / f"{img}_p.jpg").exists() or (d / f"{img}_p.tga").exists():
+        img += "_p"
     return ["{", f"\tmap {B}{img}.tga"] + ["\t" + m for m in more] + ["}"]
 
 

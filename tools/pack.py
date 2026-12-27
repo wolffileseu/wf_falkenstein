@@ -1,5 +1,6 @@
 """Create the release pk3 from staged runtime files only."""
 import io
+import re
 import subprocess
 import sys
 import zipfile
@@ -23,6 +24,11 @@ if name == MAPNAME:
     files += [GAME / "scripts" / p.name for p in (ROOT / "src" / "scripts").glob("*") if p.suffix in (".shader", ".arena")]
     files += [GAME / "sound" / "maps" / f"{name}.sps"]
 files = [f for f in dict.fromkeys(files) if f.exists()]
+# pictures that photo.py replaced are only needed for compiling (a texture without a shader of its own still needs them)
+shaders = "\n".join(p.read_text(errors="replace") for p in (ROOT / "src" / "scripts").glob("*.shader"))
+defined = set(re.findall(r"^(textures/\S+)", shaders, re.M))
+files = [f for f in files if not (f.suffix == ".tga" and f.relative_to(GAME).with_suffix("").as_posix() in defined
+                                  and (f.with_name(f.stem + "_p.jpg").exists() or f.with_name(f.stem + "_p.tga").exists()))]
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in files:

@@ -16,8 +16,21 @@ sys.path.insert(0, str(ROOT / "generators"))
 import layout as L
 
 Z = L.Z
-FPS = 60
-SCALE = 2           # game time runs twice as fast
+def waits_per_second():
+    """How many "wait" ticks the client does in a second (60 and 120 have been seen), measured on the map itself."""
+    stage_assets()
+    h = home("play_cal")
+    (h / "legacy").mkdir(parents=True, exist_ok=True)
+    (h / "legacy" / "wfcal.cfg").write_text("wait 300\nsv_maxclients\nwait 600\nsv_maxclients\nwait 2\nquit\n")
+    _, text = run_client([ETDIR / "etl.exe", *engine_args(h), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960", "+set", "r_customheight", "540",
+                          "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "net_port", "27971", "+devmap", MAPNAME, "+exec", "wfcal.cfg"], h, "play_cal.log", timeout=90)
+    a, b = [int(t) for t in re.findall(r'^\s*(\d+) "sv_maxclients" is', text, re.M)][-2:]
+    return 600000 / (b - a)
+
+
+FPS = waits_per_second()
+print(f"{FPS:.0f} waits per second")
+SCALE = 1           # faster than 1 the waits depend on how busy the computer is
 SLOW = 2 if "slow" in sys.argv else 1      # "wait" counts frames: use "slow" when an idle machine runs through them too quickly
 run = sys.argv[1] if len(sys.argv) > 1 else "allies"
 
@@ -200,7 +213,7 @@ cfg.write_text("\n".join(out) + "\n")
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
                       "+set", "net_port", "2797" + {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "lock": "7"}[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
-                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=420)
+                      "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=570)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
 for p in (H / "legacy" / "screenshots").glob(f"play_{run}_*.jpg"):

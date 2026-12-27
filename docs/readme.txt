@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.4)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.5)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -26,7 +26,9 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.4: correct signs inside the Tape Vault and the power room,
+New       1.0.5: real materials: walls, floors, doors, ground, rock, trees
+          and equipment made from photographs instead of painted patterns.
+          1.0.4: correct signs inside the Tape Vault and the power room,
           team messages name the place (ET: Legacy).
           1.0.3: vending machines sell cans and crisps that heal, gate in
           the server hall opens completely after the blast, only the Allies
@@ -38,7 +40,7 @@ New       1.0.4: correct signs inside the Tape Vault and the power room,
 Author    wahke for Wolffiles.eu
 Tested by =WF= Dennis
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
-          the source repository.
+          the source repository. Photographs: Poly Haven (CC0).
 
 DEUTSCH
 -------
@@ -64,7 +66,9 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.4: richtige Schilder innen im Bandtresor und in der
+Neu           1.0.5: echtes Material: Waende, Boeden, Tueren, Gelaende, Fels,
+              Baeume und Geraete aus Fotos statt gemalter Muster.
+              1.0.4: richtige Schilder innen im Bandtresor und in der
               Stromverteilung; Teamnachrichten nennen den Ort (ET: Legacy).
               1.0.3: Automaten geben Dosen und Chips aus, die heilen; das
               Tor in der Serverhalle geht nach der Sprengung ganz auf; nur
@@ -77,4 +81,4 @@ Neu           1.0.4: richtige Schilder innen im Bandtresor und in der
 Autor         wahke fuer Wolffiles.eu
 Getestet von  =WF= Dennis
 Credits       Siehe wf_falkenstein_sound_credits.txt in dieser pk3 und
-              CREDITS.md im Quell-Repository.
+              CREDITS.md im Quell-Repository. Fotos: Poly Haven (CC0).
