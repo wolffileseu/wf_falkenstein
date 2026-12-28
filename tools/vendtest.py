@@ -19,30 +19,35 @@ s = (ROOT / "src" / "maps" / f"{MAPNAME}.script").read_text()
 s = s.replace(f"wait {V.REFILL}", "wait 4000")
 for i in range(len(V.MACHINES)):
     a = f"trigger vm_sound{i} "
-    assert s.count(a) == 4, a
+    assert s.count(a) == 2 * len(V.SPOTS[V.MACHINES[i][0]]), a
     s = re.sub(rf"{a}(vend|take)_(can|bag)", rf'{a}\1_\2\n\t\twm_announce "VM {i} \1"', s)
 (d / "maps" / f"{MAPNAME}.script").write_text(s, newline="\n")
 sec = lambda q: f"wait {round(q * 120)}"
 use = ["+activate", sec(.15), "-activate"]
-out = ["wait 200", "team b 2 8", sec(6), "cg_drawCrosshairInfo 1"]
-out += [f"setviewpos {L.BX + 1000} {L.BY - 200} 520 0 0 0 1", sec(2.2)]                      # a fall into the yard hurts
+out = ["wait 90", sec(3), "map_restart 0", sec(3), "team b 2 8", sec(12), "cg_drawCrosshairInfo 1"]
+out += [f"setviewpos {L.BX + 1000} {L.BY - 200} 520 0 0 0 1", sec(2.2)] * 1                  # a fall into the yard hurts
 for i, (kind, x, y, lv) in enumerate(V.MACHINES):
     f, z, wy = L.BX + x - V.FRONT, L.Z[lv], L.BY + y
-    e = f - V.ROLL[kind]
     buy = f"setviewpos {f - 62} {wy} {z + 60} 12 0 0 1"
-    take = f"setviewpos {e - 40} {wy} {z + 60} 55 0 0 1"
-    out += [buy, sec(.5), *use, sec(.95), f"screenshotJPEG vend_{i}a", sec(.3), f"screenshotJPEG vend_{i}b", sec(2), take, sec(.5), f"screenshotJPEG vend_{i}c", *use, sec(.6), f"screenshotJPEG vend_{i}d"]
-    if i == 0:
-        out += [buy, sec(.4), *use, sec(4.5), *use, sec(3), take, sec(.4), "screenshotJPEG vend_0e", *use, sec(.6), "screenshotJPEG vend_0f"]
+    out += [buy, sec(.5)]
+    for k in range(4):                                                                         # the fourth time it is empty
+        out += [*use, sec(2.2)]
+        if i == 0 and k == 0:
+            out += [f"screenshotJPEG vend_{i}_first"]
+    out += [f"setviewpos {f - 110} {wy} {z + 60} 30 0 0 1", sec(1), f"screenshotJPEG vend_{i}_three"]
+    for k, (dx, dy) in enumerate(V.SPOTS[kind]):
+        out += [f"setviewpos {f - dx - 40} {wy + dy} {z + 60} 55 0 0 1", sec(.4), f"screenshotJPEG vend_{i}{k}c", *use, sec(.6), f"screenshotJPEG vend_{i}{k}d"]
+    out += [buy, sec(4.8), *use, sec(3)]                                                       # refilled
 (d / "vend.cfg").write_text(lower_cfg("\n".join(out + ["quit"]) + "\n"))
-o = {"r_fullscreen": 0, "r_mode": -1, "r_customwidth": 1280, "r_customheight": 720, "s_initsound": 0, "com_maxfps": 60, "g_gametype": 2, "g_doWarmup": 0, "net_port": 27983, "g_log": "", "logfile": 2}
-rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), *[x for k, v in o.items() for x in ("+set", k, str(v))], "+devmap", MAPNAME, "+exec", "vend.cfg"], H, "vendtest.log", timeout=100)
+o = {"r_fullscreen": 0, "r_mode": -1, "r_customwidth": 1280, "r_customheight": 720, "s_initsound": 0, "com_maxfps": 60, "g_gametype": 2, "g_doWarmup": 0, "g_warmup": 5, "net_port": 27983, "g_log": "", "logfile": 2}
+rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), *[x for k, v in o.items() for x in ("+set", k, str(v))], "+devmap", MAPNAME, "+exec", "vend.cfg"], H, "vendtest.log", timeout=170)
 ev = [m.group(0) for m in re.finditer(r"VM \d (?:vend|take)|[^\n]*(?:Script Error|G_Script\w*\(\)|ERROR)[^\n]*", log)]
 print("exit", rc, ev)
 n = {q: sum(e.endswith(q) for e in ev) for q in ("vend", "take")}
-want = len(V.MACHINES) + 1                              # the first machine sells twice, not three times
-ok = n["vend"] == want and n["take"] == want and not any("rror" in e or "ERROR" in e for e in ev)
-print("sold", n["vend"], "taken", n["take"], "of", want)
+sold = sum(len(V.SPOTS[k]) for k, *_ in V.MACHINES)
+want = {"vend": sold + len(V.MACHINES), "take": sold}        # three in a row, not a fourth, one more after the refill
+ok = n == want and not any("rror" in e or "ERROR" in e for e in ev)
+print("sold and taken", n, "of", want)
 from PIL import Image
 import numpy as np
 
@@ -52,7 +57,7 @@ def health(name):
     return np.asarray(Image.open(d / "screenshots" / f"vend_{name}.jpg").convert("L").crop((92, 694, 178, 720))) > 200
 
 
-for a, b in (("0c", "0d"), ("0e", "0f"), ("1c", "1d")):
+for a, b in [(f"{i}{k}c", f"{i}{k}d") for i, (kind, *_) in enumerate(V.MACHINES) for k in range(len(V.SPOTS[kind]))][:3]:
     q = int((health(a) ^ health(b)).sum())
     print(f"health display {a} -> {b}: {q} pixels changed")
     ok = ok and q > 25

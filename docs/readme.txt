@@ -20,8 +20,8 @@ W:ET      The original 2.60b needs more memory for this map. Start the game
 Allies    1. Get into the compound: blow up the main gate or the rear
              turnstile. Second way: dynamite the drainage culvert at the
              brook in the west. The sewer behind it leads to the Power
-             Distribution. Blow up the grate at its end with a satchel
-             charge or dynamite. Axis engineers can board up the hole.
+             Distribution. Dynamite the grate at its end as well.
+             Axis engineers can board up the hole.
           2. Open the mantrap at the entrance and take the Control Room.
           3. The Tape Vault has two locks: bring the Key Card from the office
              on the first floor to its door, and destroy the Power
@@ -37,7 +37,11 @@ Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
 New       1.0.9: the grate at the brook is blown up with dynamite, wider
           way through the second grate, your own dot is back on the map of
           every floor, the gap in the western hills is closed, trees no
-          longer float, spectators cannot fly over the mountains.
+          longer float, spectators cannot fly over the mountains,
+          vending machines sell three times in a row,
+          finger posts at every fork, a registration hut with a guard at
+          the main gate, new surveillance cameras, all ten live on the
+          monitor in the Security Center (two buttons on the desk).
           1.0.8: a brook and a sewer lead to the Power Distribution, the
           Tape Vault needs a key card from the office on the first floor,
           map and compass switch to the floor you are on, new icons, and
@@ -82,7 +86,7 @@ Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
                  sprengen. Zweiter Weg: am Bach im Westen das Gitter
                  mit Dynamit sprengen. Die Kanalisation dahinter fuehrt zur
                  Stromverteilung.
-                 Das Gitter an ihrem Ende mit Satchel oder Dynamit
+                 Das Gitter an ihrem Ende ebenfalls mit Dynamit
                  sprengen. Engineers der Achse koennen das Loch mit
                  Brettern vernageln.
               2. Die Schleuse am Eingang oeffnen und den Kontrollraum
@@ -102,7 +106,11 @@ Neu           1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               zweite Gitter hat einen breiteren Durchgang, der eigene Punkt
               ist auf der Karte jeder Etage da, die Schneise im Westhang
               ist zu, keine schwebenden Baeume mehr, Zuschauer fliegen
-              nicht mehr ueber die Berge.
+              nicht mehr ueber die Berge, die Automaten geben dreimal
+              hintereinander etwas aus, Wegweiser an jeder Abzweigung,
+              Anmeldehaeuschen mit Wachmann am Haupttor, neue
+              Ueberwachungskameras, alle zehn live auf dem Monitor im
+              Security Center (zwei Knoepfe auf dem Tisch).
               1.0.8: Bach und Kanalisation fuehren zur Stromverteilung,
               der Bandtresor braucht eine Schluesselkarte aus dem Buero im
               ersten Stock, Karte und Kompass wechseln auf die Etage, auf der

@@ -702,27 +702,263 @@ cctv_clock
 	spawn
 	{
 		wait 1500
-		setstate cctv_2 invisible
-		setstate cctv_3 invisible
-		setstate cctv_4 invisible
+		globalaccum 1 set 0
+		globalaccum 2 set 5
+		trigger cctv_draw go
 		trigger cctv_clock loop
 	}
 
 	trigger loop
 	{
-		wait 6000
-		setstate cctv_1 invisible
-		setstate cctv_2 default
-		wait 6000
-		setstate cctv_2 invisible
-		setstate cctv_3 default
-		wait 6000
-		setstate cctv_3 invisible
-		setstate cctv_4 default
-		wait 6000
-		setstate cctv_4 invisible
-		setstate cctv_1 default
+		wait 4000
+		trigger cctv_auto go
 		trigger cctv_clock loop
+	}
+}
+
+cctv_auto
+{
+	trigger go
+	{
+		globalaccum 2 inc 1
+		globalaccum 2 abort_if_less_than 5
+		globalaccum 2 set 5
+		trigger cctv_step up
+	}
+}
+
+cctv_step
+{
+	trigger up
+	{
+		globalaccum 1 inc 1
+		trigger cctv_wrap high
+		trigger cctv_draw go
+	}
+
+	trigger down
+	{
+		globalaccum 1 inc -1
+		trigger cctv_wrap low
+		trigger cctv_draw go
+	}
+}
+
+cctv_wrap
+{
+	trigger high
+	{
+		globalaccum 1 abort_if_less_than 10
+		globalaccum 1 set 0
+	}
+
+	trigger low
+	{
+		globalaccum 1 abort_if_greater_than -1
+		globalaccum 1 set 9
+	}
+}
+
+cctv_draw
+{
+	trigger go
+	{
+		setstate cctv_1 invisible
+		setstate cctv_2 invisible
+		setstate cctv_3 invisible
+		setstate cctv_4 invisible
+		setstate cctv_5 invisible
+		setstate cctv_6 invisible
+		setstate cctv_7 invisible
+		setstate cctv_8 invisible
+		setstate cctv_9 invisible
+		setstate cctv_10 invisible
+		trigger cctv_1 show
+		trigger cctv_2 show
+		trigger cctv_3 show
+		trigger cctv_4 show
+		trigger cctv_5 show
+		trigger cctv_6 show
+		trigger cctv_7 show
+		trigger cctv_8 show
+		trigger cctv_9 show
+		trigger cctv_10 show
+	}
+}
+
+cctv_click
+{
+	spawn
+	{
+	}
+
+	trigger go
+	{
+		playsound sound/movers/switches/butn2.wav volume 90
+	}
+}
+
+cctv_1
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 0
+		setstate cctv_1 default
+	}
+}
+
+cctv_2
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 1
+		setstate cctv_2 default
+	}
+}
+
+cctv_3
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 2
+		setstate cctv_3 default
+	}
+}
+
+cctv_4
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 3
+		setstate cctv_4 default
+	}
+}
+
+cctv_5
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 4
+		setstate cctv_5 default
+	}
+}
+
+cctv_6
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 5
+		setstate cctv_6 default
+	}
+}
+
+cctv_7
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 6
+		setstate cctv_7 default
+	}
+}
+
+cctv_8
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 7
+		setstate cctv_8 default
+	}
+}
+
+cctv_9
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 8
+		setstate cctv_9 default
+	}
+}
+
+cctv_10
+{
+	spawn
+	{
+	}
+
+	trigger show
+	{
+		globalaccum 1 abort_if_not_equal 9
+		setstate cctv_10 default
+	}
+}
+
+cctv_prev
+{
+	activate axis
+	{
+		trigger cctv_click go
+		globalaccum 2 set 0
+		trigger cctv_step down
+	}
+
+	activate allies
+	{
+		trigger cctv_click go
+		globalaccum 2 set 0
+		trigger cctv_step down
+	}
+}
+
+cctv_next
+{
+	activate axis
+	{
+		trigger cctv_click go
+		globalaccum 2 set 0
+		trigger cctv_step up
+	}
+
+	activate allies
+	{
+		trigger cctv_click go
+		globalaccum 2 set 0
+		trigger cctv_step up
 	}
 }
 
@@ -1434,35 +1670,16 @@ vm_use0
 {
 	activate axis
 	{
-		trigger vm_drop0a buy
-		trigger vm_drop0b buy
+		trigger vm_drop00 buy
+		trigger vm_drop01 buy
+		trigger vm_drop02 buy
 	}
 
 	activate allies
 	{
-		trigger vm_drop0a buy
-		trigger vm_drop0b buy
-	}
-}
-
-vm_take0
-{
-	spawn
-	{
-		wait 100
-		setstate vm_take0 invisible
-	}
-
-	activate axis
-	{
-		trigger vm_drop0a taken
-		trigger vm_drop0b taken
-	}
-
-	activate allies
-	{
-		trigger vm_drop0a taken
-		trigger vm_drop0b taken
+		trigger vm_drop00 buy
+		trigger vm_drop01 buy
+		trigger vm_drop02 buy
 	}
 }
 
@@ -1499,80 +1716,53 @@ vm_sound0
 	}
 }
 
-vm_drop0a
+vm_take00
 {
 	spawn
 	{
-		accum 0 set 0
-		wait 50
-		setstate vm_drop0a invisible
-	}
-
-	trigger ready
-	{
-		accum 0 set 0
-	}
-
-	trigger buy
-	{
-		accum 0 abort_if_not_equal 0
-		accum 0 set 1
-		trigger vm_sound0 vend_can
-		wait 900
-		setstate vm_drop0a default
-		gotomarker vm_lip0 60 wait
-		gotomarker vm_floor0 90 wait
-		gotomarker vm_end0 46
-		faceangles 250 0 0 150
-		faceangles 140 0 0 150
-		faceangles 30 0 0 150
-		faceangles 280 0 0 150
-		faceangles 170 0 0 150
-		faceangles 100 0 0 260
 		wait 100
-		accum 0 set 2
-		setstate vm_take0 default
+		setstate vm_take00 invisible
 	}
 
-	trigger taken
+	activate axis
 	{
-		accum 0 abort_if_not_equal 2
-		accum 0 set 1
-		setstate vm_drop0a invisible
-		setstate vm_take0 invisible
-		trigger vm_sound0 take_can
-		trigger vm_heal0 once
-		gotomarker vm_in0 400 wait
-		faceangles 0 0 0 50
-		wait 15000
-		trigger vm_drop0b ready
+		trigger vm_drop00 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop00 taken
 	}
 }
 
-vm_drop0b
+vm_drop00
 {
 	spawn
 	{
-		accum 0 set 1
+		accum 0 set 0
+		accum 1 set 1
 		wait 50
-		setstate vm_drop0b invisible
+		setstate vm_drop00 invisible
 	}
 
-	trigger ready
+	trigger turn
 	{
-		accum 0 set 0
+		accum 1 set 1
 	}
 
 	trigger buy
 	{
+		accum 1 abort_if_not_equal 1
 		accum 0 abort_if_not_equal 0
 		accum 0 set 1
+		accum 1 set 0
 		trigger vm_sound0 vend_can
 		wait 900
-		setstate vm_drop0b default
+		setstate vm_drop00 default
 		gotomarker vm_lip0 60 wait
 		gotomarker vm_floor0 90 wait
-		gotomarker vm_end0 46
+		trigger vm_drop01 turn
+		gotomarker vm_end00 46
 		faceangles 250 0 0 150
 		faceangles 140 0 0 150
 		faceangles 30 0 0 150
@@ -1581,21 +1771,167 @@ vm_drop0b
 		faceangles 100 0 0 260
 		wait 100
 		accum 0 set 2
-		setstate vm_take0 default
+		setstate vm_take00 default
 	}
 
 	trigger taken
 	{
 		accum 0 abort_if_not_equal 2
 		accum 0 set 1
-		setstate vm_drop0b invisible
-		setstate vm_take0 invisible
+		setstate vm_drop00 invisible
+		setstate vm_take00 invisible
 		trigger vm_sound0 take_can
 		trigger vm_heal0 once
 		gotomarker vm_in0 400 wait
 		faceangles 0 0 0 50
 		wait 15000
-		trigger vm_drop0a ready
+		accum 0 set 0
+	}
+}
+
+vm_take01
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take01 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop01 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop01 taken
+	}
+}
+
+vm_drop01
+{
+	spawn
+	{
+		accum 0 set 0
+		accum 1 set 0
+		wait 50
+		setstate vm_drop01 invisible
+	}
+
+	trigger turn
+	{
+		accum 1 set 1
+	}
+
+	trigger buy
+	{
+		accum 1 abort_if_not_equal 1
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		accum 1 set 0
+		trigger vm_sound0 vend_can
+		wait 900
+		setstate vm_drop01 default
+		gotomarker vm_lip0 60 wait
+		gotomarker vm_floor0 90 wait
+		trigger vm_drop02 turn
+		gotomarker vm_end01 46
+		faceangles 250 0 0 150
+		faceangles 140 0 0 150
+		faceangles 30 0 0 150
+		faceangles 280 0 0 150
+		faceangles 170 0 0 150
+		faceangles 100 0 0 260
+		wait 100
+		accum 0 set 2
+		setstate vm_take01 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop01 invisible
+		setstate vm_take01 invisible
+		trigger vm_sound0 take_can
+		trigger vm_heal0 once
+		gotomarker vm_in0 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		accum 0 set 0
+	}
+}
+
+vm_take02
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take02 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop02 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop02 taken
+	}
+}
+
+vm_drop02
+{
+	spawn
+	{
+		accum 0 set 0
+		accum 1 set 0
+		wait 50
+		setstate vm_drop02 invisible
+	}
+
+	trigger turn
+	{
+		accum 1 set 1
+	}
+
+	trigger buy
+	{
+		accum 1 abort_if_not_equal 1
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		accum 1 set 0
+		trigger vm_sound0 vend_can
+		wait 900
+		setstate vm_drop02 default
+		gotomarker vm_lip0 60 wait
+		gotomarker vm_floor0 90 wait
+		trigger vm_drop00 turn
+		gotomarker vm_end02 46
+		faceangles 250 0 0 150
+		faceangles 140 0 0 150
+		faceangles 30 0 0 150
+		faceangles 280 0 0 150
+		faceangles 170 0 0 150
+		faceangles 100 0 0 260
+		wait 100
+		accum 0 set 2
+		setstate vm_take02 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop02 invisible
+		setstate vm_take02 invisible
+		trigger vm_sound0 take_can
+		trigger vm_heal0 once
+		gotomarker vm_in0 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		accum 0 set 0
 	}
 }
 
@@ -1603,35 +1939,16 @@ vm_use1
 {
 	activate axis
 	{
-		trigger vm_drop1a buy
-		trigger vm_drop1b buy
+		trigger vm_drop10 buy
+		trigger vm_drop11 buy
+		trigger vm_drop12 buy
 	}
 
 	activate allies
 	{
-		trigger vm_drop1a buy
-		trigger vm_drop1b buy
-	}
-}
-
-vm_take1
-{
-	spawn
-	{
-		wait 100
-		setstate vm_take1 invisible
-	}
-
-	activate axis
-	{
-		trigger vm_drop1a taken
-		trigger vm_drop1b taken
-	}
-
-	activate allies
-	{
-		trigger vm_drop1a taken
-		trigger vm_drop1b taken
+		trigger vm_drop10 buy
+		trigger vm_drop11 buy
+		trigger vm_drop12 buy
 	}
 }
 
@@ -1668,93 +1985,207 @@ vm_sound1
 	}
 }
 
-vm_drop1a
+vm_take10
 {
 	spawn
 	{
-		accum 0 set 0
-		wait 50
-		setstate vm_drop1a invisible
-	}
-
-	trigger ready
-	{
-		accum 0 set 0
-	}
-
-	trigger buy
-	{
-		accum 0 abort_if_not_equal 0
-		accum 0 set 1
-		trigger vm_sound1 vend_bag
-		wait 900
-		setstate vm_drop1a default
-		gotomarker vm_lip1 60 wait
-		gotomarker vm_floor1 90 wait
-		gotomarker vm_end1 46
-		faceangles 0 14 0 200
 		wait 100
-		accum 0 set 2
-		setstate vm_take1 default
+		setstate vm_take10 invisible
 	}
 
-	trigger taken
+	activate axis
 	{
-		accum 0 abort_if_not_equal 2
-		accum 0 set 1
-		setstate vm_drop1a invisible
-		setstate vm_take1 invisible
-		trigger vm_sound1 take_bag
-		trigger vm_heal1 once
-		gotomarker vm_in1 400 wait
-		faceangles 0 0 0 50
-		wait 15000
-		trigger vm_drop1b ready
+		trigger vm_drop10 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop10 taken
 	}
 }
 
-vm_drop1b
+vm_drop10
 {
 	spawn
 	{
-		accum 0 set 1
+		accum 0 set 0
+		accum 1 set 1
 		wait 50
-		setstate vm_drop1b invisible
+		setstate vm_drop10 invisible
 	}
 
-	trigger ready
+	trigger turn
 	{
-		accum 0 set 0
+		accum 1 set 1
 	}
 
 	trigger buy
 	{
+		accum 1 abort_if_not_equal 1
 		accum 0 abort_if_not_equal 0
 		accum 0 set 1
+		accum 1 set 0
 		trigger vm_sound1 vend_bag
 		wait 900
-		setstate vm_drop1b default
+		setstate vm_drop10 default
 		gotomarker vm_lip1 60 wait
 		gotomarker vm_floor1 90 wait
-		gotomarker vm_end1 46
+		trigger vm_drop11 turn
+		gotomarker vm_end10 46
 		faceangles 0 14 0 200
 		wait 100
 		accum 0 set 2
-		setstate vm_take1 default
+		setstate vm_take10 default
 	}
 
 	trigger taken
 	{
 		accum 0 abort_if_not_equal 2
 		accum 0 set 1
-		setstate vm_drop1b invisible
-		setstate vm_take1 invisible
+		setstate vm_drop10 invisible
+		setstate vm_take10 invisible
 		trigger vm_sound1 take_bag
 		trigger vm_heal1 once
 		gotomarker vm_in1 400 wait
 		faceangles 0 0 0 50
 		wait 15000
-		trigger vm_drop1a ready
+		accum 0 set 0
+	}
+}
+
+vm_take11
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take11 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop11 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop11 taken
+	}
+}
+
+vm_drop11
+{
+	spawn
+	{
+		accum 0 set 0
+		accum 1 set 0
+		wait 50
+		setstate vm_drop11 invisible
+	}
+
+	trigger turn
+	{
+		accum 1 set 1
+	}
+
+	trigger buy
+	{
+		accum 1 abort_if_not_equal 1
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		accum 1 set 0
+		trigger vm_sound1 vend_bag
+		wait 900
+		setstate vm_drop11 default
+		gotomarker vm_lip1 60 wait
+		gotomarker vm_floor1 90 wait
+		trigger vm_drop12 turn
+		gotomarker vm_end11 46
+		faceangles 0 14 0 200
+		wait 100
+		accum 0 set 2
+		setstate vm_take11 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop11 invisible
+		setstate vm_take11 invisible
+		trigger vm_sound1 take_bag
+		trigger vm_heal1 once
+		gotomarker vm_in1 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		accum 0 set 0
+	}
+}
+
+vm_take12
+{
+	spawn
+	{
+		wait 100
+		setstate vm_take12 invisible
+	}
+
+	activate axis
+	{
+		trigger vm_drop12 taken
+	}
+
+	activate allies
+	{
+		trigger vm_drop12 taken
+	}
+}
+
+vm_drop12
+{
+	spawn
+	{
+		accum 0 set 0
+		accum 1 set 0
+		wait 50
+		setstate vm_drop12 invisible
+	}
+
+	trigger turn
+	{
+		accum 1 set 1
+	}
+
+	trigger buy
+	{
+		accum 1 abort_if_not_equal 1
+		accum 0 abort_if_not_equal 0
+		accum 0 set 1
+		accum 1 set 0
+		trigger vm_sound1 vend_bag
+		wait 900
+		setstate vm_drop12 default
+		gotomarker vm_lip1 60 wait
+		gotomarker vm_floor1 90 wait
+		trigger vm_drop10 turn
+		gotomarker vm_end12 46
+		faceangles 0 14 0 200
+		wait 100
+		accum 0 set 2
+		setstate vm_take12 default
+	}
+
+	trigger taken
+	{
+		accum 0 abort_if_not_equal 2
+		accum 0 set 1
+		setstate vm_drop12 invisible
+		setstate vm_take12 invisible
+		trigger vm_sound1 take_bag
+		trigger vm_heal1 once
+		gotomarker vm_in1 400 wait
+		faceangles 0 0 0 50
+		wait 15000
+		accum 0 set 0
 	}
 }
 
@@ -1806,7 +2237,7 @@ sewer_grate
 	spawn
 	{
 		wait 200
-		constructible_class 2
+		constructible_class 3
 		setstate sewer_broken invisible
 		wait 4000
 		setstate sewer_gate_toi invisible

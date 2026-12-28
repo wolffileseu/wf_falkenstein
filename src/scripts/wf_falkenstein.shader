@@ -1386,6 +1386,94 @@ textures/wf_falkenstein/cctv_label_4
 	}
 }
 
+textures/wf_falkenstein/cctv_label_5
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_5.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_5.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_6
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_6.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_6.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_7
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_7.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_7.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_8
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_8.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_8.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_9
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_9.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_9.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_label_10
+{
+	qer_editorimage textures/wf_falkenstein/cctv_label_10.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_label_10.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_prev
+{
+	qer_editorimage textures/wf_falkenstein/cctv_prev.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_prev.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/cctv_next
+{
+	qer_editorimage textures/wf_falkenstein/cctv_next.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/cctv_next.tga
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/vault_locks
 {
 	qer_editorimage textures/wf_falkenstein/vault_locks.tga
@@ -2969,6 +3057,22 @@ models/mapobjects/wf_falkenstein/dctech_b
 	}
 }
 
+models/mapobjects/wf_falkenstein/cctv
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/cctv.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/cctv.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/cctv_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave square 0.5 0.5 0 0.4
+	}
+}
+
 models/mapobjects/wf_falkenstein/parts
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/parts.tga
@@ -2977,6 +3081,33 @@ models/mapobjects/wf_falkenstein/parts
 	{
 		map models/mapobjects/wf_falkenstein/parts.tga
 		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/guard
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/guard.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/guard.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/waysign
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/waysign.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/waysign.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/waysign.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.42 0.42 0.42 )
 	}
 }
 
@@ -3836,6 +3967,20 @@ textures/wf_falkenstein/tester_sign
 	}
 }
 
+textures/wf_falkenstein/hut_sign
+{
+	qer_editorimage textures/wf_falkenstein/hut_sign.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/hut_sign.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/tester_screen_1
 {
 	qer_editorimage textures/wf_falkenstein/tester_play_11.tga
@@ -4575,6 +4720,27 @@ models/mapobjects/wf_falkenstein/dctech_b_inst
 	}
 }
 
+models/mapobjects/wf_falkenstein/cctv_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/cctv.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/cctv.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/cctv.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+	{
+		map models/mapobjects/wf_falkenstein/cctv_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave square 0.5 0.5 0 0.4
+	}
+}
+
 models/mapobjects/wf_falkenstein/parts_inst
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/parts.tga
@@ -4588,6 +4754,43 @@ models/mapobjects/wf_falkenstein/parts_inst
 		map models/mapobjects/wf_falkenstein/parts.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/guard_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/guard.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/guard.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/guard.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/waysign_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/waysign.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/waysign.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/waysign.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+	{
+		map models/mapobjects/wf_falkenstein/waysign.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.42 0.42 0.42 )
 	}
 }
 

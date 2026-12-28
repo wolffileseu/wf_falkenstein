@@ -14,7 +14,7 @@ REL = "models/mapobjects/wf_falkenstein/"
 LIMIT = 960                             # MAX_STATIC_GAMEMODELS is 1024
 MIN_COUNT, MIN_VERTS = 4, 300           # below that the baked copy is cheaper than its place in the limit
 # large things in the open keep their baked copy: they would vanish with their middle behind a hill
-KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk")
+KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk|way_|cctv_")
 
 
 def info(path):
@@ -69,6 +69,7 @@ def build(m):
         k = e.keys
         if k["model"] not in chosen:
             continue
+        assert not any(float(v) for v in k.get("angles", "0 0 0").split()[::2]), ("tilted models need their baked copy", k)
         mid = data[k["model"]][1]
         s = [float(v) for v in k["modelscale_vec"].split()] if "modelscale_vec" in k else [float(k.get("modelscale", 1))] * 3
         a = math.radians(float(k.get("angle", 0)))

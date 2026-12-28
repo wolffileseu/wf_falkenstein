@@ -86,7 +86,7 @@ def lcd(name, *frames, fps=2):
 lcd("terminal", "terminal", "terminal_b", fps=1.5)
 for n in range(6):
     lcd(f"term_p{n}", f"term_p{n}", *(f"term_p{n}_{t}" for t in (1, 2, 3)), fps=3)
-for n in ("term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4", "vault_locks", "key_board", "card_slot", "lock_open"):
+for n in ("term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", *(f"cctv_label_{i}" for i in range(1, 11)), "cctv_prev", "cctv_next", "vault_locks", "key_board", "card_slot", "lock_open"):
     lcd(n, n)
 # live picture (portal view of a misc_portal_camera); fades to static noise with distance
 sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm nolightmap", "surfaceparm nomarks",
@@ -155,7 +155,10 @@ model("yard2", glow="yard2_glow")
 model("yard3")
 model("dctech_a", glow="dctech_glow")
 model("dctech_b", glow="dctech_b_glow")
+model("cctv", glow="cctv_glow", wave="square 0.5 0.5 0 0.4")
 model("parts")
+model("guard")
+model("waysign", ambient=0.42)              # enamel boards stay readable at night
 model("fence")
 model("climate", glow="climate_glow")
 model("town_sign", ambient=0.4)               # reflective sheeting stays readable at night
@@ -199,6 +202,7 @@ for n in floorplans.SIGNS:
 lit("keyboard")
 lit("tester_board")
 lit("tester_sign")
+lit("hut_sign")
 for n in "123":                               # the testers play the map
     pics = " ".join(f"{B}tester_play_{n}{k}.tga" for k in "1234")
     out.append(f"{B}tester_screen_{n}\n{{\n\tqer_editorimage {B}tester_play_{n}1.tga\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 0.{int(n) + 2} {pics}\n\t\trgbGen identity\n\t}}\n}}")

@@ -113,6 +113,8 @@ global Map =
 		Map.Open( { "culvert_grate" }, "closed" );
 		Map.Culvert = true;
 		Map.Log( "culvert" );
+		// only dynamite opens the grate: mostly one engineer goes on through the sewer while the other one builds the card reader
+		if ( RandInt( 1, 4 ) > 1 ) { SetGoalPriority( "PLANT_Sewer_Grate", 0.97, TEAM.ALLIES ); }
 		if ( !Map.Power ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Grate" ); }
 	},
 
@@ -382,6 +384,7 @@ global OnMapLoad = function()
 	Util.SetMaxUsersInProgress( 1, { "FLAG_plaque.*", "PLANT_Uplink_Terminal" } );
 	Util.SetMaxUsersInProgress( 3, "CHECKPOINT_noc_flag" );
 	Util.SetMaxUsers( 6, "ESCORT_truck" );
+	Util.SetMaxUsers( 1, "PLANT_Sewer_Grate" );
 
 	SetMapGoalProperties( "ATTACK_.*", { MinCampTime = 8, MaxCampTime = 20 } );
 	SetMapGoalProperties( "ATTACK_hold_.*", { MinCampTime = 60, MaxCampTime = 90 } );

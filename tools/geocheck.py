@@ -12,9 +12,11 @@ or play wrong. Usage: geocheck.py [map file]
   flicker   faces of two brushes in the same plane with different textures (z-fighting)
   overlap   furniture and props stuck in each other or in a cabinet
   in walls  models that stick in a wall, a floor or a ceiling
+  cameras   surveillance cameras beside their mount or stuck in a wall
   leaves    slits between the two leaves of a double door
   lamps     posts on the carriageway or not facing their road / spawn"""
 import math
+import re
 import struct
 import sys
 import zipfile
@@ -412,7 +414,7 @@ def md3_bounds(path, cache={}):
 
 
 def overlap(ents):
-    skip = ("tester_a.", "tester_b.", "tester_c.", "tester_tower", "yard_wire", "transformer_lines", "lamp_glow", "water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack")
+    skip = ("tester_a.", "tester_b.", "tester_c.", "tester_tower", "yard_wire", "transformer_lines", "lamp_glow", "water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack", "way_", "cctv_")
     items = []
     for keys, _ in ents:
         cn, mdl = keys["classname"], keys.get("model", keys.get("model2", ""))
@@ -589,18 +591,48 @@ def truck_on_road(ents):
     road = np.vstack(list(t.roads.values()))
     tall = np.array([[float(v) for v in k["origin"].split()[:2]] for k, _ in ents if "tree_" in k.get("model", "") and "origin" in k])
     masts = np.array([q[:2] for q in lighting.MASTS]) if hasattr(lighting, "MASTS") and lighting.MASTS else np.zeros((0, 2))
-    out = []
+    posts = np.array([[float(v) for v in k["origin"].split()[:2]] for k, _ in ents if "way_post" in k.get("model", "")])
+    import hut
+    out, near = [], 1e9
     for i in range(truck.segments()):
         for s in np.linspace(0, 1, 9)[:-1]:
             p = (1 - s) ** 2 * mid[i] + 2 * s * (1 - s) * ctl[i] + s * s * mid[i + 1]
+            near = min(near, math.hypot(max(hut.X0 - 17 - p[0], 0, p[0] - hut.X1 - 30), max(hut.Y0 - 17 - p[1], 0, p[1] - hut.Y1 - 14)))
             if p[1] > L.C[1] - 100 or p[0] > L.SPAWN["SE"][0] - 100:      # yard, paved area in front of the tunnel
                 continue
             off = np.hypot(*(road - p).T).min()
             if off > 60:
                 out.append(f"truck is {off:.0f} beside the middle of the road at ({p[0]:.0f} {p[1]:.0f})")
-            for what, q, r in (("tree", tall, 100), ("lamp", masts, 85)):
+            for what, q, r in (("tree", tall, 100), ("lamp", masts, 85), ("finger post", posts, 85)):
                 if len(q) and np.hypot(*(q - p).T).min() < r:
                     out.append(f"{what} in the way of the truck at ({p[0]:.0f} {p[1]:.0f})")
+    print(f"truck passes the gate hut at {near:.0f} units (from its middle line)")
+    if near < 130:
+        out.append(f"the gate hut stands only {near:.0f} beside the way of the truck")
+    return out
+
+
+def cameras(ents):
+    """Every surveillance camera: head exactly on its mount, body free of walls, open view."""
+    parts, out = prepare(ents), []
+    get = lambda n: [[float(v) for v in k["origin"].split()] for k, _ in ents if re.search(rf"cctv_{n}", k.get("model", ""))]
+    heads, mounts, poles = get("head"), get("(arm|hang)"), get("pole")
+    ang = [[float(v) for v in k["angles"].split()] for k, _ in ents if "cctv_head" in k.get("model", "")]
+    for h, (p, y, _), name in zip(heads, ang, [k["model"] for k, _ in ents if "cctv_head" in k.get("model", "")]):
+        at = f"({h[0]:.0f} {h[1]:.0f} {h[2]:.0f})"
+        if min([math.dist(h, q) for q in mounts] + [math.dist(h[:2], q[:2]) for q in poles]) > .1:
+            out.append(f"camera at {at} is not on its mount")
+        p, y = math.radians(p), math.radians(y)
+        f = np.array([math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), -math.sin(p)])
+        u, s = np.array([math.sin(p) * math.cos(y), math.sin(p) * math.sin(y), math.cos(p)]), np.array([-math.sin(y), math.cos(y), 0])
+        c = np.array(h) + u * (-5.9 if "hang" in name else 5.6)
+        test = [c + f * a + s * b + u * d for a in (-10, 0, 14) for b in (-4.6, 0, 4.6) for d in (-4, 4)] + [c + f * a for a in range(18, 120, 12)]
+        for q in test:
+            if any(all(np.dot(n, q) < d - .2 for n, d, _ in b) for _, b, e, lo, hi, _ in parts if e[0] < q[0] < e[1] and e[2] < q[1] < e[3]):
+                out.append(f"camera at {at} is stuck in something solid at ({q[0]:.0f} {q[1]:.0f} {q[2]:.0f})")
+                break
+    if len(heads) != 10:
+        out.append(f"{len(heads)} cameras instead of 10")
     return out
 
 
@@ -612,7 +644,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents))):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents)), ("cameras", cameras(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)

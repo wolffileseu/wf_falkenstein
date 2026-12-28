@@ -140,11 +140,9 @@ E["dish"] = {
     "trigger down": ["playsound sound/vehicles/misc/radar_start.wav volume 96", f"faceangles {-DISH_REST} {DISH_YAW} 0 4000", f"trigger {U} rested"],
 }
 E["dish_beam"] = {"spawn": ["wait 300", "setstate dish_beam invisible"]}
-# --- surveillance: the big monitor in the Security Center switches every 6 seconds ---
-E["cctv_clock"] = {
-    "spawn": ["wait 1500", *[f"setstate cctv_{i} invisible" for i in range(2, 5)], "trigger cctv_clock loop"],
-    "trigger loop": [q for i in range(1, 5) for q in ("wait 6000", f"setstate cctv_{i} invisible", f"setstate cctv_{i % 4 + 1} default")] + ["trigger cctv_clock loop"],
-}
+# --- surveillance: the big monitor in the Security Center goes through all cameras, two buttons on the desk choose one ---
+import cctv
+E.update(cctv.script())
 # --- stage 1 ---
 # a finished objective leaves the command map: its icon stays as long as the trigger exists, invisible is not enough
 for n in ("main_gate", "rear_fence", "culvert", "sewer_grate", "card_reader", "power", "keycard", "tapes", "uplink"):
@@ -167,7 +165,7 @@ E["egg_phone_sound"] = {"spawn": [], "trigger ring": ["playsound sound/wf_falken
 E["culvert_grate"] = {"spawn": ["wait 200", "constructible_class 3", "setstate culvert_broken invisible"],
                       "death": [say("The Drainage Culvert has been blown open!"), "trigger culvert_toi done", "setstate culvert_broken default", "setstate st_culvert default"]}
 # the way out of the sewer: a grate that the Allies blow up once; after that an Axis engineer can board up the hole again and again
-E["sewer_grate"] = {"spawn": ["wait 200", "constructible_class 2", "setstate sewer_broken invisible", "wait 4000", "setstate sewer_gate_toi invisible"],
+E["sewer_grate"] = {"spawn": ["wait 200", "constructible_class 3", "setstate sewer_broken invisible", "wait 4000", "setstate sewer_gate_toi invisible"],
                     "death": [say("The Sewer Grate has been blown open!"), "trigger sewer_grate_toi done", "setstate sewer_broken default", "setstate sewer_gate_toi default"]}
 E["sewer_gate"] = {"spawn": ["wait 200", "constructible_class 2", "constructible_chargebarreq 0.5", "constructible_duration 5000"],
                    "built final": [say("The Axis have boarded up the sewer!")], "death": [say("The Sewer Barricade has been blown up!")]}

@@ -154,11 +154,21 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
-## Version 1.0.9 (Vorabversion 1.0.9-rc1 zum Testen, 28.12.2026)
+## Version 1.0.9 (Vorabversionen 1.0.9-rc1 und -rc2 zum Testen, 28.12.2026)
 Rückmeldungen des Autors zu 1.0.8.
 - **Eigener Punkt auf -1 fehlte** in Kompass und großer Karte (die Angabe bei 1.0.8, im Kompass sei man immer da, war falsch). Die Engine schickt Höhen nur in 128er-Schritten zur 0 hin abgeschnitten, -1 und Erdgeschoss fielen in denselben Schritt. Die fertige BSP liegt im Spiel jetzt 128 tiefer (`tools/lower.py`), damit hat jede Etage ihren eigenen Schritt. Alle Quellen, Generatoren und Tests behalten ihre Höhen; `common.lower_z`, `lower_cfg` und `raise_log` rechnen um. `viewpos` im Spiel zeigt dadurch 128 weniger als die Quellen. `tools/toicheck.py` prüft das Bild jeder Etage und jedes Symbols.
 - **Schneise im Westhang** (Fund des Autors): Die flache Uferböschung des Bachs hörte nach Westen nicht auf und schnitt durch Hügel und Bergkette, Bäume schwebten darüber. Die Böschung endet jetzt am Hang. Bäume und Steine stehen auf dem fertigen Boden (`generators/nature.py`), ebenso die Lampe am Bachufer, unter der das Ufer weggegraben war. Neue Prüfung `tools/floatcheck.py`: Nichts draußen schwebt.
 - **Nach rc1:** Die Kuppe zwischen Weg und Bach (-2430, -640) brach zu steil ab, einzelne Dreiecke waren schwarz (Fund des Autors). Abgerundet, das ganze Westufer läuft flacher in den Hügel.
+- **Neu in rc2 (Funde und Wünsche des Autors):**
+  - **Gitter am Ende des Kanals** nur noch mit Dynamit. Eine Satchel der Achse konnte es öffnen, denn Satchels prüfen bei `func_explosive` kein Team; außerdem sah die Achse das Satchel-Symbol. Das Drehkreuz nimmt weiter Satchels, damit Covert Ops allein hineinkommen; dort bleibt dieselbe Eigenheit.
+  - **Spalt an der Treppe auf -2** geschlossen (Eckpfosten). `tools/cornercheck.py` sucht solche Spalte über Eck, `geocheck.py` sah nur gerade Linien.
+  - **Automaten** geben dreimal hintereinander aus, jedes genommene Teil ist nach 15 Sekunden wieder da.
+  - **Überwachungskameras** als Modell (Wetterdach, Gelenk, Wandarm, Mast, Deckenhalter), nach einem Bildbeispiel des Autors selbst gebaut. Drei standen falsch und sind versetzt: Haupttor (sah gegen den Balken), Wachturm (im Eckpfosten), -1 (in der Wand). `geocheck.py` prüft jetzt alle zehn.
+  - **Wegweiser** (`generators/waysigns.py`) an elf Stellen. Die Pfeile werden aus dem Straßennetz berechnet und so gedreht, dass man sie aus jeder Laufrichtung lesen kann.
+  - **Anmeldehäuschen** (`generators/hut.py`) rechts neben dem Haupttor mit Wachmann und Donut, nicht betretbar. `geocheck.py` prüft den Abstand zum LKW.
+  - **Monitor im Security Center** zeigt alle zehn Kameras live, reihum alle 4 Sekunden. Zwei Knöpfe auf dem Tisch schalten vor und zurück, danach bleibt das Bild einige Takte stehen (`generators/cctv.py`, `HOLD`). Die Engine zeichnet nur ein Livebild zur selben Zeit, deshalb nacheinander und nicht als Kachelwand. Prüfung: `tools/cctvtest.py`.
+  - **Bots am hinteren Gitter:** Seit nur noch Dynamit hilft, ließen die Bots es in zehn Runden links liegen. Jetzt geht meist ein Engineer durch den Kanal weiter.
+  - **Tests rc2:** acht Spieltests, Paket, Texturen, Wege, Automaten, Monitor und 2.60b (alle Kamerapunkte, `com_hunkMegs 128`) bestanden. Zehn Bot-Runden zu Ende gespielt, 8:39 bis 19:54, Mitte 13:54, Gitter in neun von zehn gesprengt. Die Alliierten gewannen alle zehn, die Balance zeigt erst ein Test mit Menschen. `geocheck` meldet weiter den bekannten Schlitz in der Mod-Galerie, `restcheck` neun harmlose Stellen (zwei davon Wandarme der Kameras).
 - **Gitter am Bach** wird mit Dynamit gesprengt statt in drei Schritten aufgeschnitten, verbogene Stäbe bleiben. Nur das hintere Gitter kann die Achse wieder schließen.
 - **Zweites Gitter:** breiterer Durchgang, die Reste sind nicht solide.
 - **Zuschauer** stoßen in Höhe 1400 (Quellen) an eine unsichtbare Decke (`FLY_TOP`), Geschosse und Luftschläge nicht.

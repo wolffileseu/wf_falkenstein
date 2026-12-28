@@ -762,7 +762,18 @@ def _label(n, s):
     return lambda: painted(flat(256, 32, "#101418"), f)
 
 
-for _n, _s in enumerate(("MAIN GATE", "EAST YARD", "TURNSTILE", "ROOF UPLINK"), 1):
+def _button(right):
+    """Worn key of the camera switch with a lit arrow."""
+    def f(d, im):
+        d.rounded_rectangle((8, 8, 119, 87), 10, fill="#2a2e33", outline="#5b6269", width=3)
+        x = [(44, 22), (88, 48), (44, 74)]
+        d.polygon([(a if right else 127 - a, b) for a, b in x], fill="#ffb428")
+    return lambda: painted(flat(128, 96, "#14171a"), f)
+
+
+REG["cctv_prev"], REG["cctv_next"] = _button(False), _button(True)
+CAMS = ("MAIN GATE", "DRIVEWAY", "EAST YARD", "WATCHTOWER", "TURNSTILE", "WEST FENCE", "LOBBY", "CONTROL ROOM", "LEVEL -1", "ROOF UPLINK")      # as in cctv.py
+for _n, _s in enumerate(CAMS, 1):
     REG[f"cctv_label_{_n}"] = _label(_n, _s)
 
 

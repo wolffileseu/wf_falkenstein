@@ -55,6 +55,14 @@ for n, x, y, z, pitch, yaw in (("a37_lamp", -4104, -3985, 183, 0, -133), ("a39_r
                                ("a69_mg", 45, 1461, 592, 6, -73), ("a72_terminal", -576, 580, 800, 8, 270),
                                ("cctv_near", -24, 460, -270, 0, 90), ("cctv_room", -60, 260, -270, 0, 85), ("cctv_gate_cam", -160, -700, 200, -8, 75), ("cctv_roof_cam", -150, 760, 830, -8, 60)):
     out.append(dict(name=n, view=[x, y, z, pitch, yaw]))
+# registration hut and finger posts
+for n, *v in (("gate_hut", 60, -1500, 70, 1.8, 32.2),
+               ("gate_hut_near", 180, -1330, 64, 1.5, 1.5),
+               ("sign_sw", -4175, -4489, 148, -6.0, 10.7),
+               ("sign_ne", 4463, 4564, 476, -5.9, -139.7),
+               ("sign_south", -633, -1771, 78, -4.4, -29.9),
+               ("sign_culvert", -2818, -652, 260, -8.9, -122.6)):
+    out.append(dict(name=n, view=v))
 b("eg_lobby", 1350, 900, 0, 125)
 b("eg_lobby_out", 1070, 1100, 0, 340)
 b("eg_mantrap", 1060, 1210, 0, 215)

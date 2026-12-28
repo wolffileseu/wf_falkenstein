@@ -79,8 +79,8 @@ def slide(m, name, brushes, yaw, axis_only=True, **k):
 
 
 def culvert(m):
-    """The two grates of the sewer. The Allied engineer dynamites the one at the brook. The one at the server hall takes a satchel
-    charge as well; Axis engineers can board up that hole, the Allies blast the boards away. What remains of a grate is only
+    """The two grates of the sewer. The Allied engineer dynamites the one at the brook. The one at the server hall as
+    well: a satchel charge would work for the Axis too, dynamite does not. Axis engineers can board up that hole, the Allies blast the boards away. What remains of a grate is only
     there to be seen: nobody gets caught in it."""
     F, H, HW, rust, left = sewer.F, sewer.CEILING - sewer.F, sewer.HW, sewer.RUST, sewer.RUST_OPEN
 
@@ -120,7 +120,7 @@ def culvert(m):
     o += [bar(lean(gx - 24 - 11 * k, .02 * k), lean(gx - 25 - 11 * k, 1 - .07 * k), 1, left) for k in range(5)] + [bar(lean(gx - 20, t), lean(gx - 72, t - .04), 1, left) for t in (.24, .74)]
     m.ent("func_static", o, targetname="sewer_broken", scriptname="sewer_broken")
     toi(m, "sewer_grate_toi", "sewer_grate", box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG), "Sewer Grate", "the Sewer Grate",
-        "Keep the Allies from blowing up the grate at the end of the sewer.", "Blow up the Sewer Grate with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+        "Keep the Allies from blowing up the grate at the end of the sewer.", "Dynamite the Sewer Grate.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
     wood, o, px = T("wood_plank", 0.25), [], sewer.END - 22
     for k, (z, h, l, r, tilt) in enumerate(((1, 12, 61, 62, 0), (14, 11, 62, 61, 1), (26, 13, 61, 62, -1), (41, 11, 62, 61, 2), (54, 12, 58, 59, -2), (68, 10, 52, 54, 1), (80, 9, 42, 40, 0))):
         bx = px + k % 2

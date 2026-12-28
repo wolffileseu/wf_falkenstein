@@ -390,6 +390,7 @@ def level_m1():
             o.append(box(1248 - 16 * i, 216, z2, 1264 - 16 * i, 320, zt2, {"t": STEP, "*": CONC}, True))
     o.append(box(1264, 96, z - 124, 1376, 320, z - 108, {"t": STEP, "*": CONC}, True))
     o.append(box(1120, 208, z2, 1264, 216, z + 40, CONC, True))
+    o.append(box(1104, 200, z2, 1120, 216, z - 16, CONC, True))        # corner post: closes the gap to the space below the flight
     o.append(box(1120, 320, z2, X1, 328, z - 16, CONC, True))
     o += rail(1112, 224, 1120, 320, z)
     # the rack island continues above the return flight

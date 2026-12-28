@@ -3,31 +3,37 @@
 The large monitor shows real live pictures: a portal surface displays the view of a
 misc_portal_camera. The engine draws one portal per frame and picks the portal
 entity by its distance to the screen plane, so the script keeps exactly one of the
-four linked at a time (cctv_clock in mapscript.py)."""
+ten linked at a time, see script(). Two buttons on the desk choose the picture by hand."""
 import math
 
 import numpy as np
 
 import layout as L
 from compound import TOWER_Z
-from gameplay import at, lb
-from lighting import obox
+from gameplay import CLIP, at, lb
 from mapfmt import CAULK, box
 from mats import *
 
 Z = L.Z
 E = L.BX + L.BW              # east face of the building
 N = L.BY + L.BL              # north face
-# live cameras: name, position of the lens, view direction. The network format knows
-# only 162 directions, these are taken from that set.
-LIVE = [("gate", (0, L.BY - 26, 260), (0.0, -0.955423, -0.295242)),
-        ("yard", (E + 26, 1560, 270), (0.5, -0.809017, -0.309017)),
-        ("fence", (-60, N + 26, 260), (0.425325, 0.688191, -0.587785)),
-        ("roof", at(1318, 1290, Z[3] + 150), (-0.864188, -0.442863, -0.238856))]
-# cameras that are only props: lens position, look at
-PROPS = [((L.C[0] + 60, 260, 230), (L.C[0], 64, 40)), ((190, L.C[1] + 24, 240), (0, L.C[1] - 300, 0)),
-         (at(1344, 944, Z[0] + 176), at(1100, 1100, Z[0] + 40)), (at(1350, 2000, Z[1] + 176), at(930, 1500, Z[1])),
-         (at(1290, 1910, Z[-1] + 176), at(1080, 1700, Z[-1])), ((L.TOWER[0] - 120, L.TOWER[1] - 120, TOWER_Z + 100), (300, 600, 0))]
+# cameras: name on the monitor, position of the lens, view direction, mount. The network format knows only 162 directions,
+# these are taken from that set.
+CAMERAS = [("MAIN GATE", (0, L.BY - 26, 260), (0.0, -0.955423, -0.295242), ("y", L.BY)),
+           ("DRIVEWAY", (-140, L.C[1] - 38, 258), (0.864188, -0.442863, -0.238856), ("y", L.C[1] - 16)),
+           ("EAST YARD", (E + 26, 1528, 270), (0.5, -0.809017, -0.309017), ("x", E)),
+           ("WATCHTOWER", (L.TOWER[0] - 113, L.TOWER[1] - 67, TOWER_Z + 100), (-0.5, -0.809017, -0.309017), TOWER_Z + 120),
+           ("TURNSTILE", (-60, N + 26, 260), (0.425325, 0.688191, -0.587785), ("y", N)),
+           ("WEST FENCE", (L.C[0] + 60, 260, 230), (-0.147621, -0.716567, -0.681718), "pole"),
+           ("LOBBY", at(1344, 944, Z[0] + 176), (-0.688191, 0.587785, -0.425325), ("x", E - L.OW)),
+           ("CONTROL ROOM", at(1350, 1992, Z[1] + 176), (-0.5, -0.809017, -0.309017), ("x", E - L.OW)),
+           ("LEVEL -1", at(1259, 1879, Z[-1] + 170), (-0.688191, -0.587785, -0.425325), Z[-1] + L.CLEAR),
+           ("ROOF UPLINK", at(1318, 1290, Z[3] + 150), (-0.864188, -0.442863, -0.238856), "roof")]
+SHOW, HOLD = 4000, 5           # ms per picture; pictures' time that a choice by hand stays on the screen
+# measures of the models, see blender/cctv.py: lens before and above the joint, lengths of the mounts
+LENS, UP, DOWN = 14.0, 5.6, -5.9
+ARMS, POLES, HANG = {"s": 11.0, "m": 14.5, "l": 18.5}, {"a": 236.0, "b": 148.0}, 9.0
+MODEL = "models/mapobjects/wf_falkenstein/cctv_"
 
 
 def perpendicular(v):
@@ -58,55 +64,51 @@ def upright(d, n=(0, -1, 0)):
     return best[1]
 
 
-def housing(m, p, q):
-    """Weatherproof camera housing with sun shield; the lens sits at p."""
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    n = math.hypot(dx, dy)
-    dx, dy = dx / n, dy / n
-    x, y, z = p
-    cx, cy = x - dx * 13, y - dy * 13
-    m.add(obox(cx, cy, z - 5, z + 5, 22, 10, dx, dy, METAL_L), obox(cx + dx * 2, cy + dy * 2, z + 5, z + 7, 30, 14, dx, dy, METAL),
-          obox(x - dx, y - dy, z - 4, z + 4, 2, 7, dx, dy, METAL))
-    return cx, cy
+HEADS = []                    # (joint, forward, up, lens above the joint) for the checks
 
 
-def bracket(m, cx, cy, z, wall):
-    """Arm from the housing to a wall plane: (axis, coordinate)."""
-    axis, w = wall
-    cx, cy = round(cx), round(cy)
-    if axis == "x":
-        a, b = sorted((cx, w))
-        m.add(box(a, cy - 2, z - 9, b, cy + 2, z - 5, METAL, True), box(min(w, w + (4 if cx > w else -4)), cy - 6, z - 14, max(w, w + (4 if cx > w else -4)), cy + 6, z, METAL, True))
+def camera(m, p, v, mount):
+    """Camera with its lens at p, looking along v. mount: (axis, coordinate) of a wall, "pole" in the yard, "roof" or the height of a ceiling.
+    The lens moves a little so that the mount fits; returns where it really is."""
+    v = np.array(v, float) / np.linalg.norm(v)
+    yaw, pitch = math.degrees(math.atan2(v[1], v[0])), -math.degrees(math.asin(v[2]))
+    flat = np.array([v[0], v[1], 0]) / math.hypot(v[0], v[1])
+    up = flat * math.sin(math.radians(pitch)) + np.array([0, 0, math.cos(math.radians(pitch))])
+    hang = isinstance(mount, (int, float))
+    arm = v * LENS + up * (DOWN if hang else UP)
+    j = np.array(p, float) - arm                                   # the joint
+    ent = lambda name, o, **k: m.ent("misc_model", origin=tuple(round(float(q), 2) for q in o), model=f"{MODEL}{name}.md3", **k)
+    if hang:
+        j[2] = mount - HANG
+        ent("hang", j, angle=round(yaw) % 360)
+    elif mount in ("pole", "roof"):
+        floor = Z[3] if mount == "roof" else 0
+        h = j[2] - floor
+        n = min(POLES, key=lambda k: abs(POLES[k] - h))
+        assert abs(POLES[n] / h - 1) < .05, (p, h)
+        ent(f"pole_{n}", (j[0], j[1], floor), angle=round(yaw) % 360, modelscale_vec=f"1 1 {h / POLES[n]:.4f}")
+        x, y = round(j[0]), round(j[1])
+        m.add(box(x - 3, y - 3, floor, x + 3, y + 3, round(j[2]) - 2, CLIP, True))
     else:
-        a, b = sorted((cy, w))
-        m.add(box(cx - 2, a, z - 9, cx + 2, b, z - 5, METAL, True), box(cx - 6, min(w, w + (4 if cy > w else -4)), z - 14, cx + 6, max(w, w + (4 if cy > w else -4)), z, METAL, True))
-
-
-def post(m, cx, cy, z0, z1):
-    cx, cy = round(cx), round(cy)
-    m.add(box(cx - 4, cy - 4, z0, cx + 4, cy + 4, z1 - 5, METAL_L, True))
+        k = "xy".index(mount[0])
+        side = 1 if j[k] > mount[1] else -1
+        n = min(ARMS, key=lambda q: abs(ARMS[q] - abs(j[k] - mount[1])))
+        assert abs(ARMS[n] - abs(j[k] - mount[1])) < 2.2, (p, j, mount)
+        j[k] = mount[1] + side * ARMS[n]
+        ent(f"arm_{n}", j, angle={(0, 1): 0, (0, -1): 180, (1, 1): 90, (1, -1): 270}[k, side])
+    HEADS.append((j.copy(), v, up, DOWN if hang else UP))
+    ent("head_hang" if hang else "head", j, angles=f"{pitch:.2f} {yaw:.2f} 0")
+    return j + arm, v
 
 
 def build(m, terrain):
-    walls = [("y", L.BY), ("x", E), ("y", N), None]
-    for i, ((name, p, v), w) in enumerate(zip(LIVE, walls), 1):
-        q = tuple(round(a + 400 * b) for a, b in zip(p, v))
-        cx, cy = housing(m, p, q)
-        bracket(m, cx, cy, p[2], w) if w else post(m, cx, cy, Z[3], p[2])
-        d = math.dist(p[:2], q[:2])
-        # the view starts just in front of the lens
-        ux, uy = (q[0] - p[0]) / d, (q[1] - p[1]) / d
-        m.ent("misc_portal_camera", origin=(round(p[0] + 4 * ux), round(p[1] + 4 * uy), p[2]), targetname=f"cctv_cam_{i}", target=f"cctv_look_{i}", roll=round(upright(v), 3))
-        m.ent("info_notnull", origin=q, targetname=f"cctv_look_{i}")
-    pw = [("x", L.C[0] + 0), None, ("x", E - L.OW), ("x", E - L.OW), None, None]
-    for (p, q), w in zip(PROPS, pw):
-        cx, cy = housing(m, p, q)
-        if p[2] < 0 or w is None and p[2] > 300:
-            m.add(box(round(cx) - 2, round(cy) - 2, p[2] + 7, round(cx) + 2, round(cy) + 2, Z[-1] + L.CLEAR if p[2] < 0 else TOWER_Z + 120, METAL, True))
-        elif w and p[2] > 200 and p[0] < 0 and p[0] < L.BX or w is None:
-            post(m, cx, cy, 0, p[2])
-        else:
-            bracket(m, cx, cy, p[2], w)
+    HEADS.clear()
+    for i, (name, p, v, w) in enumerate(CAMERAS, 1):
+        o, d = camera(m, p, v, w)
+        # the view starts just in front of the hood
+        o = tuple(round(float(q)) for q in o + d * 5)
+        m.ent("misc_portal_camera", origin=o, targetname=f"cctv_cam_{i}", target=f"cctv_look_{i}", roll=round(upright(v), 3))
+        m.ent("info_notnull", origin=tuple(round(a + 400 * b) for a, b in zip(o, v)), targetname=f"cctv_look_{i}")
     monitor_wall(m)
 
 
@@ -121,7 +123,7 @@ def monitor_wall(m):
         for k, zz in enumerate((50, 92)):
             t = ("mon_net", "mon_log")[(k + (n == "mon_log")) % 2]
             m.add(lb(x0, y - 9, z + zz, x0 + 44, y - 6, z + zz + 38, {"s": T(t, fit=(1, 1)), "*": METAL_L}, True))
-    for i in range(1, 5):
+    for i in range(1, len(CAMERAS) + 1):
         m.ent("misc_portal_surface", origin=at(cx, y - 14, z + 90), target=f"cctv_cam_{i}", targetname=f"cctv_{i}", scriptname=f"cctv_{i}")
         m.ent("func_static", [lb(cx - 40, y - 12, z + 134, cx + 40, y - 6, z + 144, {"s": T(f"cctv_label_{i}", fit=(1, 1)), "*": METAL})],
               targetname=f"cctv_{i}", scriptname=f"cctv_{i}")
@@ -131,5 +133,30 @@ def monitor_wall(m):
         m.add(lb(x, y - 40, z, x + 8, y - 14, z + 30, METAL, True))
     for x in (1188, 1240, 1292):
         m.add(lb(x, y - 40, z + 34, x + 32, y - 28, z + 36, {"t": T("rack_side", fit=(1, 1)), "*": METAL}, True))
+    # two buttons to choose the camera by hand
+    for n, x in (("prev", 1220), ("next", 1272)):
+        m.add(lb(x, y - 42, z + 34, x + 20, y - 26, z + 37, {"t": T(f"cctv_{n}", fit=(1, 1)), "*": METAL}, True))
+        m.ent("func_invisible_user", [lb(x - 5, y - 48, z + 30, x + 25, y - 20, z + 48, "common/trigger")], targetname=f"cctv_{n}", scriptname=f"cctv_{n}", cursorhint="hint_button", delay=.4, spawnflags=4)
+    m.ent("target_speaker", origin=at(cx, y - 34, z + 40), targetname="cctv_click", scriptname="cctv_click", noise="sound/player/default/blank.wav")
     m.ent("light", origin=at(cx, y - 60, z + 104), light=70, _color="0.6 0.8 1", spawnflags=3)
-    m.ent("script_mover", [lb(1300, 990, z + 4, 1308, 998, z + 12, CAULK)], targetname="cctv_clock", scriptname="cctv_clock")
+    for i, n in enumerate(("clock", "auto", "step", "wrap", "draw")):              # carriers of the script, inside the wall
+        m.ent("script_mover", [lb(1300 - 16 * i, 990, z + 4, 1308 - 16 * i, 998, z + 12, CAULK)], targetname=f"cctv_{n}", scriptname=f"cctv_{n}")
+
+
+def script():
+    """globalaccum 1: picture on the monitor, 0 to 9; globalaccum 2: how many steps the clock has waited since the last choice."""
+    n = len(CAMERAS)
+    e = {"cctv_clock": {"spawn": ["wait 1500", "globalaccum 1 set 0", f"globalaccum 2 set {HOLD}", "trigger cctv_draw go", "trigger cctv_clock loop"],
+                        "trigger loop": [f"wait {SHOW}", "trigger cctv_auto go", "trigger cctv_clock loop"]},
+         "cctv_auto": {"trigger go": ["globalaccum 2 inc 1", f"globalaccum 2 abort_if_less_than {HOLD}", f"globalaccum 2 set {HOLD}", "trigger cctv_step up"]},
+         "cctv_step": {"trigger up": ["globalaccum 1 inc 1", "trigger cctv_wrap high", "trigger cctv_draw go"],
+                       "trigger down": ["globalaccum 1 inc -1", "trigger cctv_wrap low", "trigger cctv_draw go"]},
+         "cctv_wrap": {"trigger high": [f"globalaccum 1 abort_if_less_than {n}", "globalaccum 1 set 0"],
+                       "trigger low": ["globalaccum 1 abort_if_greater_than -1", f"globalaccum 1 set {n - 1}"]},
+         "cctv_draw": {"trigger go": [f"setstate cctv_{i} invisible" for i in range(1, n + 1)] + [f"trigger cctv_{i} show" for i in range(1, n + 1)]},
+         "cctv_click": {"spawn": [], "trigger go": ["playsound sound/movers/switches/butn2.wav volume 90"]}}
+    for i in range(1, n + 1):
+        e[f"cctv_{i}"] = {"spawn": [], "trigger show": [f"globalaccum 1 abort_if_not_equal {i - 1}", f"setstate cctv_{i} default"]}
+    for k, d in (("prev", "down"), ("next", "up")):
+        e[f"cctv_{k}"] = {f"activate {t}": ["trigger cctv_click go", "globalaccum 2 set 0", f"trigger cctv_step {d}"] for t in ("axis", "allies")}
+    return e
