@@ -1,12 +1,12 @@
 {
 	map	"wf_falkenstein"
-	longname	"Operation: Uplink - Datacenter Raid"
+	longname	"Operation: Uplink    "
 	type	"wolfmp wolfsw"
 	timelimit	30
 	axisRespawnTime	20
 	alliedRespawnTime	10
 	lmsbriefing	"Two private security teams fight over the archive of 'Project Wolffiles'. The Allies must steal the Master Tapes and transmit them from the roof. The Axis defend their workplace."
-	briefing	"Two private security teams fight over the archive of 'Project Wolffiles'. The Allies must steal the Master Tapes and transmit them from the roof. The Axis defend their workplace."
+	briefing	"Two security teams fight over the archive of 'Project Wolffiles'. The Axis defend their workplace.**ALLIES:*1. Break into the compound*2. Open the mantrap*3. Take the Control Room*4. Tape Vault: Key Card and Power Distribution*5. Send the Master Tapes from the roof*6. Escort the truck to the tunnel**AXIS:*Stop them for 30 minutes"
 	axiswintext	"The night shift held its ground. The racks keep humming, the tapes stay on their shelf, and the coffee machine has survived."
 	alliedwintext	"The last byte is out. The archive of Project Wolffiles is safe on the recovery server, and the community keeps its maps."
 	mapposition_x	470

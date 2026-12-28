@@ -19,8 +19,10 @@ The setup downloads the compiler, the editor, ET: Legacy, Blender and the Python
 Do this first. Two maps with the same file names in `etmain` disturb each other. The name may have up to 14 characters: small letters, digits and `_`.
 
 ```powershell
-_tools\venv\Scripts\python tools/rename.py wf_uplink_xmas "Operation: Uplink - Xmas"
+_tools\venv\Scripts\python tools/rename.py wf_uplink_xmas "Operation: Xmas"
 ```
+
+Keep the title short, up to 21 characters: longer ones run over the frame of the loading screen. The text of the note there is `BRIEFING` in `generators/mapscript.py`; `python tools/loadnote.py` draws it and checks that everything fits.
 
 ## 3. Build
 

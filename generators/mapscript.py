@@ -12,7 +12,7 @@ from dish import DISH_REST, DISH_SEND, DISH_YAW
 from truck import MODEL, segments
 
 MAPS, SCR = ROOT / "src/maps", ROOT / "src/scripts"
-TITLE = "Operation: Uplink - Datacenter Raid"
+TITLE = "Operation: Uplink"
 TEST = L.VERSION[0] == "a"                     # alpha builds name themselves in game
 AX, AL = 0, 1
 
@@ -296,6 +296,10 @@ DESC = {
     "allied": "Break into the Falkenstein datacenter, steal the Master Tapes of 'Project Wolffiles' and send them out through the rooftop uplink before the racks are seized.",
     "neutral": "Two private security teams fight over the archive of 'Project Wolffiles'. The Allies must steal the Master Tapes and transmit them from the roof. The Axis defend their workplace.",
 }
+# ET: Legacy draws titles of up to 20 characters larger, too wide for the frame: blanks at the end fill them up to 21.
+# note on the loading screen; * starts a new line, about 24 characters fit into one
+BRIEFING = ("Two security teams fight over the archive of 'Project Wolffiles'. The Axis defend their workplace.**ALLIES:*1. Break into the compound*2. Open the mantrap*3. Take the Control Room*"
+            "4. Tape Vault: Key Card and Power Distribution*5. Send the Master Tapes from the roof*6. Escort the truck to the tunnel**AXIS:*Stop them for 30 minutes")
 
 
 def write():
@@ -312,8 +316,8 @@ def write():
     for team, objs in (("axis", AXIS), ("allied", ALLIED)):
         d += [f'wm_objective_{team}_desc {i + 1} "{k} Objective:**{t}"' for i, (k, t) in enumerate(objs)] + [""]
     w(MAPS / "wf_falkenstein.objdata", "\n".join(d))
-    kv = [("map", "wf_falkenstein"), ("longname", TITLE + (f" [{L.VERSION}]" if TEST else "")), ("type", "wolfmp wolfsw"), ("timelimit", 30), ("axisRespawnTime", 20), ("alliedRespawnTime", 10),
-          ("lmsbriefing", DESC["neutral"]), ("briefing", DESC["neutral"]),
+    kv = [("map", "wf_falkenstein"), ("longname", (TITLE + (f" [{L.VERSION}]" if TEST else "")).ljust(21)), ("type", "wolfmp wolfsw"), ("timelimit", 30), ("axisRespawnTime", 20), ("alliedRespawnTime", 10),
+          ("lmsbriefing", DESC["neutral"]), ("briefing", BRIEFING),
           ("axiswintext", "The night shift held its ground. The racks keep humming, the tapes stay on their shelf, and the coffee machine has survived."),
           ("alliedwintext", "The last byte is out. The archive of Project Wolffiles is safe on the recovery server, and the community keeps its maps."),
           ("mapposition_x", 470), ("mapposition_y", 470)]

@@ -1,5 +1,7 @@
 # wf_falkenstein — Bauvorgabe
 
+> **Historisch.** So wurden die Skizzen vor dem Bau gelesen (Dezember 2026). Was daraus geworden ist, steht in `wf_falkenstein_konzept_DE.md` und `LAYOUT.md`, die Abweichungen in `STATUS.md`. Verweise auf Abschnitte des Konzepts meinen die erste Fassung.
+
 Diese Datei übersetzt die Skizzen des Autors in eine Bauanleitung. Stimmung, Mechanik-Details, Farben, Sound und Easter Eggs stehen ausführlich in `wf_falkenstein_konzept_DE.md`.
 
 - **Dateiname:** `wf_falkenstein` · **Ingame-Titel:** Operation: Uplink — Datacenter Raid
@@ -102,7 +104,7 @@ Jede Stage braucht mindestens zwei Wege zum Ziel. Der Weg der Tapes führt von -
 
 Gilt wie im Konzept beschrieben (dort Abschnitte 5, 6, 7), mit diesen Anpassungen:
 - Schauplatz ist die Anlage aus den Skizzen: Turmgebäude im Talkessel statt flacher Hallen mit Parkplatz. Zivile Fahrzeuge und ein Container-HQ stehen am Allied-Start-Spawn.
-- Branding: Wolffiles-Logo aus `branding/`. Wo das Konzept ein "Hetzner-ähnliches Logo" oder "Hetzner-Stil" nennt, ist das Wolffiles-Logo bzw. ein neutraler Rechenzentrums-Stil gemeint.
+- Branding: Wolffiles-Logo aus `branding/`, sonst neutraler Rechenzentrums-Stil.
 - Die Hall of Fame gibt es zweimal, wie gezeichnet: als Raum auf -1 (Plaketten) und als Mittelraum auf +2 (Plaketten und die Skizzen).
 - Sounds, die das Konzept aus Apps oder Spielen zitiert (Benachrichtigungston, Startsound), werden als eigene, ähnlich klingende Sounds synthetisiert.
 

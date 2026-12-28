@@ -10,7 +10,7 @@ import storm
 from mapfmt import ROOT, Map
 from terrain import Terrain
 
-m = Map(message="Operation: Uplink - Datacenter Raid", _blocksize="1024", gridsize="128 128 128", _ambient="6", _mingridlight="44", _color="0.75 0.85 1",
+m = Map(message="Operation: Uplink", _blocksize="1024", gridsize="128 128 128", _ambient="6", _mingridlight="44", _color="0.75 0.85 1",
         atmosphere="T=RAIN,B=8 14,C=0.8,G=0.5 2,BV=50 50,GV=200 200,W=1 2,D=2000",
         mapcoordsmins=f"{-L.PLAY - 256} {L.PLAY + 256}", mapcoordsmaxs=f"{L.PLAY + 256} {-L.PLAY - 256}", **commandmap.layer_keys())
 terrain = Terrain()

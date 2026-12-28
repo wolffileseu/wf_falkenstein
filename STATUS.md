@@ -163,6 +163,9 @@ Rückmeldungen des Autors zu 1.0.8.
   - **Kartensymbole:** Haupttor und Stromverteilung zeigen den Alliierten das Original-Dynamit des Spiels, das Drehkreuz die Original-Satchel, nur per Name verwendet. Die eigenen Bilder mit Dynamit sind entfallen.
   - **Bach:** Hinter beiden Mauern geht es unterirdisch weiter, nur zum Ansehen (`culvert()` in `generators/sewer.py`, Länge `DEPTH`). Vorher stand dort das Gelände direkt hinter den Stäben.
   - **Eigene Versionen:** Anleitung `docs/MAKE_YOUR_OWN.md`, `tools/rename.py` gibt einer Kopie einen eigenen Namen, `tools/editor.cmd` zeigt die Map im Editor. `manual/*.map` wird jetzt wirklich dazugemischt (`generators/handmade.py`), das hatte bisher gefehlt.
+  - **Ladebild:** Titel auf "Operation: Uplink" gekürzt, er lief über den Rahmen. Auf dem Zettel stehen jetzt die Ziele. `tools/loadnote.py` zeichnet ihn mit der Schrift des Spiels und prüft, ob alles hineinpasst.
+  - **Drehkreuz** bleibt mit Satchel sprengbar (Entscheidung des Autors), auch wenn die Achse das ebenfalls kann.
+  - **Dokumente:** Konzept (DE und EN) neu geschrieben, wie die Map heute ist. Bauvorgabe als historisch gekennzeichnet, Maßplan ergänzt.
   - **Lizenz:** CC BY-NC-SA 4.0 (Entscheidung des Autors, 28.12.2026). Fremde Sounds, Logos und Levelshots und das Wolffiles-Logo sind ausgenommen.
 - **Neu in rc2 (Funde und Wünsche des Autors):**
   - **Gitter am Ende des Kanals** nur noch mit Dynamit. Eine Satchel der Achse konnte es öffnen, denn Satchels prüfen bei `func_explosive` kein Team; außerdem sah die Achse das Satchel-Symbol. Das Drehkreuz nimmt weiter Satchels, damit Covert Ops allein hineinkommen; dort bleibt dieselbe Eigenheit.
@@ -252,13 +255,9 @@ Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `ble
 ## Weg zu 1.0 (Entscheidung des Autors, 26.12.2026)
 Nach dem Test der a08 mit Mitspielern folgt das Release 1.0, nicht wie geplant eine b1. Offen bis dahin: Funde aus dem Spielertest, Inhalt der drei Hall-of-Fame-Tafeln, die elf leeren Räume, FPS draußen und im Kontrollraum, Final-Compile, Test auf W:ET 2.60b, `.blend`-Dateien und Klon-Test für GitHub.
 
-## Offene Fragen an den Autor
-1. Liegt der Eingang wirklich an der langen Seite (wie in Skizze 02), oder soll die Fensterseite zum Tor zeigen?
-2. Das Rechteck südlich des Gebäudes in Skizze 01 ist als Nebengebäude (Generatorhaus mit Tunnel) gebaut. Richtig?
-3. Blaue Fläche um die Anlage: Flutlichtstreifen (gebaut) oder Wassergraben?
-4. Sind die 16 Kreuze auf +2 Axis-Spawnpunkte?
-5. Ist das Feld "AXIS" auf -1 ein begehbarer Raum (gebaut als Sammelraum) oder massiver Rack-Block?
-6. Kompasskarte je Etage? Die Engine kann das, zeigt dann aber nur Symbole und Spawn-Flaggen der eigenen Etage, auch im Limbo-Menü. Bis zur Antwort: eine Karte für alles, dazu Etagenpläne an den Treppenhauswänden (M3).
-7. Welche Levelshots und Texte sollen auf die Poster und in die Hall-of-Fame-Tafeln?
-8. Ideen für die elf leeren Räume (Liste mit Bildern und Grundrissen hat der Autor bekommen).
-9. Wie heißt das nächste Dorf (Map 2)? Bis dahin steht "WOLFSGRUND" auf dem Schild.
+## Offene Punkte
+1. Welche Namen kommen in die 24 Felder der drei Tafeln in der Hall of Fame (`hall_of_fame.txt`)?
+2. Ideen für die Räume, die noch leer sind.
+3. Balance mit echten Spielern. Gefragt sind vor allem: Verteidigung der Achse, Dauer der Runden, Nutzen des Kanals.
+
+Erledigt oder durch die Veröffentlichung entschieden: Lage des Eingangs, Nebengebäude mit Tunnel, Flutlichtstreifen statt Wassergraben, Spawnpunkte auf +2, Sammelraum auf -1, Karte je Etage, Poster, Name des nächsten Dorfs (Wolfsgrund).

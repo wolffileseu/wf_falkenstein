@@ -1,7 +1,7 @@
 // entity 0
 {
 "classname" "worldspawn"
-"message" "Operation: Uplink - Datacenter Raid"
+"message" "Operation: Uplink"
 "_blocksize" "1024"
 "gridsize" "128 128 128"
 "_ambient" "6"

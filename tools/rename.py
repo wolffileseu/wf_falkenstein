@@ -1,4 +1,4 @@
-"""Turns a copy of this project into a map with a name of its own: rename.py wf_uplink_xmas "Operation: Uplink - Xmas"
+"""Turns a copy of this project into a map with a name of its own: rename.py wf_uplink_xmas "Operation: Xmas"
 
 Run it once, in your own clone, before the first build. A map of your own needs its own name: two pk3 files with the same
 file names in etmain disturb each other. It renames files and folders and every mention of the name in generators, tools,
@@ -43,6 +43,9 @@ if title:
     p = ROOT / "generators" / "mapscript.py"
     s = p.read_text(encoding="utf-8")
     p.write_text(re.sub(r'(?m)^TITLE = .*$', lambda m: "TITLE = " + repr(title), s), encoding="utf-8", newline="\n")
+    p = ROOT / "generators" / "build_map.py"
+    s = p.read_text(encoding="utf-8")
+    p.write_text(re.sub(r'message="[^"]*"', lambda m: f'message="{title}"', s, count=1), encoding="utf-8", newline="\n")
 # names of files and folders, the deepest first
 paths = {q for f in files for q in (Path(f), *Path(f).parents) if OLD in q.name}
 for q in sorted(paths, key=lambda q: -len(q.parts)):

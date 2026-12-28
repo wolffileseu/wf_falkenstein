@@ -1,6 +1,6 @@
 # wf_falkenstein — Maßplan
 
-Quelle der Wahrheit sind die Generatoren (`generators/layout.py`, `building.py`, `compound.py`, `terrain.py`). Diese Datei erklärt sie. Alle Angaben in Units; Weltachsen: x Ost, y Nord, z oben. Hofniveau z = 0.
+Quelle der Wahrheit sind die Generatoren (`generators/layout.py`, `building.py`, `compound.py`, `terrain.py`). Diese Datei erklärt sie. Alle Angaben in Units; Weltachsen: x Ost, y Nord, z oben. Hofniveau z = 0. Die Höhen gelten für die Quellen: Die fertige Map liegt im Spiel 128 Units tiefer (`tools/lower.py`).
 
 ## Gelände (Skizze 01)
 
@@ -16,7 +16,11 @@ Quelle der Wahrheit sind die Generatoren (`generators/layout.py`, `building.py`,
 | Bach | x um -2016, y -1408..2368, Sohle z -62..-150, fließt nach Süden Richtung Wolfsgrund |
 | Kanalisation (zweiter Weg) | Auslauf am Bach (-1936, 0..128), Boden z -120, zwei Knicke unter dem Hof, mündet in den Südgang auf -1 (`generators/sewer.py`) |
 | Gittertor C | Westgang auf -1, nur für die Achse; offen, sobald Schleuse oder Strom erledigt sind |
+| Durchlässe des Bachs | hinter den Mauern bei y -1408 und 2368 je 320 Units unterirdisch weiter, nur zum Ansehen |
 | Wachturm | (1072, 1664), Plattform z 288 |
+| Anmeldehäuschen | (268, -1388)..(404, -1264), außen rechts neben dem Haupttor, nicht betretbar |
+| Wegweiser | elf Stück an den Abzweigungen, aus dem Straßennetz berechnet (`generators/waysigns.py`) |
+| Kameras | zehn, Liste in `generators/cctv.py` |
 | Außenposten | NW (-1536, 1808), SO (1152, -864) |
 | Nebengebäude | (-1280, -944)..(-512, -624), Treppe und Tunnel nach -2 |
 
@@ -28,11 +32,11 @@ Ursprung (-1280, -416), 1408 × 2048, Außenwand 32, Innenwand 16. Die Grundriss
 
 | Ebene | Fußboden z | Räume |
 |---|---|---|
-| -2 | -336 | Axis-Spawn, Batterieraum, Gang, Ersatzteillager, Technikraum, Tunnel zum Nebengebäude |
+| -2 | -336 | Axis-Spawn, Security Center mit Kameramonitor, Batterieraum, Gang, Ersatzteillager, Technikraum, Tunnel zum Nebengebäude |
 | -1 | -120 | Rack-Labyrinth, Obj 1 (Vault), Obj 2 (Stromverteilung), Hall of Fame, Axis-Sammelraum, Museum, Warmgang (Abkürzung der Verteidiger) |
 | EG | 96 | Empfang, Schleuse, Kern mit Treppe, Halle mit Treppe nach -1, zwei Trakte, Command Post im SW-Raum |
 | +1 | 312 | Control Room (Nordhälfte), Flur, Toiletten, Büros, Kantine, Pausenraum, Feuertreppe West |
-| +2 | 528 | offener Raum, Hall of Fame / Easter Eggs, 16 Spawnpunkte, Dachleiter |
+| +2 | 528 | offener Raum, Hall of Fame / Easter Eggs, Büro der Map-Tester, 16 Spawnpunkte, Dachleiter |
 | Dach | 744 | Pyramide mit Schüssel, Uplink-Terminal, Luke, Außenleiter |
 
 Geschosshöhe 216, Decke 16, lichte Höhe 200. Stufe 12/16, 18 Stufen je Geschoss. Türen 64 bis 195 breit, 112 hoch.
