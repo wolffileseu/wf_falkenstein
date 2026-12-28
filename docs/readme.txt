@@ -65,6 +65,8 @@ New       1.0.9: the grate at the brook is blown up with dynamite, wider
           lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
 Tested by =WF= Dennis, La-Co@sT
+License   CC BY-NC-SA 4.0: own versions are welcome, name the author, no
+          commercial use, same license. Works of others keep their terms.
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
           the source repository. Photographs: Poly Haven (CC0).
 
@@ -135,5 +137,8 @@ Neu           1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu
 Getestet von  =WF= Dennis, La-Co@sT
+Lizenz        CC BY-NC-SA 4.0: Eigene Versionen sind willkommen, mit
+              Namensnennung, nicht kommerziell, unter gleicher Lizenz.
+              Werke anderer behalten ihre Bedingungen.
 Credits       Siehe wf_falkenstein_sound_credits.txt in dieser pk3 und
               CREDITS.md im Quell-Repository. Fotos: Poly Haven (CC0).

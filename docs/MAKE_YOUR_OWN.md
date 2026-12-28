@@ -51,6 +51,7 @@ Useful checks in `tools/`: `geocheck.py` (gaps, floating or overlapping things),
 ## 5. Before you publish
 
 - Keep [CREDITS.md](../CREDITS.md) and `docs/sound_credits.txt` with your map. Some sounds require that their authors are named.
+- The license is [CC BY-NC-SA 4.0](../LICENSE): name the author, no commercial use, publish your version under the same license.
 - Say that your map is based on "Operation: Uplink" by wahke for Wolffiles.eu, and add your own name.
 - The logos of the mods and the levelshots on the walls belong to their makers.
 - Never commit or publish files from the `pak*.pk3` of the game.

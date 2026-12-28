@@ -163,7 +163,7 @@ Rückmeldungen des Autors zu 1.0.8.
   - **Kartensymbole:** Haupttor und Stromverteilung zeigen den Alliierten das Original-Dynamit des Spiels, das Drehkreuz die Original-Satchel, nur per Name verwendet. Die eigenen Bilder mit Dynamit sind entfallen.
   - **Bach:** Hinter beiden Mauern geht es unterirdisch weiter, nur zum Ansehen (`culvert()` in `generators/sewer.py`, Länge `DEPTH`). Vorher stand dort das Gelände direkt hinter den Stäben.
   - **Eigene Versionen:** Anleitung `docs/MAKE_YOUR_OWN.md`, `tools/rename.py` gibt einer Kopie einen eigenen Namen, `tools/editor.cmd` zeigt die Map im Editor. `manual/*.map` wird jetzt wirklich dazugemischt (`generators/handmade.py`), das hatte bisher gefehlt.
-  - **Offene Frage:** Unter welchen Bedingungen dürfen andere die Map weiterverwenden? Die Lizenz wählt der Autor.
+  - **Lizenz:** CC BY-NC-SA 4.0 (Entscheidung des Autors, 28.12.2026). Fremde Sounds, Logos und Levelshots und das Wolffiles-Logo sind ausgenommen.
 - **Neu in rc2 (Funde und Wünsche des Autors):**
   - **Gitter am Ende des Kanals** nur noch mit Dynamit. Eine Satchel der Achse konnte es öffnen, denn Satchels prüfen bei `func_explosive` kein Team; außerdem sah die Achse das Satchel-Symbol. Das Drehkreuz nimmt weiter Satchels, damit Covert Ops allein hineinkommen; dort bleibt dieselbe Eigenheit.
   - **Spalt an der Treppe auf -2** geschlossen (Eckpfosten). `tools/cornercheck.py` sucht solche Spalte über Eck, `geocheck.py` sah nur gerade Linien.
