@@ -774,6 +774,21 @@ textures/wf_falkenstein/sewer_rust
 	}
 }
 
+textures/wf_falkenstein/sewer_rust_open
+{
+	qer_editorimage textures/wf_falkenstein/sewer_rust.tga
+	surfaceparm nonsolid
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_rust.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/sewer_vault
 {
 	qer_editorimage textures/wf_falkenstein/sewer_wall.tga

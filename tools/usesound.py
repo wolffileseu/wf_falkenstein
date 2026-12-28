@@ -27,7 +27,7 @@ for n, v in SPOTS:
 text = (ROOT / "src" / "maps" / f"{MAPNAME}.script").read_text()
 assert "wait random 14000 38000" in text                       # thunder would spoil the comparison
 (H / "legacy" / "maps" / f"{MAPNAME}.script").write_text(text.replace("wait random 14000 38000", "wait 900000"), newline="\n")
-(H / "legacy" / "wfsnd.cfg").write_text("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n")
+(H / "legacy" / "wfsnd.cfg").write_text(lower_cfg("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n"))
 for d, g in (("videos", "*.avi"), ("demos", "soundtest*")):
     for p in (H / "legacy" / d).glob(g):
         p.unlink()

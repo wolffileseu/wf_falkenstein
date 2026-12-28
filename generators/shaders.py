@@ -42,6 +42,7 @@ for n in ("door_wood", "wood_plank"):
 
 # brook and sewer (sewer.py)
 lit("sewer_rust", "metalsteps")
+lit("sewer_rust_open", "nonsolid", img="sewer_rust")
 lit("sewer_vault", img="sewer_wall")
 for n in ("sewer_wall", "sewer_floor", "sewer_ceil", "black"):
     lit(n)

@@ -25,7 +25,7 @@ def run(job):
     H = home(f"client{i}")
     cfg = H / "legacy" / "wfperf.cfg"
     cfg.parent.mkdir(parents=True, exist_ok=True)
-    cfg.write_text("\n".join(lines + ["quit"]) + "\n")
+    cfg.write_text(lower_cfg("\n".join(lines + ["quit"]) + "\n"))
     rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "1280", "+set", "r_customheight", "720",
                           "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "g_gametype", "2", "+set", "net_port", str(27960 + i),
                           "+devmap", a.map, "+exec", "wfperf.cfg"], H, f"{a.map}_perf{i}.log", timeout=110)

@@ -3,7 +3,7 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer]"""
+Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer|walk]"""
 import re
 import sys
 
@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "generators"))
 import layout as L
 
 Z = L.Z
-PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7"}
+PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7", "walk": "9"}
 NAME = sys.argv[1] if len(sys.argv) > 1 else "allies"
 
 
@@ -135,17 +135,42 @@ elif run == "lock":
     flag(); go(lb(1000, 1300, 1), 90); shot("2_final")
     join("r"); flag(); flag(); go(lb(1000, 1300, 1), 90); sleep(1); shot("3_axis_tries")
 elif run == "inside":
-    # culvert built from inside the sewer; the truck must not take damage before the finale; the telephone rings
+    # culvert blown from inside the sewer; the truck must not take damage before the finale; the telephone rings
     import truck
-    expect = ["Drainage Culvert has been cleared"]
+    expect = ["Drainage Culvert has been blown open"]
     forbid = ["Truck has been damaged"]
     (x0, y0) = truck.nodes()[0][0]
     join("b")
-    go((-1830, 64, -58), 180, 8); shot("culvert_0"); cmd("weaponbank 5"); sleep(1.2)
-    cmd("+attack"); sleep(10); cmd("-attack"); shot("culvert_1")
+    go((-1790, 64, -54), 180, 8); shot("culvert_0"); dynamite((-1840, 24, -54), 180); go((-1600, 64, -54), 180); sleep(34)
+    go((-1790, 64, -54), 180, 8); shot("culvert_1")
     go((-1165, 1470, 154), 90, 40); cmd("+activate"); sleep(0.5); cmd("-activate"); sleep(1); shot("phone")
     cmd("team r 2 3"); sleep(8); cmd("god")
     dynamite((round(x0 + 100), round(y0 - 80), 66), 180); go((round(x0), -700, 66), 90); sleep(34); shot("truck")
+elif run == "walk":
+    # a real player walks through both blown grates, also off the middle, and a spectator flies up to the lid
+    import sewer
+    expect = ["Sewer Grate has been blown open", "Drainage Culvert has been blown open"]
+    walks = []
+
+    def through_at(name, x, y, z, yaw, secs=1.3):
+        go((x, y, z), yaw); cmd("+forward"); sleep(secs); cmd("-forward", "viewpos"); sleep(.3)
+        walks.append((name, x, 1 if yaw == 0 else -1))
+
+    join("b")
+    gx, gy, gz = sewer.END - 28, sewer.YM, sewer.F + 66
+    cx, cy = sewer.MOUTH_X + 32, 64
+    dynamite((gx - 60, gy, gz), 0); go((sewer.XM, -100, gz), 270); sleep(34)
+    for d in (0, -12, 12, -24, 24):
+        through_at(f"sewer grate {d:+d} to the hall", gx - 100, gy + d, gz, 0)
+        through_at(f"sewer grate {d:+d} back", gx + 110, gy + d, gz, 180)
+    shot("grate")
+    dynamite((cx + 64, cy - 40, gz), 180); go((sewer.XM, -100, gz), 270); sleep(34)
+    for d in (0, -24, 24):
+        through_at(f"culvert {d:+d} out", cx + 110, cy + d, gz, 180)
+        through_at(f"culvert {d:+d} in", cx - 76, cy + d, gz, 0)
+    shot("culvert")
+    cmd("team s"); sleep(2)
+    go((0, -900, 900), 0, -89); cmd("+forward"); sleep(6); cmd("-forward", "viewpos"); sleep(.5); shot("lid")
 elif run == "sewer":
     # the Allies blow the grate, an Axis engineer boards up the end of the sewer, the Allies blow it up, he builds it once more
     import sewer
@@ -207,14 +232,11 @@ elif run == "truck":
     shot("end")
 else:
     # Axis destroys the terminal during the transmission, an allied engineer rebuilds it.
-    expect = ["Drainage Culvert has been cleared", "Rear Turnstile has been blown up", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
+    expect = ["Drainage Culvert has been blown open", "Rear Turnstile has been blown up", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
               "Uplink established", "Command Post constructed"]
     join("b")
-    go((-1962, 64, -72), 0, 8); shot("culvert_0"); cmd("weaponbank 5"); sleep(1.2)
-    cmd("+attack")
-    for k in range(1, 7):
-        sleep(2); shot(f"culvert_{k}")
-    cmd("-attack")
+    go((-1962, 64, -72), 0, 8); shot("culvert_0"); dynamite((-1962, 64, -72), 0); go((-1962, 500, 0), 270); sleep(34)
+    go((-2000, 64, -72), 0, 8); shot("culvert_1")
     dynamite((256, 2115, 66), 270); go((256, 2400, 60), 270); sleep(27)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); cmd("viewpos"); sleep(1)
     go(lb(704, 950, 3), 270); sleep(14); shot("sending")
@@ -229,7 +251,7 @@ stage_assets()
 H = home(f"play_{run}")
 cfg = H / "legacy" / "wfplay.cfg"
 cfg.parent.mkdir(parents=True, exist_ok=True)
-cfg.write_text("\n".join(out) + "\n")
+cfg.write_text(lower_cfg("\n".join(out) + "\n"))
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
                       "+set", "net_port", "2797" + PORTS[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
@@ -243,6 +265,17 @@ for e in globals().get("forbid", []):
     if e in log:
         ok = False
         print("  WRONG  ", e)
+if "walks" in globals():
+    at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) (-?\d+)\) :", log)]
+    if len(at) != len(walks) + 1:
+        ok = False
+        print("  WRONG   number of positions", len(at))
+    for (n, x, way), q in zip(walks, at):
+        far = (q[0] - x) * way
+        ok &= far > 150
+        print(f"  {'ok     ' if far > 150 else 'BLOCKED'} {n}: {far} units")
+    print(f"  spectator stops at {at[-1][2]}, lid at {L.FLY_TOP}")
+    ok &= 1200 < at[-1][2] <= L.FLY_TOP + 64
 if "through" in globals():
     at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) -?\d+\) :", log)]
     if not any(abs(x - through[0]) < 48 and through[1] - 500 < y < through[1] - 20 for x, y in at):

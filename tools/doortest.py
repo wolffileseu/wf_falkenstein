@@ -35,7 +35,7 @@ stage_assets()
 H = home("doors")
 cfg = H / "legacy" / "wfdoors.cfg"
 cfg.parent.mkdir(parents=True, exist_ok=True)
-cfg.write_text("\n".join(out) + "\n")
+cfg.write_text(lower_cfg("\n".join(out) + "\n"))
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
                       "+set", "net_port", "27973", "+set", "g_doWarmup", "0", "+set", "g_warmup", "5", "+set", "cg_autoactivate", "1",

@@ -1783,65 +1783,20 @@ egg_phone_sound
 	}
 }
 
-culvert_props
+culvert_grate
 {
 	spawn
 	{
 		wait 200
-		constructible_class 2
-		constructible_chargebarreq 0.34
-		constructible_duration 2400
-		setstate culvert_cut_1 invisible
-		setstate culvert_cut_2 invisible
+		constructible_class 3
+		setstate culvert_broken invisible
 	}
 
-	buildstart stage1
+	death
 	{
-		setstate culvert_wood_1 invisible
-	}
-
-	built stage1
-	{
-		setstate culvert_bars_1 invisible
-		setstate culvert_cut_1 default
-	}
-
-	buildstart stage2
-	{
-		setstate culvert_wood_2 invisible
-	}
-
-	built stage2
-	{
-		setstate culvert_bars_2 invisible
-		setstate culvert_cut_2 default
-	}
-
-	buildstart final
-	{
-		setstate culvert_wood_3 invisible
-	}
-
-	decayed stage1
-	{
-		setstate culvert_wood_1 default
-	}
-
-	decayed stage2
-	{
-		setstate culvert_wood_2 default
-	}
-
-	decayed final
-	{
-		setstate culvert_wood_3 default
-	}
-
-	built final
-	{
-		setstate culvert_grate invisible
-		wm_announce "The Drainage Culvert has been cleared!"
+		wm_announce "The Drainage Culvert has been blown open!"
 		trigger culvert_toi done
+		setstate culvert_broken default
 		setstate st_culvert default
 	}
 }

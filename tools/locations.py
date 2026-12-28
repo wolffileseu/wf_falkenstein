@@ -133,7 +133,7 @@ def main():
     pts, who, lines = [], [], ["// Places of wf_falkenstein by wahke, made by tools/locations.py"]
     for n in sorted(out):
         for i, p in enumerate(out[n]):
-            lines.append(f"{p[0]:.0f} {p[1]:.0f} {p[2]:.0f} " + (n if i == 0 else "@"))
+            lines.append(f"{p[0]:.0f} {p[1]:.0f} {lower_z(p[2]):.0f} " + (n if i == 0 else "@"))
             pts.append(p); who.append(n)
     every, label, who = np.concatenate(every), np.array(label), np.array(who)
     got = who[cKDTree(np.array(pts)).query(every)[1]]

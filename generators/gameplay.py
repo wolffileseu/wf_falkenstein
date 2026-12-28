@@ -55,7 +55,7 @@ def spawns(m, t):
         pts = [(cx + dx * (170 + 64 * (i % 4)), cy + (-32 if i < 4 else 32), 0, yaw) for i in range(8)]
         spawn_group(m, 1, desc, name, pts)
     pts = [(*at(560 + 80 * i, 430 + 80 * j, 0)[:2], Z[-2], 270) for j in range(4) for i in range(4)]
-    spawn_group(m, 1, BASE, "base", pts, flag_z=0)
+    spawn_group(m, 1, BASE, "base", pts, flag_z=24)
     pts = []
     for x, y in SPAWN_P2:
         pts.append((BX + x, BY + y, Z[2], 0 if x > 1100 else (90 if y > 1000 else 270)))
@@ -79,74 +79,50 @@ def slide(m, name, brushes, yaw, axis_only=True, **k):
 
 
 def culvert(m):
-    """The Allied engineer cuts the grate out of the outfall in three steps and shores it with timber. He can
-    work from both sides. The shoring is not solid: the engine kills whoever stands inside a finished construction."""
-    b, x, F, H = L.BREACH_W, sewer.MOUTH_X + 32, sewer.F, sewer.CEILING - sewer.F
-    wood, iron, mid = T("wood_soft", 0.25), T("metal_soft", 0.25), sum(L.BREACH_W) // 2
-    # the bars in three groups follow the vault; one body keeps everybody out until the last group is gone
-    n = 9
-    ys = [b[0] + 5 + round((b[1] - b[0] - 10) * (i + 1) / (n + 1)) for i in range(n)]
-    for g in range(3):
-        name = "culvert_grate" if g == 2 else f"culvert_bars_{g + 1}"
-        o = [box(x - 2, y - 2, sewer.G, x + 2, y + 2, F + int(sewer.height(y - mid)) + 1, iron) for y in ys[3 * g:3 * g + 3]]
-        for zz in (12, 44, 76):
-            hw = 62 if zz < sewer.SPRING else int(math.sqrt(sewer.HW ** 2 - (zz + 5 - sewer.SPRING) ** 2))
-            lo, hi = (mid - hw if g == 0 else ys[3 * g] - 7), (mid + hw if g == 2 else ys[3 * g + 2] + 5)
-            lo, hi = max(lo, mid - hw), min(hi, mid + hw)
-            o.append(box(x - 3, lo, F + zz, x + 3, hi, F + zz + 5, iron))
-        m.ent("func_static", o, targetname=name, scriptname=name)
-        # the cut bars lie in the shallow water beside the opening
-        if g < 2:
-            px, py, zc = x - 96, b[0] - 44 - 14 * g, round(float(sewer.bed(b[0] - 50))) + 9
-            cut = [box(px - 5 + 9 * (q % 2), py - 50 + 7 * q, zc + 3 * g, px - 1 + 9 * (q % 2), py + 40 + 5 * q, zc + 3 * g + 4, iron) for q in range(2)]
-            m.ent("func_static", cut, targetname=f"culvert_cut_{g + 1}", scriptname=f"culvert_cut_{g + 1}")
-    m.ent("func_static", [box(x - 1, b[0], sewer.G, x + 1, b[1], F + H, CLIP)], targetname="culvert_grate", scriptname="culvert_grate")
+    """The two grates of the sewer. The Allied engineer dynamites the one at the brook. The one at the server hall takes a satchel
+    charge as well; Axis engineers can board up that hole, the Allies blast the boards away. What remains of a grate is only
+    there to be seen: nobody gets caught in it."""
+    F, H, HW, rust, left = sewer.F, sewer.CEILING - sewer.F, sewer.HW, sewer.RUST, sewer.RUST_OPEN
 
-    # shoring like in a mine: steel arches on sole plates, timber lagging behind them
-    k = 12
-    arc = lambda rad: [(mid + rad * math.cos(math.pi * i / k), F + sewer.SPRING + rad * math.sin(math.pi * i / k)) for i in range(k + 1)]
+    def bar(a, b, r=1, t=rust):
+        return hull([(round(q[0]) + dx, round(q[1]) + dy, round(q[2]) + dz) for q in (a, b) for dx, dy, dz in
+                     ((-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0), (0, 0, -r), (0, 0, r))], t, True)
 
-    def frame(xx):
-        o, p, q = [], arc(52), arc(58)
-        for i in range(k):
-            o.append(hull([(u, round(y), round(z)) for u in (xx, xx + 8) for y, z in (p[i], p[i + 1], q[i], q[i + 1])], iron))
-        for s in (-1, 1):
-            y0, y1 = sorted((mid + s * 52, mid + s * 58))
-            o += [box(xx, y0, F + 3, xx + 8, y1, F + sewer.SPRING, iron), box(xx - 4, y0 - 2, F, xx + 12, y1 + 2, F + 3, wood)]
+    def grate(name, gx, gy, foot, lock):
+        """Whole grate across the vault and what is left of it afterwards."""
+        top = lambda v: F + sewer.height(v)
+        vs = range(-54, 55, 12)
+        o = [bar((gx, gy + v, foot(v)), (gx, gy + v, top(v) + 1)) for v in vs]
+        o += [bar((gx + 2, gy - w, F + z), (gx + 2, gy + w, F + z)) for z, w in ((12, 62), (44, 61), (74, 48))]
+        o.append(box(gx - 3, gy - 5, F + 38, gx + 4, gy + 5, F + 51, METAL) if lock else bar((gx + 2, gy - 62, F + 28), (gx + 2, gy + 62, F + 28)))
+        m.ent("func_explosive", o, targetname=name, scriptname=name, spawnflags=4, type="metal", mass=120, dmg=5)
+        b = lambda p, q: bar(p, q, 1, left)
+        o = [b((gx, gy - 54, F), (gx + 3, gy - 55, F + 34)), b((gx, gy + 54, F), (gx - 2, gy + 56, F + 47))]
+        for v, n, dx, dy in ((-42, 6, 4, -4), (-30, 9, -5, -3), (-18, 7, 6, 3), (-6, 5, -4, 2), (6, 8, 5, -3), (18, 6, -6, 4), (30, 10, 4, 3), (42, 7, -5, 4)):
+            o.append(b((gx, gy + v, top(v) + 1), (gx + dx, gy + v + dy, top(v) - n)))
+            o.append(box(gx - 1, gy + v - 1, foot(v), gx + 1, gy + v + 1, foot(v) + 1 + n % 2, left, True))
+        for z, e, g in ((12, 53, 50), (44, 51, 54)):
+            o += [b((gx, gy - 62, F + z), (gx + 2, gy - e, F + z + 1)), b((gx, gy + 62, F + z), (gx - 3, gy + g, F + z - 2))]
         return o
 
-    one = lambda: frame(x + 14)
-    two = lambda: one() + frame(x + 78)
-    p, q = arc(58), arc(61)
-    three = two() + [hull([(u, round(y), round(z)) for u in (x + 8, x + 94) for y, z in (p[i], p[i + 1], q[i], q[i + 1])], wood) for i in range(1, k - 1, 2)]
-    m.ent("func_brushmodel", one(), targetname="culvert_stage_1")
-    m.ent("func_brushmodel", two(), targetname="culvert_stage_2")
-    m.ent("func_constructible", three, targetname="culvert_props", scriptname="culvert_props", spawnflags=10, constages="culvert_stage_1;culvert_stage_2;")
-    # the other end: a grate, whole at the start. The Allies blow it, bent bars remain; Axis engineers board it up, the Allies blast the boards away
-    gx, gy, rust = sewer.END - 28, sewer.YM, sewer.RUST
-    top = lambda v: F + 40 + math.sqrt(max(50 ** 2 - v * v, 0))
-    bar = lambda a, b, r=1: hull([(round(q[0]) + dx, round(q[1]) + dy, round(q[2]) + dz) for q in (a, b) for dx, dy, dz in
-                                    ((-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0), (0, 0, -r), (0, 0, r))], rust, True)
-    o = [bar((gx, gy + v, F), (gx, gy + v, top(v) + 4)) for v in range(-48, 49, 12)] + [bar((gx + 2, gy - 61, F + z), (gx + 2, gy + 61, F + z)) for z in (12, 44)]
-    o += [bar((gx + 2, gy - 48, F + 74), (gx + 2, gy + 48, F + 74)), box(gx - 3, gy - 5, F + 38, gx + 4, gy + 5, F + 51, METAL)]        # lock
-    m.ent("func_explosive", o, targetname="sewer_grate", scriptname="sewer_grate", spawnflags=4, type="metal", mass=120, dmg=5)
-    near = box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG)
-    toi(m, "sewer_grate_toi", "sewer_grate", near, "Sewer Grate", "the Sewer Grate",
-        "Keep the Allies from blowing up the grate at the end of the sewer.", "Blow up the Sewer Grate with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
-    o = []
-    for v, bend, cut in ((-46, 0, 1), (-35, 3, .62), (35, -2, 1), (46, 0, 1)):                                     # beside the passage some bars still stand
-        h = top(v) + 4
-        o.append(bar((gx, gy + v, F), (gx + bend, gy + v, F + (h - F) * cut)))
-    for v, n, dx, dy in ((-24, 11, 5, -3), (-12, 8, -6, 2), (0, 12, 7, 3), (12, 7, 4, -4), (24, 13, -5, 5)):       # stumps, bent by the blow
-        o.append(bar((gx, gy + v, top(v) + 5), (gx + dx, gy + v + dy, max(top(v) - n, F + 80))))
-        o.append(box(gx - 1, gy + v - 1, F, gx + 1, gy + v + 1, F + 2 + n % 3, rust, True))
-    for z, e, g in ((12, 33, 31), (44, 31, 36), (74, 36, 31)):
-        o += [bar((gx, gy - 60, F + z), (gx + 2, gy - e, F + z + 1)), bar((gx, gy + 60, F + z), (gx - 3, gy + g, F + z - 2))]
-    lean = lambda x, t: (x, gy - 44 - 14 * t, F + 1 + 50 * t)                                                       # the piece that was torn out leans at the wall
-    o += [bar(lean(gx - 24 - 11 * k, .02 * k), lean(gx - 25 - 11 * k, 1 - .07 * k)) for k in range(5)] + [bar(lean(gx - 20, t), lean(gx - 72, t - .04)) for t in (.24, .74)]
+    # at the brook, the middle bars stand in the gutter
+    x, mid = sewer.MOUTH_X + 32, sum(L.BREACH_W) // 2
+    o = grate("culvert_grate", x, mid, lambda v: sewer.G if abs(v) < 16 else F, False)
+    m.ent("func_static", o, targetname="culvert_broken", scriptname="culvert_broken")
+    b = L.BREACH_W
+    toi(m, "culvert_toi", "culvert_grate", box(x - 110, b[0] - 24, F - 24, x + 176, b[1] + 24, F + H, TRIG), "Drainage Culvert", "the Drainage Culvert",
+        "Keep the Allies from dynamiting the Drainage Culvert at the brook. The sewer behind it ends next to the Power Distribution.",
+        "Dynamite the Drainage Culvert at the brook: the sewer leads to the Power Distribution.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+    # at the server hall
+    gx, gy = sewer.END - 28, sewer.YM
+    o = grate("sewer_grate", gx, gy, lambda v: F, True)
+    lean = lambda u, t: (u, gy - 48 - 11 * t, F + 1 + 44 * t)                                                       # the piece that was torn out leans at the wall
+    o += [bar(lean(gx - 24 - 11 * k, .02 * k), lean(gx - 25 - 11 * k, 1 - .07 * k), 1, left) for k in range(5)] + [bar(lean(gx - 20, t), lean(gx - 72, t - .04), 1, left) for t in (.24, .74)]
     m.ent("func_static", o, targetname="sewer_broken", scriptname="sewer_broken")
+    toi(m, "sewer_grate_toi", "sewer_grate", box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG), "Sewer Grate", "the Sewer Grate",
+        "Keep the Allies from blowing up the grate at the end of the sewer.", "Blow up the Sewer Grate with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
     wood, o, px = T("wood_plank", 0.25), [], sewer.END - 22
-    for k, (z, h, l, r, tilt) in enumerate(((1, 12, 57, 59, 0), (14, 11, 60, 56, 1), (26, 13, 55, 60, -1), (41, 11, 60, 58, 2), (54, 12, 54, 56, -2), (68, 10, 47, 50, 1), (80, 9, 36, 33, 0))):
+    for k, (z, h, l, r, tilt) in enumerate(((1, 12, 61, 62, 0), (14, 11, 62, 61, 1), (26, 13, 61, 62, -1), (41, 11, 62, 61, 2), (54, 12, 58, 59, -2), (68, 10, 52, 54, 1), (80, 9, 42, 40, 0))):
         bx = px + k % 2
         o.append(hull([(xx, gy + y, F + z + zz + t) for xx in (bx, bx + 2) for y, t in ((-l, 0), (r, tilt)) for zz in (0, h)], wood))
     for v, d in ((-27, 3), (25, -2)):                                                                              # uprights on the side of the hall
@@ -154,14 +130,6 @@ def culvert(m):
     m.ent("func_constructible", o, targetname="sewer_gate", scriptname="sewer_gate", spawnflags=4)
     toi(m, "sewer_gate_toi", "sewer_gate", box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG), "Sewer Barricade", "the Sewer Barricade",
         "Engineers can board up the broken grate of the sewer.", "Blow up the Sewer Barricade with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
-    # timber on trestles on the roof of the outfall, one layer less after every step
-    tx, ty, tz = x + 26, (b[0] + b[1]) // 2, 4
-    m.add(*[box(tx - 20, ty + d - 3, tz, tx + 20, ty + d + 3, tz + 12, WOOD, True) for d in (-34, 34)])
-    for g in range(3):
-        o = [box(tx - 18 + 13 * k, ty - 52 + 3 * ((g + k) % 3), tz + 12 + 9 * g, tx - 8 + 13 * k, ty + 48 + 3 * ((g + k) % 3), tz + 20 + 9 * g, WOOD) for k in range(3)]
-        m.ent("func_static", o, targetname=f"culvert_wood_{3 - g}", scriptname=f"culvert_wood_{3 - g}")
-    toi(m, "culvert_toi", "culvert_props", box(x - 110, b[0] - 24, F - 24, x + 176, b[1] + 24, F + H, TRIG), "Drainage Culvert", "the Drainage Culvert",
-        "The Allies can cut open the Drainage Culvert at the brook. The sewer behind it ends next to the Power Distribution.", "Cut open the Drainage Culvert at the brook: the sewer leads to the Power Distribution.", 2, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
 
 
 def perimeter(m):
@@ -389,7 +357,7 @@ def inside(m):
     m.add(lb(vx - 40, vy - 10, vz, vx + 40, vy + 10, vz + 40, {"t": METAL_L, "*": METAL}, True))
     m.ent("team_CTF_redflag", origin=at(vx, vy, vz + 41), angle=270, scriptname="tapes", message="the Master Tapes", count=1,
           model="models/mapobjects/wf_falkenstein/master_tapes.md3")
-    m.ent("misc_commandmap_marker", origin=at(vx, vy, vz - 12), targetname="tapes_mcm", scriptname="tapes_mcm")
+    m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 20), targetname="tapes_mcm", scriptname="tapes_mcm")
     toi(m, "tapes_toi", "tapes_mcm", lb(vx - 100, vy - 100, vz, vx + 100, vy + 60, vz + 100, TRIG), "Master Tapes", "the Master Tapes",
         "Keep the Allies from stealing the Master Tapes.", "Steal the Master Tapes and take them to the Uplink Terminal on the roof.", 19, objflags=2,
         customimage="gfx/wf_falkenstein/cm_tapes")

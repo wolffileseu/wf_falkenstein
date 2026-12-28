@@ -1,5 +1,6 @@
 """Shared paths and helpers for the build scripts (no absolute paths)."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,22 @@ ETDIR = TOOLS / "etlegacy"
 Q3MAP2 = TOOLS / "netradiant" / "q3map2.exe"
 SEVENZIP = TOOLS / "7zip" / "7za.exe"
 MAPNAME = "wf_falkenstein"
+SHIFT = -128                       # height of the finished map in the game against all sources, see lower.py
+RAWBSP = BUILD / "raw" / f"{MAPNAME}.bsp"      # as compiled, before lower.py
+
+
+def lower_z(z):
+    return z + SHIFT
+
+
+def lower_cfg(text):
+    """Commands for the running game: positions written with the heights of the sources."""
+    return re.sub(r"(setviewpos \S+ \S+ )(-?[\d.]+)", lambda m: f"{m[1]}{float(m[2]) + SHIFT:g}", text)
+
+
+def raise_log(text):
+    """The other way round for the answers of "viewpos"."""
+    return re.sub(r"(\(-?\d+ -?\d+ )(-?\d+)(\) :)", lambda m: f"{m[1]}{int(m[2]) - SHIFT}{m[3]}", text)
 
 
 def run_logged(cmd, log, timeout=None, cwd=None):
@@ -72,7 +89,7 @@ def run_client(cmd, homedir, log, timeout):
     con = homedir / "legacy" / "etconsole.log"
     con.unlink(missing_ok=True)
     rc, _ = run_logged(cmd, log, timeout=timeout, cwd=ETDIR)
-    text = con.read_text("utf-8", "replace") if con.exists() else ""
+    text = raise_log(con.read_text("utf-8", "replace")) if con.exists() else ""
     (LOGS / log).write_text(text, encoding="utf-8")
     if not text:
         sys.exit("client wrote no console log")

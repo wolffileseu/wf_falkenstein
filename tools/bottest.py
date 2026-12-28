@@ -91,7 +91,7 @@ def stuck(text):
     last, count = {}, {}
     for m in re.finditer(r"TRACE (\d) (-?\d+) (-?\d+) (-?\d+) (\S+) ?(.*)|killed (\S+) by (MOD_SUICIDE|MOD_FALLING)", text):
         if m[5]:
-            last[m[5]] = tuple(int(q) for q in m.group(1, 2, 3, 4)) + (m[6],)
+            last[m[5]] = (*(int(q) for q in m.group(1, 2, 3)), int(m[4]) - SHIFT, m[6])
         elif m[7] in last:
             t, x, y, z, goal = last[m[7]]
             k = (m[8][4:].lower(), t, round(x / 64) * 64, round(y / 64) * 64, z // 32 * 32, goal)
@@ -145,7 +145,7 @@ def main():
     add = [f"bot addbot {t} {mix[i % len(mix)]}" for t, n in ((1, axis), (2, a.bots - axis)) for i in range(n)]
     join = [f"bot maxbots {a.bots}", f"wait {a.bots * 12 + 40}"] if a.fill else ["bot maxbots -1", *[x for c in add for x in (c, "wait 4")]]
     cfg = ["wait 200", f"bot difficulty {a.difficulty}", *join, *a.exec.split(";"), f"timescale {a.speed}"]
-    (h / "legacy" / "bottest.cfg").write_text("\n".join(c for c in cfg if c.strip()) + "\n")
+    (h / "legacy" / "bottest.cfg").write_text(lower_cfg("\n".join(c for c in cfg if c.strip()) + "\n"))
     cmd = [ETDIR / "etlded.exe", *engine_args(h), "+set", "dedicated", "1", "+set", "fs_game", "legacy", "+set", "net_port", a.port, "+set", "sv_maxclients", "24",
            "+set", "omnibot_enable", "1", "+set", "omnibot_path", bots, "+set", "g_gametype", "2", "+set", "g_doWarmup", "0", "+set", "g_warmup", "5",
            "+set", "g_userTimeLimit", a.minutes, "+devmap", MAPNAME, "+exec", "bottest.cfg"]

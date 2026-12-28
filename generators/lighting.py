@@ -148,7 +148,8 @@ def build(m, terrain):
     e = L.STRIP - 40
     for x, y, dx, dy in ((c[0] - e, c[1] - e, 1, 1), (c[2] + e, c[1] - e, -1, 1), (c[0] - e, c[3] + e, 1, -1), (c[2] + e, c[3] + e, -1, -1),
                          (c[0] - e, 400, 1, 0), (c[2] + e, 400, -1, 0), (0, c[3] + e, 0, -1), (-900, c[1] - e, 0, 1), (900, c[1] - e, 0, 1)):
-        mast(m, x, y, 0, dx, dy, 1100, 340)
+        foot = round(min(terrain.z_at(x + i, y + j) for i in (-12, 12) for j in (-12, 12)))       # the one in the west stands in the bank of the brook
+        mast(m, x, y, foot, dx, dy, 1100, 340 - foot)
     # road lamps every ~900 units on alternating sides, on the verge, arm towards the road
     def road(x, y):
         d, i = terrain.tree.query([x, y])

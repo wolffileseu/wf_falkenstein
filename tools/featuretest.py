@@ -42,7 +42,7 @@ for name, x, y, z, yaw, _, _ in CLIMBS:
 stage_assets()
 H = home("feature")
 (H / "legacy").mkdir(parents=True, exist_ok=True)
-(H / "legacy" / "wffeat.cfg").write_text("\n".join(out + ["quit"]) + "\n")
+(H / "legacy" / "wffeat.cfg").write_text(lower_cfg("\n".join(out + ["quit"]) + "\n"))
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960", "+set", "r_customheight", "540",
                       "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "g_gametype", "2", "+set", "net_port", "27978", "+set", "g_doWarmup", "0", "+set", "g_warmup", "5",
                       "+devmap", MAPNAME, "+exec", "wffeat.cfg"], H, "feature.log", timeout=150)

@@ -154,6 +154,14 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.9 (Vorabversion 1.0.9-rc1 zum Testen, 28.12.2026)
+Rückmeldungen des Autors zu 1.0.8.
+- **Eigener Punkt auf -1 fehlte** in Kompass und großer Karte (die Angabe bei 1.0.8, im Kompass sei man immer da, war falsch). Die Engine schickt Höhen nur in 128er-Schritten zur 0 hin abgeschnitten, -1 und Erdgeschoss fielen in denselben Schritt. Die fertige BSP liegt im Spiel jetzt 128 tiefer (`tools/lower.py`), damit hat jede Etage ihren eigenen Schritt. Alle Quellen, Generatoren und Tests behalten ihre Höhen; `common.lower_z`, `lower_cfg` und `raise_log` rechnen um. `viewpos` im Spiel zeigt dadurch 128 weniger als die Quellen. `tools/toicheck.py` prüft das Bild jeder Etage und jedes Symbols.
+- **Schneise im Westhang** (Fund des Autors): Die flache Uferböschung des Bachs hörte nach Westen nicht auf und schnitt durch Hügel und Bergkette, Bäume schwebten darüber. Die Böschung endet jetzt am Hang. Bäume und Steine stehen auf dem fertigen Boden (`generators/nature.py`), ebenso die Lampe am Bachufer, unter der das Ufer weggegraben war. Neue Prüfung `tools/floatcheck.py`: Nichts draußen schwebt.
+- **Gitter am Bach** wird mit Dynamit gesprengt statt in drei Schritten aufgeschnitten, verbogene Stäbe bleiben. Nur das hintere Gitter kann die Achse wieder schließen.
+- **Zweites Gitter:** breiterer Durchgang, die Reste sind nicht solide.
+- **Zuschauer** stoßen in Höhe 1400 (Quellen) an eine unsichtbare Decke (`FLY_TOP`), Geschosse und Luftschläge nicht.
+
 ## Version 1.0.8 (28.12.2026)
 Wunsch des Autors: je Etage eine eigene Karte, dazu die Etagenpläne an den Wänden und kleinere Symbole.
 - Kompass, große Karte und Limbo-Menü wechseln mit der Höhe des Spielers (`cclayers`, Grenzen in `generators/commandmap.py`, `LAYERS`): vier Bilder: -2, -1, Erdgeschoss mit +1, +2 mit Dach.

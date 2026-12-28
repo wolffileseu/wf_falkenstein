@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.8)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.9)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -18,7 +18,7 @@ W:ET      The original 2.60b needs more memory for this map. Start the game
           /r_primitives 2
 
 Allies    1. Get into the compound: blow up the main gate or the rear
-             turnstile. Second way: cut open the drainage culvert at the
+             turnstile. Second way: dynamite the drainage culvert at the
              brook in the west. The sewer behind it leads to the Power
              Distribution. Blow up the grate at its end with a satchel
              charge or dynamite. Axis engineers can board up the hole.
@@ -34,7 +34,11 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.8: a brook and a sewer lead to the Power Distribution, the
+New       1.0.9: the grate at the brook is blown up with dynamite, wider
+          way through the second grate, your own dot is back on the map of
+          every floor, the gap in the western hills is closed, trees no
+          longer float, spectators cannot fly over the mountains.
+          1.0.8: a brook and a sewer lead to the Power Distribution, the
           Tape Vault needs a key card from the office on the first floor,
           map and compass switch to the floor you are on, new icons, and
           floor plans "You are here" at the stairs.
@@ -76,7 +80,7 @@ W:ET 2.60b    Das Original braucht fuer diese Map mehr Speicher. Das Spiel so
 
 Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
                  sprengen. Zweiter Weg: am Bach im Westen das Gitter
-                 aufschneiden. Die Kanalisation dahinter fuehrt zur
+                 mit Dynamit sprengen. Die Kanalisation dahinter fuehrt zur
                  Stromverteilung.
                  Das Gitter an ihrem Ende mit Satchel oder Dynamit
                  sprengen. Engineers der Achse koennen das Loch mit
@@ -94,7 +98,12 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.8: Bach und Kanalisation fuehren zur Stromverteilung,
+Neu           1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
+              zweite Gitter hat einen breiteren Durchgang, der eigene Punkt
+              ist auf der Karte jeder Etage da, die Schneise im Westhang
+              ist zu, keine schwebenden Baeume mehr, Zuschauer fliegen
+              nicht mehr ueber die Berge.
+              1.0.8: Bach und Kanalisation fuehren zur Stromverteilung,
               der Bandtresor braucht eine Schluesselkarte aus dem Buero im
               ersten Stock, Karte und Kompass wechseln auf die Etage, auf der
               man ist, neue Symbole und Etagenplaene an den Treppen.

@@ -3,10 +3,14 @@
 Speaker scripts cost no entities. The ranges are short on purpose: a machine is heard next to it, not through the building."""
 import math
 import re
+import sys
 from pathlib import Path
 
 import sewer
 import storm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from common import lower_z
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,11 +110,11 @@ def build():
     assert 0 < len(s) <= LIMIT, len(s)
     text = "speakerScript\n{\n"
     for loop, (x, y, z), volume, reach, name in s:
-        text += f'\tspeakerDef {{\n\t\tnoise "{loop}.wav"\n\t\torigin {x:.2f} {y:.2f} {z:.2f}\n'
+        text += f'\tspeakerDef {{\n\t\tnoise "{loop}.wav"\n\t\torigin {x:.2f} {y:.2f} {lower_z(z):.2f}\n'
         text += f'\t\ttargetname "{name}"\n' if name else ""
         text += f'\t\tlooped "{'off' if name and name.startswith('cp_') else 'on'}"\n\t\tbroadcast "no"\n\t\tvolume {volume}\n\t\trange {reach}\n\t}}\n\n'
     for n in storm.THUNDER:
-        text += f'\tspeakerDef {{\n\t\tnoise "sound/wf_falkenstein/thunder_{n}.wav"\n\t\torigin 0.00 0.00 2400.00\n\t\ttargetname "thunder_{n}"\n'
+        text += f'\tspeakerDef {{\n\t\tnoise "sound/wf_falkenstein/thunder_{n}.wav"\n\t\torigin 0.00 0.00 {lower_z(2400):.2f}\n\t\ttargetname "thunder_{n}"\n'
         text += f'\t\tlooped "no"\n\t\tbroadcast "global"\n\t\tvolume {200 if n.startswith("near") else 150}\n\t}}\n\n'
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text + "}\n", newline="\n")

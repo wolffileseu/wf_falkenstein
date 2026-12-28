@@ -15,11 +15,12 @@ SS = 2                                     # supersampling
 # Pictures the game picks by the height of the player: (floor, highest origin). An origin is 24 above the floor.
 # The hills with the Allied camps are as high as floor +1, so ground floor and +1 share one picture: with a picture of its own
 # +1 would show up outside, and the limbo menu draws only the spawn flags whose height belongs to the picture shown.
-# All flags therefore lie between -40 and 508 (gameplay.spawn_group). The server sends heights of icons and team mates
-# in steps of 128 cut off towards 0: 508 keeps 512 on +2.
+# All flags therefore lie between 0 and 511 (gameplay.spawn_group). The server sends the heights of icons and players, one's own
+# dot as well, in steps of 128 cut off towards 0. Limits are heights in the game, 128 below the sources (tools/lower.py), and
+# lie between two such steps: the dot is on the same picture as the player. tools/toicheck.py checks all icons.
 # The original 2.60b has room for four pictures (MAX_COMMANDMAP_LAYERS); a fifth overwrites the first one and the zoom,
 # and all icons are gone. So +2 and the roof share a picture as well. BOX: the second floor on a shared picture.
-LAYERS = [(-2, -204), (-1, -40), (0, 508), (2, 8192)]
+LAYERS = [(-2, -256), (-1, -128), (0, 383), (2, 8192)]
 BOX = {0: 1, 2: 3}
 assert len(LAYERS) <= 4
 

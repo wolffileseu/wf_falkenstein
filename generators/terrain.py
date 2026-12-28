@@ -176,7 +176,7 @@ class Terrain:
         layer[self.exit & (dy < 125)] = ROAD
         # the road ends at the foot of a rock face
         layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & ~(self.exit & (dy < 125)) & (dc > 0)] = ROCK
-        foot = (np.hypot(X - L.SPAWN["NW"][0], Y - L.SPAWN["NW"][1]) < 900) & (maximum_filter(slope, 3) > 1.2)
+        foot = (np.hypot(X - L.SPAWN["NW"][0], Y - L.SPAWN["NW"][1]) < 1500) & (maximum_filter(slope, 3) > 1.2)
         layer[foot & ((layer == GRASS) | (layer == DIRT))] = ROCK           # one material on the rock face behind the camp
         self.slope = slope
         return h, layer
@@ -386,6 +386,8 @@ class Terrain:
         e = L.PLAY + 150
         m.add(box(-e - 16, -e, -64, -e, e, T, "common/clip", True), box(e, -e, -64, e + 16, e, T, "common/clip", True),
               box(-e, -e - 16, -64, e, -e, T, "common/clip", True), box(-e, e, -64, e, e + 16, T, "common/clip", True))
+        # spectators bump into this lid instead of flying over the mountains; only players are stopped, no missiles
+        m.add(box(-e, -e, L.FLY_TOP, e, e, L.FLY_TOP + 16, "common/clip", True))
         return cnt
 
 

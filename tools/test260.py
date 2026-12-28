@@ -8,12 +8,14 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = next(p for p in (ROOT / "build/downloads/et260b_game", ROOT.parent / "wf_falkenstein/build/downloads/et260b_game") if p.exists())
 pk3 = Path(sys.argv[1]).resolve()
 rx = sys.argv[2] if len(sys.argv) > 2 else "."
+SHIFT = int((re.search(rb'"lowered" "(-?\d+)"', next(z.read(n) for z in [zipfile.ZipFile(pk3)] for n in z.namelist() if n.endswith(".bsp"))) or [0, 0])[1])      # see lower.py
 limit = int(sys.argv[3]) if len(sys.argv) > 3 else 100
 mapname = re.match(r"(wf_[a-z]+)", pk3.name)[1]
 stock = os.environ.get("STOCK")             # compare with a map of the game: STOCK=oasis, only a timedemo-like frame count
@@ -31,11 +33,13 @@ cams = [c for c in json.loads((ROOT / "tools/cameras.json").read_text())[mapname
 lines = ["wait 200", "team s", "wait 60", "cg_draw2D 0", "cg_drawGun 0"]
 for c in cams:
     x, y, z, pitch, yaw = c["view"]
+    z += SHIFT
     lines += [f"setviewpos {x} {y} {z} {yaw}", "wait 30", f"screenshotJPEG {c['name']}", "wait 10"]
 if os.environ.get("MAPS"):                   # MAPS=r or b (team): compass and big map as a player at every camera
     lines = ["wait 200", f"team {os.environ['MAPS']} 2 8", "wait 780", "god", "noclip"]
     for c in cams:
         x, y, z, pitch, yaw = c["view"]
+        z += SHIFT
         lines += [f"setviewpos {x} {y} {z} {yaw}", "wait 30", "+mapexpand", "wait 60", f"screenshotJPEG {c['name']}", "wait 10", "-mapexpand", "wait 10"]
 if stock:
     mapname, cams = stock, [dict(name=f"stock_{i}") for i in range(3)]

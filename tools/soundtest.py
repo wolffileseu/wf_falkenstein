@@ -52,7 +52,7 @@ for _, v, _ in [] if SWITCH else SPOTS:
 if SWITCH:
     out += [f"setviewpos {round(x0 + 220)} {round(y0 + 120)} 66 0 180 0 1", "wait 2250", "setviewpos -1100 300 162 0 180 0 1", "wait 10", "viewpos", "wait 1600"]
 (H / "legacy").mkdir(parents=True, exist_ok=True)
-(H / "legacy" / "wfsnd.cfg").write_text("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n")
+(H / "legacy" / "wfsnd.cfg").write_text(lower_cfg("\n".join(out + ["stoprecord", "wait 10", "quit"]) + "\n"))
 for d, g in (("videos", "*.avi"), ("demos", "soundtest*")):
     for p in (H / "legacy" / d).glob(g):
         p.unlink()

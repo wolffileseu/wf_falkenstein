@@ -24,7 +24,7 @@ SPEED = 256          # sprinting is faster, this is the plain run speed
 X0, Y0 = L.C[0] - 400, L.C[1] - 400
 NX, NY = (L.C[2] + 400 - X0) // G, (L.C[3] + 400 - Y0) // G
 XS, YS = X0 + G / 2 + np.arange(NX) * G, Y0 + G / 2 + np.arange(NY) * G
-NONSOLID = ("common/areaportal", "common/ladder", "common/hint", "common/skip", "common/trigger", "common/origin", "wf_falkenstein/fog", "wf_falkenstein/water", "wf_falkenstein/sewer_water", "wf_falkenstein/txt_", "nonsolid", "nodrawwater", "clipshot", "clipweap")
+NONSOLID = ("sewer_rust_open", "common/areaportal", "common/ladder", "common/hint", "common/skip", "common/trigger", "common/origin", "wf_falkenstein/fog", "wf_falkenstein/water", "wf_falkenstein/sewer_water", "wf_falkenstein/txt_", "nonsolid", "nodrawwater", "clipshot", "clipweap")
 
 
 def parse(path):

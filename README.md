@@ -2,7 +2,7 @@
 
 ![Falkenstein – Operation: Uplink](docs/images/levelshot.jpg)
 
-**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.8. On the original 2.60b start the game with `+set com_hunkMegs 128`; if the frame rate is very low on a new NVIDIA driver, use `/r_primitives 2`.
+**Operation: Uplink — Datacenter Raid** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.8, 1.0.9 is being tested. On the original 2.60b start the game with `+set com_hunkMegs 128`; if the frame rate is very low on a new NVIDIA driver, use `/r_primitives 2`.
 
 A datacenter in the hills, at night, in the rain. The Allies raid the compound to save the archive of "Project Wolffiles". The Axis defend their workplace.
 
@@ -13,7 +13,7 @@ A datacenter in the hills, at night, in the rain. The Allies raid the compound t
 
 ## Objectives (Allies)
 
-1. Get into the compound: blow up the main gate or the rear turnstile. A second way starts at the brook in the west: cut open the drainage culvert and follow the sewer to the power distribution.
+1. Get into the compound: blow up the main gate or the rear turnstile. A second way starts at the brook in the west: dynamite the drainage culvert and follow the sewer to the power distribution.
 2. Open the mantrap at the entrance and take the Control Room.
 3. The Tape Vault has two locks: bring the Key Card from the office on the first floor to its door, and destroy the Power Distribution.
 4. Steal the Master Tapes, bring them to the Uplink Terminal on the roof and hold it until the transmission is complete.

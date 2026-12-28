@@ -205,7 +205,7 @@ def film(job):
     step = 1500                                        # the command buffer holds 128 KB
     blocks = [lines[i:i + step] for i in range(0, len(lines), step)]
     for i, bl in enumerate(blocks):
-        (d / f"wfv{i}.cfg").write_text("\n".join((pre if i == 0 else []) + bl + ["quit" if i == len(blocks) - 1 else f"exec wfv{i + 1}.cfg"]) + "\n")
+        (d / f"wfv{i}.cfg").write_text(lower_cfg("\n".join((pre if i == 0 else []) + bl + ["quit" if i == len(blocks) - 1 else f"exec wfv{i + 1}.cfg"]) + "\n"))
     rc, _ = run_client([ETDIR / "etl.exe", *engine_args(home_), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", str(W), "+set", "r_customheight", str(H),
                         "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "sv_fps", "40", "+set", "g_gametype", "2", "+set", "net_port", str(27980 + idx),
                         "+set", "g_doWarmup", "0", "+set", "g_warmup", "5", "+set", "r_picmip", "0", "+set", "r_lodbias", "-2",

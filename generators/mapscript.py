@@ -163,18 +163,9 @@ E.update(vending.script())
 # easter egg: the red telephone in the LAN party camp dials into the internet
 E["egg_phone"] = {f"activate {t}": ["trigger egg_phone_sound ring"] for t in ("axis", "allies")}
 E["egg_phone_sound"] = {"spawn": [], "trigger ring": ["playsound sound/wf_falkenstein/modem.wav volume 127"]}
-E["culvert_props"] = {
-    "spawn": ["wait 200", "constructible_class 2", "constructible_chargebarreq 0.34", "constructible_duration 2400", "setstate culvert_cut_1 invisible", "setstate culvert_cut_2 invisible"],
-    "buildstart stage1": ["setstate culvert_wood_1 invisible"],
-    "built stage1": ["setstate culvert_bars_1 invisible", "setstate culvert_cut_1 default"],
-    "buildstart stage2": ["setstate culvert_wood_2 invisible"],
-    "built stage2": ["setstate culvert_bars_2 invisible", "setstate culvert_cut_2 default"],
-    "buildstart final": ["setstate culvert_wood_3 invisible"],
-    "decayed stage1": ["setstate culvert_wood_1 default"],
-    "decayed stage2": ["setstate culvert_wood_2 default"],
-    "decayed final": ["setstate culvert_wood_3 default"],
-    "built final": ["setstate culvert_grate invisible", say("The Drainage Culvert has been cleared!"), "trigger culvert_toi done", "setstate st_culvert default"],      # the yard stays shut: this way ends at the power
-}
+# the way in at the brook: dynamite only. The yard stays shut, this way ends at the power
+E["culvert_grate"] = {"spawn": ["wait 200", "constructible_class 3", "setstate culvert_broken invisible"],
+                      "death": [say("The Drainage Culvert has been blown open!"), "trigger culvert_toi done", "setstate culvert_broken default", "setstate st_culvert default"]}
 # the way out of the sewer: a grate that the Allies blow up once; after that an Axis engineer can board up the hole again and again
 E["sewer_grate"] = {"spawn": ["wait 200", "constructible_class 2", "setstate sewer_broken invisible", "wait 4000", "setstate sewer_gate_toi invisible"],
                     "death": [say("The Sewer Grate has been blown open!"), "trigger sewer_grate_toi done", "setstate sewer_broken default", "setstate sewer_gate_toi default"]}
@@ -294,7 +285,7 @@ AXIS = [("Primary", "Hold the perimeter: Main Gate, Rear Turnstile and the Drain
         ("Primary", "Protect the Power Distribution. As long as it works, the Tape Vault stays locked and the basement gates stay shut."),
         ("Secondary", "Keep the Allies from building the Command Post on the ground floor, or blow it up."),
         ("Primary", "Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast.")]
-ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, or blow the Rear Turnstile. Engineers can also cut open the Drainage Culvert at the brook: the sewer leads to the Power Distribution."),
+ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, or blow the Rear Turnstile. Engineers can also dynamite the Drainage Culvert at the brook: the sewer leads to the Power Distribution."),
           ("Primary", "Bypass the Mantrap Card Reader on the ground floor."),
           ("Primary", "Take the Key Card from the office on the first floor to the reader at the Tape Vault: it opens the first lock. The Control Room on the same floor becomes your forward spawn."),
           ("Primary", "Steal the Master Tapes from the Tape Vault in the server hall."),

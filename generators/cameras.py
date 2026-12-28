@@ -164,6 +164,10 @@ b("n6_wc_corridor", 420, 1100, 1, 118, 4)
 b("n6_wc_sinks", 130, 1240, 1, 35, 8)
 # brook and sewer
 w("s_brook_n", -2120, 1500, 60, 280, 14)
+w("s_bank_lamp", -2008, 301, -64, 141, -12)          # places where trees, stones and a lamp hung in the air in 1.0.8
+w("s_hill_road", -3871, 126, 352, 180, -40)
+w("s_hill_east", -3500, 90, 420, 0, 0)
+w("s_hill_brook", -2060, 64, -30, 180, -20)
 w("s_brook_portal_n", -2010, 2050, 10, 92, 4)
 w("s_brook_s", -2100, -560, 30, 285, 12)
 w("s_wolfsgrund", -2030, -1130, -70, 262, 0)

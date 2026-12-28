@@ -63,11 +63,8 @@ def bounds(brushes):
     for b in brushes:
         if "origin" in b[0][2]:
             continue
-        for n, d, _ in b:
-            k = int(np.argmax(abs(n)))
-            if abs(n[k]) > 0.999:
-                if n[k] > 0: hi[k] = max(hi[k], d)
-                else: lo[k] = min(lo[k], -d)
+        a, c = N.bounds(b)                     # from the corners: slanted bars have no straight sides
+        lo, hi = np.minimum(lo, a), np.maximum(hi, c)
     return lo, hi
 
 
@@ -518,7 +515,7 @@ def write_way(net, path):
     out += struct.pack("<6f", *(p[:, :2].min(0) - 512), -65535, *(p[:, :2].max(0) + 512), 65535)
     for i, q in enumerate(net.pos):
         opt = (1 if net.flags[i] else 0) | (2 if net.name[i] else 0) | 8
-        out += struct.pack("<B3f", opt, q[0], q[1], q[2] + ORIGIN)
+        out += struct.pack("<B3f", opt, q[0], q[1], N.lower_z(q[2] + ORIGIN))
         if net.flags[i]:
             out += num(net.flags[i])
         out.append(min(int(net.radius[i]), 255))
@@ -535,10 +532,15 @@ def vec(p):
     return "Vec3({:.3f}, {:.3f}, {:.3f})".format(*(float(q) for q in p))
 
 
+def place(p):
+    """A position in the game, see tools/lower.py. Directions and offsets go through vec()."""
+    return vec((p[0], p[1], N.lower_z(p[2])))
+
+
 def gm(value, tab=1):
     t = "\t" * tab
     if isinstance(value, dict):
-        return "\n" + t + "{\n" + "".join(f"{t}\t{k} = {gm(v, tab + 1)},\n" for k, v in value.items()) + t + "}"
+        return "\n" + t + "{\n" + "".join(f"{t}\t{k} = {place(v) if k == "Position" else gm(v, tab + 1)},\n" for k, v in value.items()) + t + "}"
     if isinstance(value, list):
         return "\n" + t + "{\n" + "".join(f"{t}\t{gm(v, tab + 1)},\n" for v in value) + t + "}"
     if isinstance(value, np.ndarray):
@@ -597,7 +599,7 @@ TX, TY = 704, 896                                      # uplink terminal, front 
 USE = {                                                # where a player stands to work on an objective
     "PLANT_Main_Gate": [np.array([x, L.C[1] - 64, 0.]) for x in (-64, 64)],
     "PLANT_Rear_Turnstile": [np.array([sum(L.BREACH_N) / 2, L.C[3] + 84, 0.])],
-    "BUILD_Drainage_Culvert": [np.array([sewer.MOUTH_X - 26, sum(L.BREACH_W) / 2, float(sewer.bed(64))])],
+    "PLANT_Drainage_Culvert": [np.array([sewer.MOUTH_X - 26, sum(L.BREACH_W) / 2, float(sewer.bed(64))])],
     "PLANT_Sewer_Grate": [np.array([sewer.END - 74, sewer.YM, float(sewer.F)])],
     "BUILD_Sewer_Barricade": [np.array([sewer.END + 58, sewer.YM, float(sewer.F)])],
     "PLANT_Sewer_Barricade": [np.array([sewer.END - 74, sewer.YM, float(sewer.F)])],
@@ -867,7 +869,7 @@ global Map =
 		// the gate stays a target, it is the short way for everybody and the way out for the truck
 		SetGoalPriority( "PLANT_Main_Gate", 0.6, TEAM.ALLIES );
 		SetGoalPriority( "PLANT_Rear_Turnstile", 0.4, TEAM.ALLIES );
-		Map.Off( TEAM.ALLIES, { "ATTACK_gate_.*", "ATTACK_rear_.*", "BUILD_Drainage_Culvert", "SNIPE_stand.*", ".*ARTILLERY.*" } );
+		Map.Off( TEAM.ALLIES, { "ATTACK_gate_.*", "ATTACK_rear_.*", "PLANT_Drainage_Culvert", "SNIPE_stand.*", ".*ARTILLERY.*" } );
 		Map.On( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*" } );
 
 		Map.Off( TEAM.AXIS, { "DEFEND_gate_.*", "DEFEND_rear_.*", "DEFEND_culvert_.*", "SNIPE_tower", ".*ARTILLERY.*", "PLANTMINE_.*" } );
@@ -1057,7 +1059,7 @@ global OnMapLoad = function()
 
 	Util.SetMaxUsers( 1, { "DEFEND_.*", "ATTACK_.*", "SNIPE_.*", "MOUNTMG42_.*", "BUILD_Command_Post", "PLANT_Command_Post" } );
 	// one engineer for each way in
-	Util.SetMaxUsersInProgress( 1, { "BUILD_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
+	Util.SetMaxUsersInProgress( 1, { "PLANT_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
 	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "FLAG_keycard", "BUILD_Truck", "PLANT_Power_Distribution" } );
 	Util.SetMaxUsersInProgress( 1, { "FLAG_plaque.*", "PLANT_Uplink_Terminal" } );
 	Util.SetMaxUsersInProgress( 3, "CHECKPOINT_noc_flag" );
@@ -1070,7 +1072,7 @@ global OnMapLoad = function()
 
 	SetGoalPriority( "PLANT_Main_Gate", 0.9, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Rear_Turnstile", 0.9, TEAM.ALLIES );
-	SetGoalPriority( "BUILD_Drainage_Culvert", 0.9, TEAM.ALLIES );
+	SetGoalPriority( "PLANT_Drainage_Culvert", 0.9, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Mantrap_Card_Reader", 0.95, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Power_Distribution", 0.92, TEAM.ALLIES );
 	SetGoalPriority( "CHECKPOINT_noc_flag", 0.85, TEAM.ALLIES );
@@ -1085,7 +1087,7 @@ global OnMapLoad = function()
 	// in every third round the engineers go for the sewer first, otherwise it would hardly ever be used
 	if ( RandInt( 1, 3 ) == 1 )
 	{
-		SetGoalPriority( "BUILD_Drainage_Culvert", 0.97, TEAM.ALLIES );
+		SetGoalPriority( "PLANT_Drainage_Culvert", 0.97, TEAM.ALLIES );
 		SetGoalPriority( "PLANT_Sewer_Grate", 0.97, TEAM.ALLIES );
 		Map.Log( "plan: sewer" );
 	}
@@ -1099,7 +1101,7 @@ global OnMapLoad = function()
 	SetMapGoalProperties( "BUILD_Truck", { Vehicle = "MOVER_truck", Offsets = { @OFFSETS@ } } );
 
 	Util.DisableGoal( ".*", true );
-	Map.On( TEAM.ALLIES, { "PLANT_Main_Gate", "PLANT_Rear_Turnstile", "BUILD_Drainage_Culvert", "ATTACK_gate_.*", "ATTACK_rear_.*", "SNIPE_stand.*",
+	Map.On( TEAM.ALLIES, { "PLANT_Main_Gate", "PLANT_Rear_Turnstile", "PLANT_Drainage_Culvert", "ATTACK_gate_.*", "ATTACK_rear_.*", "SNIPE_stand.*",
 		"ARTILLERY_S_yard.*", "CALLARTILLERY_yard.*", "AMMOCAB_cab_allied.*", "HEALTHCAB_cab_allied.*", "AMMOCAB_cab_noc.*", "HEALTHCAB_cab_noc.*" } );
 	Map.On( TEAM.AXIS, { "DEFEND_gate_.*", "DEFEND_rear_.*", "DEFEND_culvert_.*", "SNIPE_tower", "MOUNTMG42_.*", "REPAIRMG42_.*", "PLANTMINE_.*",
 		"ARTILLERY_S_road.*", "CALLARTILLERY_road.*", "BUILD_Command_Post", "CHECKPOINT_noc_flag", "AMMOCAB_cab_[bnt].*", "HEALTHCAB_cab_[bnt].*" } );
@@ -1118,7 +1120,7 @@ global OnBotJoin = function( bot )
 EVENTS = {
     "The Main Gate has been destroyed!": "Gate_Destroyed",
     "The Rear Turnstile has been blown up!": "Turnstile_Destroyed",
-    "The Drainage Culvert has been cleared!": "Culvert_Cleared",
+    "The Drainage Culvert has been blown open!": "Culvert_Cleared",
     "The Mantrap is open! The service tunnel has been unlocked as well.": "Mantrap_Open",
     "Allies have captured the Control Room!": "Noc_Captured",
     "Axis have reclaimed the Control Room!": "Noc_Reclaimed",
@@ -1152,8 +1154,8 @@ def write_script(path):
             sys.exit(f"bots.py: the map script no longer announces: {t}")
     # Omni-Bot cuts trigger names off after 71 characters
     trig = "".join(f'\tOnTrigger( "{t[:71]}", Map.{f} );\n' for t, f in (EVENTS | ENGINE_EVENTS).items())
-    use = "".join(f'\tUtil.AddUsePoint( "{n}", {{ {", ".join(vec(q) for q in p)} }} );\n' for n, p in USE.items())
-    path.write_text(SCRIPT.replace("@TRIGGERS@", trig).replace("@USE@", use).replace("@BOARDS@", vec(USE["BUILD_Sewer_Barricade"][0] + (4, 0, 40))).replace("@OFFSETS@", ", ".join(vec((x, y, 0)) for x, y in ESCORT)), encoding="utf-8", newline="\n")
+    use = "".join(f'\tUtil.AddUsePoint( "{n}", {{ {", ".join(place(q) for q in p)} }} );\n' for n, p in USE.items())
+    path.write_text(SCRIPT.replace("@TRIGGERS@", trig).replace("@USE@", use).replace("@BOARDS@", place(USE["BUILD_Sewer_Barricade"][0] + (4, 0, 40))).replace("@OFFSETS@", ", ".join(vec((x, y, 0)) for x, y in ESCORT)), encoding="utf-8", newline="\n")
 
 
 def check(net):
@@ -1174,7 +1176,7 @@ def check(net):
                 bad += 1
                 print(f"  WRONG [{title}] {n}: {'reachable' if got else 'not reachable'}")
     use = {k: v[0] for k, v in USE.items()}
-    out = {k: (use[k], True) for k in ("PLANT_Main_Gate", "PLANT_Rear_Turnstile", "BUILD_Drainage_Culvert")}
+    out = {k: (use[k], True) for k in ("PLANT_Main_Gate", "PLANT_Rear_Turnstile", "PLANT_Drainage_Culvert")}
     reader = {"reader": (use["BUILD_Mantrap_Card_Reader"], True)}
     from terrain import Terrain
     land = Terrain()

@@ -32,6 +32,7 @@ def carve(X, Y, h):
     """Bed and banks: steep towards the fence, easy to climb on the other side, a ramp where the path comes down."""
     d, near = X - middle(Y), np.clip((np.abs(Y - 64) - 90) / 200, 0, 1)
     west, east = np.maximum(-d - 44, 0) * (.5 + .34 * near), np.maximum(d - 44, 0) * 1.1
+    west = west + np.maximum(-d - 330, 0) * 2.5                              # the bank ends at the hill instead of cutting through it
     q = bed(Y) + west + east
     q = np.where((Y >= 0) & (Y <= 128) & (X > CX) & (X <= CUT[0]), bed(Y), q)
     ok = (Y >= Y0) & (Y <= Y1) & (X < L.C[0] - 32)
@@ -61,6 +62,7 @@ SF = Tex(P + "sewer_floor", 0.125)
 SC = Tex(P + "sewer_ceil", 0.125)          # the same concrete without the waterline
 RIM = Tex(P + "sewer_rim", 0.125)         # lip of the ribs, see tunnel()
 RUST = Tex(P + "sewer_rust", 0.125)
+RUST_OPEN = Tex(P + "sewer_rust_open", 0.125)     # the same without collision, for what is left of a grate
 WATER, FLOW = P + "water", P + "sewer_water"
 HW, SPRING = 63, 32                        # half width of the vault, height where it starts to curve
 # cross section as control points of a quadratic surface: offset from the middle, height, texture t
@@ -188,7 +190,7 @@ def tunnel(m):
     for y, s in ((CHAMBER[1], 1), (CHAMBER[0] - 6, -1)):              # an even lip; towards the vault it has a fixed brightness, its lightmap would be black
         o += rib("y", y, y + 6, XM, HW - 3, SPRING, lambda n, s=s: RIM if n[1] * s > .9 * math.hypot(*n) else SW)
     o += rib("x", L.BX - 4, L.BX + 2, YM, HW + 1, SPRING)                                      # joint at the wall of the building
-    o += rib("x", END - 16, END, YM, 50, 40, lambda n: T("hazard", 0.25) if n[0] > .9 * math.hypot(*n) else CONC)
+    o += rib("x", END - 16, END, YM, 60, 33, lambda n: T("hazard", 0.25) if n[0] > .9 * math.hypot(*n) else CONC)
     # benches on both sides of the gutter in the straight parts
     x0, gx, gy = MOUTH_X, (XM - 16, XM + 16), (YM - 16, YM + 16)
     drain = L.BX - 24
@@ -204,8 +206,8 @@ def tunnel(m):
         o.append(box(c1 - 5, -106, z, c1 - 3, -84, z + 2, METAL_L, True))
         o += [box(c1 - 3, yy, z, c1, yy + 2, z + 2, METAL_L, True) for yy in (-106, -86)]      # held in the wall
     ring = lambda x, y, rad, n=12: [(round(x + rad * math.cos(k * 2 * math.pi / n)), round(y + rad * math.sin(k * 2 * math.pi / n))) for k in range(n)]
-    o.append(prism(ring(c1 - 30, -100, 20, 16), CEILING - 2, CEILING, CONC, True))         # concrete frame with the iron cover in it
-    o.append(prism(ring(c1 - 30, -100, 16, 16), CEILING - 3, CEILING - 2, METAL, True))
+    o.append(prism(ring(c1 - 30, -96, 20, 16), CEILING - 2, CEILING, CONC, True))         # concrete frame with the iron cover in it
+    o.append(prism(ring(c1 - 30, -96, 16, 16), CEILING - 3, CEILING - 2, METAL, True))
     m.add(o)
     lamp(m, -1700, 64, "light_warm", "1 0.94 0.84", 130)
     lamp(m, XM, sum(CHAMBER) // 2, "light_warm", "1 0.94 0.84", 170, "y")

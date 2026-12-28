@@ -64,6 +64,7 @@ def build(m, t):
     dug = lambda x, y: x > L.PORTAL_X and t.exit[round((x + HALF) / L.GRID), round((y + HALF) / L.GRID)]
 
     def put(name, x, y, sink=0.0, scale=1.0):
+        t.h = real                                           # places as ever, but on the ground as it is now
         z = min(t.z_at(x + a, y + b) for a in (-12, 12) for b in (-12, 12)) - sink
         yaw = int(rng.integers(360))
         if name == "log":                                    # climb over it or walk around it
@@ -108,6 +109,7 @@ def build(m, t):
             if name.startswith("tree_spruce") and t.tree.query([x, y])[0] > 900 and max(abs(x - (L.C[0] + L.C[2]) / 2), abs(y - (L.C[1] + L.C[3]) / 2)) > 2400:
                 name = ("tree_far_a", "tree_far_b")[n % 2]
             z = put(name, x, y, 6 if solid else 4, s)
+            t.h = t.solid
             if z is None:
                 continue
             placed = np.vstack([placed, (x, y)])

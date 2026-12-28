@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 
+import lower
 from common import *
 
 ap = argparse.ArgumentParser()
@@ -37,6 +38,10 @@ stages = {
     "vis": ["-vis", "-saveprt"] + ([] if a.final or a.fullvis else ["-fast"]),
     "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
 }
+bsp = GAME / "maps" / f"{a.map}.bsp"
+own = a.map == MAPNAME and set(steps) & set(stages)
+if own and "bsp" not in steps:
+    shutil.copy2(RAWBSP, bsp)              # go on from the map as compiled
 for st in ("ents", "bsp", "vis", "light"):
     if st not in steps:
         continue
@@ -51,5 +56,8 @@ for st in ("ents", "bsp", "vis", "light"):
     if rc != 0:
         print("\n".join(log.splitlines()[-8:]))
         sys.exit(1)
-bsp = GAME / "maps" / f"{a.map}.bsp"
+if own:
+    RAWBSP.parent.mkdir(exist_ok=True)
+    shutil.copy2(bsp, RAWBSP)
+    lower.lower(bsp)
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")

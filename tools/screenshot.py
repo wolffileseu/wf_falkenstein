@@ -42,7 +42,7 @@ def shoot(job):
     H = home(f"client{idx}")
     cfg = H / "legacy" / "wfshots.cfg"
     cfg.parent.mkdir(parents=True, exist_ok=True)
-    cfg.write_text("\n".join(lines + ["quit"]) + "\n")
+    cfg.write_text(lower_cfg("\n".join(lines + ["quit"]) + "\n"))
     shots = H / "legacy" / "screenshots"
     for c in part:
         (shots / f"{c['name']}.jpg").unlink(missing_ok=True)

@@ -12,7 +12,7 @@ wm_objective_axis_desc 6 "Primary Objective:**Protect the Power Distribution. As
 wm_objective_axis_desc 7 "Secondary Objective:**Keep the Allies from building the Command Post on the ground floor, or blow it up."
 wm_objective_axis_desc 8 "Primary Objective:**Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast."
 
-wm_objective_allied_desc 1 "Primary Objective:**Break through the perimeter: dynamite the Main Gate, or blow the Rear Turnstile. Engineers can also cut open the Drainage Culvert at the brook: the sewer leads to the Power Distribution."
+wm_objective_allied_desc 1 "Primary Objective:**Break through the perimeter: dynamite the Main Gate, or blow the Rear Turnstile. Engineers can also dynamite the Drainage Culvert at the brook: the sewer leads to the Power Distribution."
 wm_objective_allied_desc 2 "Primary Objective:**Bypass the Mantrap Card Reader on the ground floor."
 wm_objective_allied_desc 3 "Primary Objective:**Take the Key Card from the office on the first floor to the reader at the Tape Vault: it opens the first lock. The Control Room on the same floor becomes your forward spawn."
 wm_objective_allied_desc 4 "Primary Objective:**Steal the Master Tapes from the Tape Vault in the server hall."

@@ -27,7 +27,7 @@ o += ["wait 30", "quit"]
 # exec has a limit per file, so the list is cut into pieces that call each other
 parts = [o[i:i + 150] for i in range(0, len(o), 150)]
 for i, p in enumerate(parts):
-    (c / f"loc{i}.cfg").write_text("\n".join(p + ([f"exec loc{i + 1}.cfg"] if i + 1 < len(parts) else [])) + "\n")
+    (c / f"loc{i}.cfg").write_text(lower_cfg("\n".join(p + ([f"exec loc{i + 1}.cfg"] if i + 1 < len(parts) else [])) + "\n"))
 run_client([ETDIR / "etl.exe", *engine_args(h), *("+set r_fullscreen 0 +set r_mode -1 +set r_customwidth 640 +set r_customheight 360 +set s_initsound 0 +set com_maxfps 60 +set g_gametype 2 "
             "+set g_doWarmup 0 +set sv_floodProtect 0 +set g_floodProtection 0 +set logfile 2 +set net_port 27987 +devmap").split(), MAPNAME, "+exec", "loc0.cfg"], h, "loctest.log", timeout=150)
 log = (c / "etconsole.log").read_text("latin-1", "ignore")

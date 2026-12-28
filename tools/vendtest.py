@@ -34,7 +34,7 @@ for i, (kind, x, y, lv) in enumerate(V.MACHINES):
     out += [buy, sec(.5), *use, sec(.95), f"screenshotJPEG vend_{i}a", sec(.3), f"screenshotJPEG vend_{i}b", sec(2), take, sec(.5), f"screenshotJPEG vend_{i}c", *use, sec(.6), f"screenshotJPEG vend_{i}d"]
     if i == 0:
         out += [buy, sec(.4), *use, sec(4.5), *use, sec(3), take, sec(.4), "screenshotJPEG vend_0e", *use, sec(.6), "screenshotJPEG vend_0f"]
-(d / "vend.cfg").write_text("\n".join(out + ["quit"]) + "\n")
+(d / "vend.cfg").write_text(lower_cfg("\n".join(out + ["quit"]) + "\n"))
 o = {"r_fullscreen": 0, "r_mode": -1, "r_customwidth": 1280, "r_customheight": 720, "s_initsound": 0, "com_maxfps": 60, "g_gametype": 2, "g_doWarmup": 0, "net_port": 27983, "g_log": "", "logfile": 2}
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), *[x for k, v in o.items() for x in ("+set", k, str(v))], "+devmap", MAPNAME, "+exec", "vend.cfg"], H, "vendtest.log", timeout=100)
 ev = [m.group(0) for m in re.finditer(r"VM \d (?:vend|take)|[^\n]*(?:Script Error|G_Script\w*\(\)|ERROR)[^\n]*", log)]
