@@ -17,19 +17,19 @@ def build(m, terrain):
     workplace(m, 1190, 1420, z, 90)
     workplace(m, 1270, 1420, z, 90)
     for y in (1310, 1360, 1410, 1460):
-        put(m, "locker", 1081, y, z, 0)
+        put(m, "locker", 1073, y, z, 0)
     meeting(m, 1230, 1690, z, 0, "chair_office")
     put(m, "coffee_station", 1240, 2002, z, 270)
     put(m, "sofa", 1357, 1920, z, 180)
     put(m, "shelf_binders", 1368, 1330, z, 180)
-    model(m, "whiteboard", 1072, 1620, z + EYE, 0)
-    model(m, "fire_panel", 1072, 1740, z + 48, 0)
+    model(m, "whiteboard", 1064, 1620, z + EYE, 0)
+    model(m, "fire_panel", 1064, 1740, z + 48, 0)
     model(m, "plant", 1350, 1985, z, 10)
     # north corridors: retired hardware waits for the skip, posters
     c("shelf_steel", 534, 1560, 0)
     c("shelf_steel", 534, 1628, 0)
-    c("old_rack_a", 543, 1730, 0)
-    c("old_rack_b", 543, 1776, 0)
+    c("old_rack_a", 545, 1730, 0)
+    c("old_rack_b", 545, 1776, 0)
     c("carton_stack", 700, 1880, 180)
     model(m, "part_chassis_empty", 539, 1628, z + 56, 90)
     model(m, "part_chassis", 539, 1560, z + 32, 90)
@@ -50,14 +50,14 @@ def build(m, terrain):
     c("crate_transport", 60, 1630, 0)
     meeting(m, 290, 1370, z, 90, "chair_office")
     model(m, "whiteboard", 32, 1370, z + EYE, 0)
-    put(m, "shelf_binders", 250, 1493, z, 270)
+    put(m, "shelf_binders", 250, 1525, z, 270)
     model(m, "plant", 480, 1470, z, 0)
     # south-east: goods-in
     for y in (290, 392, 494):
-        c("shelf_blue", 1088, y, 0)
+        c("shelf_blue", 1078, y, 0)
         for zz, n in ((8, "carton_open"), (34, "carton_open"), (60, "part_ram_tray"), (84, "carton_open")):
             for dy in (-28, 4, 32):
-                model(m, n, 1089, y + dy, z + zz, dy)
+                model(m, n, 1079, y + dy, z + zz, dy)
     for x, y, zz in ((1346, 560, 0), (1346, 630, 0), (1346, 595, 44), (1346, 760, 0)):
         c("crate_transport", x, y, 0, zz)
     c("tool_cart", 1190, 46, 90)

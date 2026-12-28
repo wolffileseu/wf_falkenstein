@@ -3,10 +3,11 @@ structural hull columns underneath, index map for texture layers."""
 import math
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 from scipy.spatial import cKDTree
 
 import layout as L
+import sewer
 from geom import subtract
 from mapfmt import CAULK, ROOT, Entity, Tex, box, terrain_prism
 
@@ -156,6 +157,7 @@ class Terrain:
         edge = np.clip((dy - half) / bank, 0, 1) ** 1.25
         verge = (60 * smoothstep((dy - 150) / 260) + 45 * noise * smoothstep((dy - 150) / 120)) * (1 - edge)
         h = np.where(self.exit, floor * (1 - edge) + verge + h * edge + 170 * noise * np.sin(np.pi * edge), h)
+        h, stream = sewer.carve(X, Y, h)
         # Texture layers.
         gx, gy = np.gradient(h, L.GRID)
         slope = np.hypot(gx, gy)
@@ -163,7 +165,10 @@ class Terrain:
         layer[(slope > 0.85)] = ROCK
         layer[(noise > 0.45) & (slope < 0.6)] = DIRT
         layer[(dp < L.PATH_HALF) & (dc > 0)] = PATH
+        layer[stream] = PATH
         layer[(d < L.ROAD_HALF - 8) & (dc > 0)] = ROAD
+        self.brook = np.abs(X - sewer.middle(Y)) < 330
+        self.brook &= (Y > sewer.Y0 - 130) & (Y < sewer.Y1 + 130)
         for sx, sy in L.SPAWN.values():
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
         layer[cut & (np.abs(Y - L.SPAWN["SE"][1]) < 150)] = ROAD
@@ -171,6 +176,8 @@ class Terrain:
         layer[self.exit & (dy < 125)] = ROAD
         # the road ends at the foot of a rock face
         layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & ~(self.exit & (dy < 125)) & (dc > 0)] = ROCK
+        foot = (np.hypot(X - L.SPAWN["NW"][0], Y - L.SPAWN["NW"][1]) < 900) & (maximum_filter(slope, 3) > 1.2)
+        layer[foot & ((layer == GRASS) | (layer == DIRT))] = ROCK           # one material on the rock face behind the camp
         self.slope = slope
         return h, layer
 
@@ -205,6 +212,7 @@ class Terrain:
                 levels.append(nxt)
                 continue
             break
+        q0, q1, q2, q3 = ((v + HALF) // L.GRID for v in sewer.CUT)
         err = {}
         dcg = rect_dist(XS[:, None], XS[None, :], L.C)
         droad = self.tree.query(np.stack(np.meshgrid(XS, XS, indexing="ij"), -1).reshape(-1, 2))[0].reshape(h.shape)
@@ -213,12 +221,14 @@ class Terrain:
                 m = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
                 e = abs(h[m] - (h[a] + h[b]) / 2)
                 r = max(abs(XS[m[0]]), abs(XS[m[1]]))
-                e *= 0.8 if self.exit[m] else 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
+                e *= 1.2 if self.brook[m] else 0.8 if self.exit[m] else 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
                 xs, ys = (a[0], b[0], c[0]), (a[1], b[1], c[1])
                 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
                 # Never straddle the compound outline.
                 if x0 < c2 and x1 > c0 and y0 < c3 and y1 > c1 and not (x0 >= c0 and x1 <= c2 and y0 >= c1 and y1 <= c3):
                     e = 1e9
+                if x0 < q2 and x1 > q0 and y0 < q3 and y1 > q1 and not (x0 >= q0 and x1 <= q2 and y0 >= q1 and y1 <= q3):
+                    e = 1e9                                  # nor the outfall
                 if r <= L.PLAY and len({lay[a], lay[b], lay[m]}) > 1 and (ROAD in (lay[a], lay[b], lay[m]) or PATH in (lay[a], lay[b], lay[m])) and lv < len(levels) - 3:
                     e = 1e9
                 if lv < len(levels) - 1:
@@ -236,7 +246,7 @@ class Terrain:
                     rec(b, c, m, lv + 1)
                     return
             cx, cy = (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3
-            if c0 < cx < c2 and c1 < cy < c3:
+            if c0 < cx < c2 and c1 < cy < c3 or q0 < cx < q2 and q1 < cy < q3:
                 return
             out.append((a, b, c))
 

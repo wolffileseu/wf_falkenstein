@@ -18,10 +18,14 @@ W:ET      The original 2.60b needs more memory for this map. Start the game
           /r_primitives 2
 
 Allies    1. Get into the compound: blow up the main gate or the rear
-             turnstile, or clear the drainage culvert.
+             turnstile. Second way: cut open the drainage culvert at the
+             brook in the west. The sewer behind it leads to the Power
+             Distribution. Blow up the grate at its end with a satchel
+             charge or dynamite. Axis engineers can board up the hole.
           2. Open the mantrap at the entrance and take the Control Room.
-          3. Destroy the Power Distribution. Control Room and power together
-             unlock the Tape Vault.
+          3. The Tape Vault has two locks: bring the Key Card from the office
+             on the first floor to its door, and destroy the Power
+             Distribution.
           4. Steal the Master Tapes, bring them to the Uplink Terminal on the
              roof and hold it until the transmission is complete.
           5. Finale: load the plaques of the Hall of Fame into the truck and
@@ -30,8 +34,9 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.8: map and compass switch to the floor you are on (-2, -1,
-          ground floor with +1, +2 with the roof), new icons, and
+New       1.0.8: a brook and a sewer lead to the Power Distribution, the
+          Tape Vault needs a key card from the office on the first floor,
+          map and compass switch to the floor you are on, new icons, and
           floor plans "You are here" at the stairs.
           1.0.7: the road tunnel has a real far end: a gorge at night with
           Wolfsgrund, the village of the next map, below. The truck now
@@ -70,11 +75,17 @@ W:ET 2.60b    Das Original braucht fuer diese Map mehr Speicher. Das Spiel so
               Konsole:   /r_primitives 2
 
 Alliierte     1. Auf das Gelaende kommen: Haupttor oder hinteres Drehkreuz
-                 sprengen oder den Durchlass freiraeumen.
+                 sprengen. Zweiter Weg: am Bach im Westen das Gitter
+                 aufschneiden. Die Kanalisation dahinter fuehrt zur
+                 Stromverteilung.
+                 Das Gitter an ihrem Ende mit Satchel oder Dynamit
+                 sprengen. Engineers der Achse koennen das Loch mit
+                 Brettern vernageln.
               2. Die Schleuse am Eingang oeffnen und den Kontrollraum
                  einnehmen.
-              3. Die Stromverteilung zerstoeren. Kontrollraum und Strom
-                 zusammen entriegeln den Bandtresor.
+              3. Der Bandtresor hat zwei Schloesser: Die Schluesselkarte aus
+                 dem Buero im 1. Stock zu seiner Tuer bringen und die
+                 Stromverteilung zerstoeren.
               4. Die Master-Baender stehlen, zum Uplink-Terminal auf dem Dach
                  bringen und es halten, bis alles gesendet ist.
               5. Finale: Die Tafeln der Hall of Fame in den LKW laden und ihn
@@ -83,9 +94,10 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.8: Karte und Kompass wechseln auf die Etage, auf der man ist
-              (-2, -1, Erdgeschoss mit +1, +2 mit Dach),
-              neue Symbole und Etagenplaene "Sie sind hier" an den Treppen.
+Neu           1.0.8: Bach und Kanalisation fuehren zur Stromverteilung,
+              der Bandtresor braucht eine Schluesselkarte aus dem Buero im
+              ersten Stock, Karte und Kompass wechseln auf die Etage, auf der
+              man ist, neue Symbole und Etagenplaene an den Treppen.
               1.0.7: Der Strassentunnel hat ein echtes Ende: eine Schlucht bei
               Nacht, unten liegt Wolfsgrund, das Dorf der naechsten Karte. Der
               LKW faehrt durch den ganzen Tunnel, erst dann ist gewonnen.

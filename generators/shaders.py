@@ -30,6 +30,8 @@ for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "i
           "floor_concrete", "ceil_panel", "ceil_concrete", "stair_step", "pyramid_tile", "yard_concrete", "asphalt"):
     lit(n)
 lit("floor_carpet", "carpetsteps")
+sh("int_wall_fine", f"qer_editorimage {B}int_wall.tga", "q3map_lightmapSampleSize 4", *LM, *stage("int_wall", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
+sh("sewer_rim", f"qer_editorimage {B}sewer_ceil.tga", "surfaceparm nolightmap", *stage("sewer_ceil", "rgbGen const ( 0.66 0.60 0.50 )"))
 lit("roof_felt", "roofsteps")
 lit("rock", "gravelsteps")
 for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "metal_red", "frame_white", "wc_tile", "wc_floor", "hpl_blue", "hpl_wood", "hpl_blue_door", "hpl_blue_door_busy", "hpl_wood_door", "panel_red", "panel_blue", "panel_cream", "hazard", "door_metal", "door_steel", "door_steel_win", "door_fire", "door_fire_mirror", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
@@ -37,6 +39,21 @@ for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "metal_re
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
     lit(n, "woodsteps")
+
+# brook and sewer (sewer.py)
+lit("sewer_rust", "metalsteps")
+lit("sewer_vault", img="sewer_wall")
+for n in ("sewer_wall", "sewer_floor", "sewer_ceil", "black"):
+    lit(n)
+for n, parms, alpha, flow in (("water", ("water",), "", "0.01 -0.07"), ("sewer_water", ("nonsolid",), "", "0.0 -0.12")):
+    sh(n, f"qer_editorimage {B}water.tga", "qer_trans 0.6", "cull disable", *[f"surfaceparm {p}" for p in parms], "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks",
+       *(["q3map_globaltexture", "tesssize 256"] if n == "water" else []),
+       *stage("water", "blendFunc blend", "rgbGen identity", "tcMod scale 0.6 0.6", f"tcMod scroll {flow}"),
+       *stage("water", "blendFunc GL_ONE GL_ONE", "rgbGen const ( 0.22 0.22 0.22 )", "tcMod scale 1.1 0.9", "tcMod scroll -0.02 -0.11"),
+       "{", "\tmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
+for n in ("txt_wolfsgrund", "txt_hall", "txt_brook", "txt_nook"):
+    sh(n, f"qer_editorimage {B}{n}.tga", "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset", *stage(n, "alphaFunc GE128", "depthWrite", "rgbGen identity"),
+       "{", "\tmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "\tdepthFunc equal", "}")
 
 # shoring of the culvert: players and shots go through
 lit("wood_soft", "nonsolid", "woodsteps", img="wood_plank")
@@ -68,7 +85,7 @@ def lcd(name, *frames, fps=2):
 lcd("terminal", "terminal", "terminal_b", fps=1.5)
 for n in range(6):
     lcd(f"term_p{n}", f"term_p{n}", *(f"term_p{n}_{t}" for t in (1, 2, 3)), fps=3)
-for n in ("term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4", "vault_locks", "lock_open"):
+for n in ("term_done", "mon_site", "mon_alarm", "mon_nosignal", "mon_net", "mon_log", "cctv_label_1", "cctv_label_2", "cctv_label_3", "cctv_label_4", "vault_locks", "key_board", "card_slot", "lock_open"):
     lcd(n, n)
 # live picture (portal view of a misc_portal_camera); fades to static noise with distance
 sh("cctv_live", f"qer_editorimage {B}cctv_live.tga", "portal", "surfaceparm nolightmap", "surfaceparm nomarks",
@@ -148,6 +165,8 @@ model("crate_transport")
 model("crate_transport_ent", "crate_transport", moving=True, ambient=0.12)
 model("tech_ent", "tech_b", moving=True, ambient=0.12)
 model("retro_pc")
+model("rubber_duck", moving=True)
+model("keycard", moving=True)
 model("siren_mast", glow="siren_mast_glow", wave="square 0.5 0.5 0 0.5")
 model("furniture_a")
 model("furniture_b", glow="vending_glow")

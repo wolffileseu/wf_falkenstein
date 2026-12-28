@@ -1,5 +1,6 @@
 """Yard, fence, gate, watchtower, outposts, outbuilding with service tunnel."""
 import layout as L
+import sewer
 from building import ladder, rail
 from geom import flight, slab, subtract, wall
 from mapfmt import CAULK, box, hull
@@ -13,7 +14,7 @@ TZ = L.Z[-2]
 STAIRS = (S[0] + 192, S[1] + 16, S[0] + 640, S[1] + 144)                 # 28 steps of 16
 PIT = (S[0] + 48, S[1], S[0] + 656, S[1] + 160)
 TUNNEL = (S[0] + 48, S[1] + 160, S[0] + 208, L.BY)
-HOLES = [(L.BX, L.BY, L.BX + L.BW, L.BY + L.BL), PIT, TUNNEL]
+HOLES = [(L.BX, L.BY, L.BX + L.BW, L.BY + L.BL), PIT, TUNNEL, *sewer.HOLES]
 YARD_HOLES = HOLES[:2]                       # the yard runs across the tunnel
 
 
@@ -34,8 +35,7 @@ def fence_models(m):
         for i in range(n + 1):
             u = u0 + (u1 - u0) * i / n
             key = (axis, at, round(u))
-            blocked = axis == "y" and L.BREACH_W[0] - 20 < u < L.BREACH_W[1] + 20
-            if key not in posts and not blocked:
+            if key not in posts:
                 posts.add(key)
                 put("fence_post_y", axis, at, u, 0, yaw)
             if i == n:
@@ -45,7 +45,7 @@ def fence_models(m):
             if i % 4 == 1:
                 m.ent("misc_model", origin=(round(c), at + 3 * dy, 104) if axis == "x" else (at + 3 * dx, round(c), 104), angle=out, model=f"{rel}fence_sign.md3")
         # second coil on the ground outside, along the whole fence except at the ways through it; it cuts whoever steps in
-        ways = {C[3]: [L.BREACH_N], C[0]: [(L.BREACH_W[0] - 16, L.BREACH_W[1] + 16)]}.get(at, [])
+        ways = {C[3]: [L.BREACH_N]}.get(at, [])
         if any(a <= u0 and u1 <= b for a, b in ways):
             continue
         ends = (C[0], C[2]) if axis == "x" else (C[1], C[3])                  # at a corner both coils run on until they cross
@@ -83,10 +83,10 @@ def yard():
 
 def fences():
     o = []
-    g, bn, bw = L.GATE, L.BREACH_N, L.BREACH_W
+    g, bn = L.GATE, L.BREACH_N
     fence_run(o, "x", C[1], C[0], g[0] - 32); fence_run(o, "x", C[1], g[1] + 32, C[2])
     fence_run(o, "x", C[3], C[0], bn[0]); fence_run(o, "x", C[3], bn[1], C[2])
-    fence_run(o, "y", C[0], C[1], bw[0] - 16); fence_run(o, "y", C[0], bw[1] + 16, C[3])
+    fence_run(o, "y", C[0], C[1], C[3])
     fence_run(o, "y", C[2], C[1], C[3])
     # gate portal with a beam that carries the logo
     y = C[1]
@@ -102,14 +102,6 @@ def fences():
     o.append(box(bn[0], C[3] - 1, 124, bn[1], C[3] + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
     RUNS.append(("x", C[3], *bn))
     o.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, 480, "common/clip", True))
-    # breach W: concrete culvert through the fence line, 96 high
-    x = C[0]
-    o += [box(x - 96, bw[0] - 16, 0, x + 96, bw[0], 112, PLINTH, True), box(x - 96, bw[1], 0, x + 96, bw[1] + 16, 112, PLINTH, True),
-          box(x - 96, bw[0] - 16, 112, x + 96, bw[1] + 16, 128, {"t": YARD, "*": PLINTH}, True)]
-    f = T("fence_panel", 0.125)
-    RUNS.append(("y", x, bw[0] - 16, bw[1] + 16))
-    o.append(box(x - 1, bw[0] - 16, 128, x + 1, bw[1] + 16, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
-    o.append(box(x - 4, bw[0] - 16, 192, x + 4, bw[1] + 16, 480, "common/clip", True))
     return o
 
 

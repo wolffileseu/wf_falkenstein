@@ -36,7 +36,7 @@ ROOMS = {
 }
 # world coordinates, inside the fence and close to it
 YARD = [("Main Gate", -460, -1500, 460, -860), ("Main Entrance", 128, 420, 440, 850), ("Truck", 600, 180, 900, 760), ("Outbuilding", *(v + (-16, -16, 16, 90)[i] for i, v in enumerate(L.SHED))),
-        ("Rear Turnstile", 60, 1840, 460, 2400), ("Drainage Culvert", -2150, -110, -1600, 240), ("Watchtower", L.TOWER[0] - 200, L.TOWER[1] - 200, L.TOWER[0] + 200, L.TOWER[1] + 200),
+        ("Rear Turnstile", 60, 1840, 460, 2400), ("Drainage Culvert", -2200, -110, -1840, 240), ("Watchtower", L.TOWER[0] - 200, L.TOWER[1] - 200, L.TOWER[0] + 200, L.TOWER[1] + 200),
         ("North Outpost", -1792, 1600, -1080, 2048), ("South Outpost", 760, -1152, 1408, -640), ("CO2 Tank", -1500, -290, -1290, -90),
         ("Yard North", -1792, 1632, 1408, 2048), ("Yard South", -1792, -1152, 1408, -416), ("Yard West", -1792, -1152, -1280, 2048), ("Yard East", 128, -1152, 1408, 2048)]
 
@@ -61,6 +61,8 @@ def zone(x, y, z):
         return match(ROOMS[3], min(max(lx, 0), W), min(max(ly, 0), H))
     if z > 60 and -40 < lx < W + 40 and -40 < ly < H + 40:                 # window sills
         return None
+    if -160 < z < -70 and y > L.SHED[3] + 200:
+        return "Sewer" if x > L.C[0] - 100 else "Brook"
     if z < -70:
         return "Service Tunnel"
     return match(YARD, x, y)

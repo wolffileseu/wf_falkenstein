@@ -35,7 +35,7 @@ def auto(name, team):
 
 E = {}
 # game_manager accums: 1 perimeter open, 2 NOC taken once, 3 tapes taken once,
-# 4 terminal intact, 5 tapes delivered, 6 round decided, 8 main gate gone, 7 locks of the vault that are off (bit 0 NOC, bit 1 power)
+# 4 terminal intact, 5 tapes delivered, 6 round decided, 8 main gate gone, 7 locks of the vault that are off (bit 0 key card, bit 1 power)
 E["game_manager"] = {
     "spawn": ["wm_axis_respawntime 20", "wm_allied_respawntime 10", "wm_number_of_objectives 8", "wm_set_round_timelimit 30",
               "wm_set_defending_team 0", "wm_setwinner 0",
@@ -44,44 +44,47 @@ E["game_manager"] = {
               "wm_set_main_objective 1 0", "wm_set_main_objective 1 1",
               "wait 500", auto(SW, AL), auto(OUT_S, AX), "setstate noc_wobj invisible", "setstate top_wobj invisible",
               "disablespeaker cp_allied_sound",
-              *[f"setstate {t} invisible" for t in ("hof_toi_1", "hof_toi_2", "hof_toi_3", "truck_toi", "truck_load", "plaque_1_mcm", "plaque_2_mcm", "plaque_3_mcm")],
-              *[f"setstate {n} invisible" for n in [f"st_{q}" for q in STATUS_ROWS] + ["lock_noc", "lock_power", "hint_noc", "hint_power"]],
+              *[f"setstate {t} invisible" for t in ("hof_toi", "hof_mcm", "truck_toi", "truck_load", "uplink_deliver")],
+              *[f"setstate {n} invisible" for n in [f"st_{q}" for q in STATUS_ROWS] + ["lock_card", "lock_power", "hint_card", "hint_power"]],
               *(["wait 3000", say(f"wf_falkenstein version {L.VERSION}")] if TEST else [])],
     "trigger perimeter_open": ["accum 1 abort_if_equal 1", "accum 1 set 1", "trigger siren howl", *status(1, 1, 2),
                                "wm_set_main_objective 2 0", "wm_set_main_objective 2 1",
                                "alertentity outpost_n_spawns", "alertentity outpost_s_spawns",
                                "setstate outpost_n_wobj invisible", "setstate outpost_s_wobj invisible", auto(BASE, AX)],
     "trigger mantrap_open": ["setstate st_mantrap default", *status(2, 1, 2), "wm_set_main_objective 3 0", "wm_set_main_objective 3 1",
-                             *[f"setstate {d} invisible" for d in ("mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "pipe_block")],
+                             *[f"setstate {d} invisible" for d in ("mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "pipe_block", "gate_c")],
                              say("The Mantrap is open! The service tunnel has been unlocked as well.")],
-    "trigger noc_first": ["accum 2 abort_if_equal 1", "accum 2 set 1", "accum 7 bitset 0", "wm_axis_respawntime 15",
-                          "setstate lock_noc default", "setstate hint_both invisible", "setstate hint_noc invisible",
-                          "trigger game_manager vault_open", "trigger game_manager power_next"],
-    # the vault has two locks: the NOC and the security power (author's decision)
+    "trigger noc_first": ["accum 2 abort_if_equal 1", "accum 2 set 1", "wm_axis_respawntime 15"],
+    # the vault has two locks: the key card from the office and the security power (author's decision)
+    "trigger card_in": ["accum 7 abort_if_bitset 0", "accum 7 bitset 0", *status(3, 1, 2), "setstate card_slot invisible",
+                        "setstate lock_card default", "setstate hint_both invisible", "setstate hint_card invisible",
+                        "trigger game_manager vault_open", "trigger game_manager power_next"],
     "trigger power_next": ["accum 7 abort_if_bitset 1", "setstate hint_power default", "wm_set_main_objective 6 0", "wm_set_main_objective 6 1",
                            "wait 2500", say("Vault lock 1 of 2 is open. Destroy the Power Distribution in the server hall to open lock 2!")],
     "trigger power_down": ["accum 7 bitset 1", "setstate lock_power default", "setstate hint_both invisible", "setstate hint_power invisible",
-                           "trigger game_manager vault_open", "trigger game_manager noc_next"],
-    "trigger noc_next": ["accum 7 abort_if_bitset 0", "setstate hint_noc default", "wait 2500",
-                         say("Vault lock 2 of 2 is open. Capture the flag in the Control Room (1st floor) to open lock 1!")],
+                           "trigger game_manager vault_open", "trigger game_manager card_next"],
+    "trigger card_next": ["accum 7 abort_if_bitset 0", "setstate hint_card default", "wm_set_main_objective 3 0", "wm_set_main_objective 3 1", "wait 2500",
+                          say("Vault lock 2 of 2 is open. Bring the Key Card from the office (1st floor) to open lock 1!")],
+    # the terminal takes whatever an Ally carries: it must not swallow the key card or a plaque
+    "trigger deliver_on": ["accum 3 abort_if_equal 0", "accum 4 abort_if_equal 0", "accum 5 abort_if_equal 1", "setstate uplink_deliver default"],
     "trigger vault_open": ["accum 7 abort_if_not_bitset 0", "accum 7 abort_if_not_bitset 1", "alertentity vault_door",
                            "wm_set_main_objective 4 0", "wm_set_main_objective 4 1", "wait 2000", say("Both locks are off: the Tape Vault door is open!")],
     "trigger noc_check_lock": ["accum 3 abort_if_equal 0", "trigger noc_flag lock"],
     "trigger tapes_stolen": ["trigger game_manager tapes_first"],
-    "trigger tapes_first": ["setstate st_tapes default", "accum 3 abort_if_equal 1", "accum 3 set 1", "alertentity top_spawns", "setstate top_wobj default", auto(TOP, AX),
+    "trigger tapes_first": ["setstate st_tapes default", "accum 3 abort_if_equal 1", "accum 3 set 1", "trigger game_manager deliver_on", "alertentity top_spawns", "setstate top_wobj default", auto(TOP, AX),
                             "trigger noc_flag lock"],
-    "trigger tapes_delivered": ["accum 5 set 1", *status(4, 1, 2), "wm_set_main_objective 5 0", "wm_set_main_objective 5 1",
+    "trigger tapes_delivered": ["accum 5 set 1", "setstate uplink_deliver invisible", *status(4, 1, 2), "wm_set_main_objective 5 0", "wm_set_main_objective 5 1",
                                 "trigger uplink_clock start"],
     "trigger terminal_down": ["accum 6 abort_if_equal 1", "accum 4 set 0", "setstate st_uplink default", "trigger uplink_clock stop",
                               say("The Uplink Terminal has been destroyed! Allied engineers must rebuild it."), "trigger game_manager interrupted"],
     "trigger interrupted": ["accum 5 abort_if_equal 0", *status(5, 2, 1)],
-    "trigger terminal_up": ["accum 6 abort_if_equal 1", "accum 4 set 1", "setstate st_uplink invisible", "trigger uplink_clock intact", say("The Uplink Terminal has been rebuilt."), "accum 5 abort_if_equal 0", *status(5, 0, 0),
+    "trigger terminal_up": ["accum 6 abort_if_equal 1", "accum 4 set 1", "setstate st_uplink invisible", "trigger uplink_clock intact", say("The Uplink Terminal has been rebuilt."), "trigger game_manager deliver_on", "accum 5 abort_if_equal 0", *status(5, 0, 0),
                             "trigger uplink_clock start"],
     "trigger transmission_done": ["accum 5 abort_if_equal 0", "accum 4 abort_if_equal 0", "accum 6 abort_if_equal 1", "accum 6 set 1", *status(5, 1, 2),
                                   say("Transmission complete! Project Wolffiles is safe."), "trigger game_manager finale"],
     # second half: Hall of Fame plaques -> truck -> tunnel
     "trigger finale": ["trigger uplink_toi done", "alertentity hof_door", "trigger truck ready", "trigger game_manager gate_off",
-                       *[f"setstate {t} default" for t in ("hof_toi_1", "hof_toi_2", "hof_toi_3", "truck_toi", "truck_load", "plaque_1_mcm", "plaque_2_mcm", "plaque_3_mcm")],
+                       *[f"setstate {t} default" for t in ("hof_toi", "hof_mcm", "truck_toi", "truck_load")],
                        "wm_set_main_objective 8 0", "wm_set_main_objective 8 1",
                        # the Axis must not spawn next to the plaques, nobody may stand on the truck's road
                        "alertentity top_spawns", "setstate top_wobj invisible", auto(BASE, AX),
@@ -144,7 +147,7 @@ E["cctv_clock"] = {
 }
 # --- stage 1 ---
 # a finished objective leaves the command map: its icon stays as long as the trigger exists, invisible is not enough
-for n in ("main_gate", "rear_fence", "culvert", "card_reader", "power", "tapes", "uplink"):
+for n in ("main_gate", "rear_fence", "culvert", "sewer_grate", "card_reader", "power", "keycard", "tapes", "uplink"):
     E[f"{n}_toi"] = {"trigger done": ["remove"]}
 E["main_gate"] = {"spawn": ["wait 200", "constructible_class 3"],
                   "death": [say("The Main Gate has been destroyed!"), "trigger game_manager gate_gone", "trigger main_gate_toi done", "setstate st_gate default", "trigger game_manager perimeter_open"]}
@@ -170,21 +173,33 @@ E["culvert_props"] = {
     "decayed stage1": ["setstate culvert_wood_1 default"],
     "decayed stage2": ["setstate culvert_wood_2 default"],
     "decayed final": ["setstate culvert_wood_3 default"],
-    "built final": ["setstate culvert_grate invisible", say("The Drainage Culvert has been cleared!"), "trigger culvert_toi done", "setstate st_culvert default",
-                    "trigger game_manager perimeter_open"],
+    "built final": ["setstate culvert_grate invisible", say("The Drainage Culvert has been cleared!"), "trigger culvert_toi done", "setstate st_culvert default"],      # the yard stays shut: this way ends at the power
 }
+# the way out of the sewer: a grate that the Allies blow up once; after that an Axis engineer can board up the hole again and again
+E["sewer_grate"] = {"spawn": ["wait 200", "constructible_class 2", "setstate sewer_broken invisible", "wait 4000", "setstate sewer_gate_toi invisible"],
+                    "death": [say("The Sewer Grate has been blown open!"), "trigger sewer_grate_toi done", "setstate sewer_broken default", "setstate sewer_gate_toi default"]}
+E["sewer_gate"] = {"spawn": ["wait 200", "constructible_class 2", "constructible_chargebarreq 0.5", "constructible_duration 5000"],
+                   "built final": [say("The Axis have boarded up the sewer!")], "death": [say("The Sewer Barricade has been blown up!")]}
 # --- stage 2 ---
 E["card_reader"] = {"spawn": ["wait 200", "constructible_class 3"], "built final": ["trigger card_reader_toi done", "trigger game_manager mantrap_open"]}
 # --- stage 3: accum 0 holds the owner, 0 axis or nobody, 1 allies ---
 E["noc_flag"] = {
     "spawn": ["accum 0 set 0", "wait 300", "setstate noc_flag_locked invisible"],
-    "trigger allied_capture": ["accum 0 abort_if_equal 1", "accum 0 set 1", say("Allies have captured the Control Room!"), "setstate st_noc default", *status(3, 1, 2),
+    "trigger allied_capture": ["accum 0 abort_if_equal 1", "accum 0 set 1", say("Allies have captured the Control Room!"), "setstate st_noc default",
                                "setstate noc_wobj default", auto(NOC, AL), "trigger game_manager noc_first", "trigger game_manager noc_check_lock"],
-    "trigger axis_capture": ["accum 0 abort_if_equal 0", "accum 0 set 0", say("Axis have reclaimed the Control Room!"), "setstate st_noc invisible", *status(3, 2, 1),
+    "trigger axis_capture": ["accum 0 abort_if_equal 0", "accum 0 set 0", say("Axis have reclaimed the Control Room!"), "setstate st_noc invisible",
                              "setstate noc_wobj invisible", auto(SW, AL)],
     # The engine sets its own timer right after a capture and would forget a "remove" given in the same moment: two flags, and the Axis could retake it.
     "trigger lock": ["accum 0 abort_if_equal 0", "wait 500", "setstate noc_flag_locked default", "remove"],
 }
+# --- stage 3b: key card from the office to the reader beside the vault door ---
+E["keycard"] = {
+    "spawn": [],
+    "trigger stolen": ["setstate keycard_mcm invisible", "setstate keycard_toi invisible"],
+    "trigger returned": ["setstate keycard_mcm default", "setstate keycard_toi default"],
+    "trigger captured": ["setstate keycard_mcm invisible", "trigger keycard_toi done"],
+}
+E["card_slot"] = {"death": [say("The Key Card has opened lock 1 of the Tape Vault!"), "trigger game_manager card_in"]}
 # --- stage 4 ---
 E["tapes"] = {
     "spawn": [],
@@ -196,14 +211,14 @@ E["tapes"] = {
 E["uplink_deliver"] = {"death": ["trigger game_manager tapes_delivered"]}
 E["uplink_terminal"] = {
     "spawn": ["wait 200", "constructible_class 3", "setstate uplink_wreck invisible", "wait 200", "setstate uplink_smoke invisible"],
-    "built final": ["setstate uplink_model default", *screen("term_idle"), "setstate uplink_wreck invisible", "setstate uplink_smoke invisible", "setstate uplink_deliver default", "trigger game_manager terminal_up"],
+    "built final": ["setstate uplink_model default", *screen("term_idle"), "setstate uplink_wreck invisible", "setstate uplink_smoke invisible", "trigger game_manager terminal_up"],
     "death": ["setstate uplink_model invisible", "setstate uplink_deliver invisible", "setstate uplink_wreck default", "setstate uplink_smoke default", *screen(), "trigger game_manager terminal_down"],
 }
 # --- secondary: power distribution ---
 E["power"] = {"spawn": ["wait 200", "constructible_class 3", "setstate power_wreck invisible", "wait 200", "setstate power_smoke invisible"],
-              "death": ["disablespeaker power_hum", "trigger power_toi done", "setstate power_model invisible", "setstate power_wreck default", "setstate power_smoke default", "setstate gate_a invisible", "setstate gate_b invisible", *status(6, 1, 2),
-                        "setstate st_power default", say("The Power Distribution has been destroyed! Both basement gates are open."),
-                        "trigger game_manager power_down"]}
+              "death": ["disablespeaker power_hum", "trigger power_toi done", "setstate power_model invisible", "setstate power_wreck default", "setstate power_smoke default", "setstate gate_a invisible", "setstate gate_b invisible", "setstate gate_c invisible", *status(6, 1, 2),
+                        "setstate st_power default", say("The Power Distribution has been destroyed! The basement gates are open."),
+                        "trigger game_manager perimeter_open", "trigger game_manager power_down"]}
 # --- command post, for the Allies only ---
 for team, t, n, own in ((AL, "allied", 7, "Allied"),):
     good = lambda a: status(n, a, 3 - a if a else 0) if team == AL else status(n, 3 - a if a else 0, a)
@@ -222,8 +237,8 @@ for team, t, n, own in ((AL, "allied", 7, "Allied"),):
 # accum 1 bits: 0 driving a segment, 1 nobody near, 2 out of order, 3 wreck shown, 4 scratch: must not drive
 SEG = segments()
 for i in (1, 2, 3):
-    E[f"plaque_{i}"] = {"spawn": [], "trigger stolen": [f"setstate plaque_{i}_mcm invisible", f"setstate hof_toi_{i} invisible"], "trigger returned": [f"setstate plaque_{i}_mcm default", f"setstate hof_toi_{i} default"],
-                        "trigger captured": [f"setstate plaque_{i}_mcm invisible", f"setstate plaque_{i}_bed default"]}
+    E[f"plaque_{i}"] = {"spawn": [], "trigger stolen": [], "trigger returned": [],
+                        "trigger captured": [f"setstate plaque_{i}_bed default"]}
     E[f"plaque_{i}_bed"] = {"spawn": ["wait 500", "attachtotag truck tag_wback", f"setstate plaque_{i}_bed invisible"]}
 E["truck_load"] = {"death": ["trigger truck loaded"]}
 E["truck"] = {
@@ -232,7 +247,7 @@ E["truck"] = {
                        "accum 0 trigger_if_equal 3 truck loaded_3"],
     "trigger loaded_1": [say("The first plaque is on the Truck. Two to go!")],
     "trigger loaded_2": [say("The second plaque is on the Truck. One to go!")],
-    "trigger loaded_3": ["setstate truck_load invisible", say("All plaques are on the Truck! Escort it to the tunnel in the southeast.")],
+    "trigger loaded_3": ["setstate truck_load invisible", "setstate hof_toi invisible", "setstate hof_mcm invisible", say("All plaques are on the Truck! Escort it to the tunnel in the southeast.")],
     # sets bit 4 when the truck has to stay where it is
     "trigger check": ["accum 1 bitreset 4", "trigger truck check_load", "trigger truck check_people", "trigger truck check_damage", "trigger truck check_end"],
     "trigger check_load": ["accum 0 abort_if_greater_than 2", "accum 1 bitset 4"],
@@ -271,20 +286,20 @@ E["truck_engine"] = {"spawn": ["wait 200", "attachtotag truck tag_wfront"],
                      "trigger start": ["stopsound", f"playsound {snd}revup.wav volume 96", "wait 950", f"playsound {snd}move.wav looping"],
                      "trigger stop": ["stopsound", f"playsound {snd}revdown.wav volume 96", "wait 950", f"playsound {snd}idle.wav looping"]}
 
-AXIS = [("Primary", "Hold the perimeter: Main Gate, Rear Turnstile and Drainage Culvert."),
+AXIS = [("Primary", "Hold the perimeter: Main Gate, Rear Turnstile and the Drainage Culvert at the brook, where the sewer to the Power Distribution begins."),
         ("Primary", "Stop the Allies from bypassing the Mantrap Card Reader on the ground floor."),
-        ("Primary", "Hold the Control Room (NOC) on the first floor. You can reclaim it until the Master Tapes have been taken."),
+        ("Primary", "Keep the Key Card in the office on the first floor: it opens the first lock of the Tape Vault. Hold the Control Room as well, it is the forward spawn of the Allies."),
         ("Primary", "Keep the Master Tapes inside the Tape Vault in the server hall."),
         ("Primary", "Interrupt the uplink: destroy the terminal on the roof with dynamite before the transmission completes."),
         ("Primary", "Protect the Power Distribution. As long as it works, the Tape Vault stays locked and the basement gates stay shut."),
         ("Secondary", "Keep the Allies from building the Command Post on the ground floor, or blow it up."),
         ("Primary", "Keep the Hall of Fame plaques in the building and stop the Truck before it reaches the tunnel in the southeast.")]
-ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, blow the Rear Turnstile or clear the Drainage Culvert."),
+ALLIED = [("Primary", "Break through the perimeter: dynamite the Main Gate, or blow the Rear Turnstile. Engineers can also cut open the Drainage Culvert at the brook: the sewer leads to the Power Distribution."),
           ("Primary", "Bypass the Mantrap Card Reader on the ground floor."),
-          ("Primary", "Capture the Control Room (NOC) on the first floor. It becomes your forward spawn and opens the first lock of the Tape Vault."),
+          ("Primary", "Take the Key Card from the office on the first floor to the reader at the Tape Vault: it opens the first lock. The Control Room on the same floor becomes your forward spawn."),
           ("Primary", "Steal the Master Tapes from the Tape Vault in the server hall."),
           ("Primary", "Deliver the Master Tapes to the Uplink Terminal on the roof and stay close to it: the dish only transmits while an Ally is near. 60 seconds are needed."),
-          ("Primary", "Dynamite the Power Distribution in the server hall. It opens the second lock of the Tape Vault and both basement gates."),
+          ("Primary", "Dynamite the Power Distribution in the server hall. It opens the second lock of the Tape Vault and the basement gates."),
           ("Secondary", "Build the Command Post on the ground floor: your charge bars fill faster. Keep the Axis from blowing it up."),
           ("Primary", "Carry three Hall of Fame plaques to the Truck in the yard and escort it through the tunnel to the next village.")]
 DESC = {

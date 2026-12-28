@@ -11,6 +11,7 @@ global Map =
 	Mantrap = false,		// the building is open
 	Noc = false,			// Allies hold the Control Room
 	Power = false,			// power distribution destroyed
+	Card = false,			// key card used
 	Vault = false,
 	Stolen = false,			// tapes taken at least once
 	Sending = false,		// tapes delivered
@@ -112,7 +113,30 @@ global Map =
 		Map.Open( { "culvert_grate" }, "closed" );
 		Map.Culvert = true;
 		Map.Log( "culvert" );
-		Map.Perimeter_Open();
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Grate" ); }
+	},
+
+	Sewer_Open = function()
+	{
+		Map.Open( { "sewer_grate" }, "closed" );
+		Map.Log( "sewer grate" );
+		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Grate" );
+		// the sewer ends next to the Power Distribution
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); Map.On( TEAM.AXIS, { "DEFEND_power_.*", "BUILD_Sewer_Barricade" } ); }
+	},
+
+	Sewer_Locked = function()
+	{
+		Map.Flag( { "sewer_grate" }, "closed", true );
+		Map.Log( "sewer boarded up" );
+		if ( !Map.Power && !Map.Mantrap ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Barricade" ); }
+	},
+
+	Sewer_Blown = function()
+	{
+		Map.Open( { "sewer_grate" }, "closed" );
+		Map.Log( "sewer barricade blown" );
+		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Barricade" );
 	},
 
 	Perimeter_Open = function()
@@ -134,15 +158,18 @@ global Map =
 	Mantrap_Open = function()
 	{
 		Map.Mantrap = true;
-		Map.Open( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door" }, "axis" );
+		Map.Open( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_c" }, "axis" );
 		Map.Open( { "rain_pipe" }, "closed" );
 		Map.Log( "mantrap" );
 
 		Map.Off( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "PLANT_Power_Distribution", "ATTACK_control_.*", "ATTACK_power_.*", "BUILD_Command_Post" } );
+		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*", "BUILD_Command_Post" } );
+		Map.Card_On();
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); }
 
 		Map.Off( TEAM.AXIS, "DEFEND_mantrap_.*" );
-		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "DEFEND_power_.*", "PLANT_Command_Post" } );
+		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "PLANT_Command_Post" } );
+		if ( !Map.Power ) { Map.On( TEAM.AXIS, "DEFEND_power_.*" ); }
 	},
 
 	// --- stage 3, any order ---
@@ -163,11 +190,45 @@ global Map =
 	Power_Destroyed = function()
 	{
 		Map.Power = true;
-		Map.Open( { "gate_a", "gate_b" }, "axis" );
+		Map.Off( TEAM.ALLIES, { "PLANT_Sewer_Barricade", "PLANT_Sewer_Grate" } );
+		Map.Off( TEAM.AXIS, "BUILD_Sewer_Barricade" );
+		Map.Perimeter_Open();			// with the basement gates open the sewer is a way into the building
+		Map.Open( { "gate_a", "gate_b", "gate_c" }, "axis" );
 		Map.Log( "power" );
 		Map.Off( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } );
 		Map.Off( TEAM.AXIS, "DEFEND_power_.*" );
 		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+		if ( !Map.Mantrap ) { Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*" } ); }
+		Map.Card_On();
+	},
+
+	// the key card goes from the office to the reader at the vault
+	Card_On = function()
+	{
+		if ( Map.Card ) { return; }
+		Map.On( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
+		Map.On( TEAM.AXIS, "DEFEND_card_.*" );
+	},
+
+	Card_Taken = function()
+	{
+		Map.Log( "key card taken" );
+		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
+		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+	},
+
+	Card_Returned = function()
+	{
+		Map.Log( "key card returned" );
+		if ( !Map.Card ) { Map.On( TEAM.AXIS, "DEFEND_card_.*" ); }
+	},
+
+	Card_Used = function()
+	{
+		Map.Card = true;
+		Map.Log( "key card used" );
+		Map.Off( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
+		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
 	},
 
 	// --- stage 4 ---
@@ -273,7 +334,11 @@ global OnMapLoad = function()
 	OnTrigger( "The Mantrap is open! The service tunnel has been unlocked as well.", Map.Mantrap_Open );
 	OnTrigger( "Allies have captured the Control Room!", Map.Noc_Captured );
 	OnTrigger( "Axis have reclaimed the Control Room!", Map.Noc_Reclaimed );
-	OnTrigger( "The Power Distribution has been destroyed! Both basement gates are open", Map.Power_Destroyed );
+	OnTrigger( "The Sewer Grate has been blown open!", Map.Sewer_Open );
+	OnTrigger( "The Axis have boarded up the sewer!", Map.Sewer_Locked );
+	OnTrigger( "The Sewer Barricade has been blown up!", Map.Sewer_Blown );
+	OnTrigger( "The Power Distribution has been destroyed! The basement gates are open.", Map.Power_Destroyed );
+	OnTrigger( "The Key Card has opened lock 1 of the Tape Vault!", Map.Card_Used );
 	OnTrigger( "Both locks are off: the Tape Vault door is open!", Map.Vault_Open );
 	OnTrigger( "Uplink established! Stay at the terminal: 60 seconds to go.", Map.Uplink_Started );
 	OnTrigger( "Transmission: 30 seconds remaining.", Map.Half );
@@ -289,11 +354,16 @@ global OnMapLoad = function()
 	OnTrigger( "The Truck is through the tunnel. Next stop: the next village!", Map.Truck_Away );
 	OnTrigger( "Allies have stolen the Master Tapes!", Map.Tapes_Taken );
 	OnTrigger( "Flag returned tapes!", Map.Tapes_Returned );
+	OnTrigger( "Allies have stolen the Key Card!", Map.Card_Taken );
+	OnTrigger( "Flag returned keycard!", Map.Card_Returned );
 
 	// where to stand while working on an objective
 	Util.AddUsePoint( "PLANT_Main_Gate", { Vec3(-64.000, -1216.000, 0.000), Vec3(64.000, -1216.000, 0.000) } );
 	Util.AddUsePoint( "PLANT_Rear_Turnstile", { Vec3(256.000, 2132.000, 0.000) } );
-	Util.AddUsePoint( "BUILD_Drainage_Culvert", { Vec3(-1840.000, 64.000, 0.000) } );
+	Util.AddUsePoint( "BUILD_Drainage_Culvert", { Vec3(-1962.000, 64.000, -136.000) } );
+	Util.AddUsePoint( "PLANT_Sewer_Grate", { Vec3(-1178.000, -264.000, -120.000) } );
+	Util.AddUsePoint( "BUILD_Sewer_Barricade", { Vec3(-1046.000, -264.000, -120.000) } );
+	Util.AddUsePoint( "PLANT_Sewer_Barricade", { Vec3(-1178.000, -264.000, -120.000) } );
 	Util.AddUsePoint( "BUILD_Mantrap_Card_Reader", { Vec3(-180.000, 636.000, 96.000) } );
 	Util.AddUsePoint( "PLANT_Power_Distribution", { Vec3(-590.000, -124.000, -120.000), Vec3(-546.000, -124.000, -120.000) } );
 	Util.AddUsePoint( "BUILD_Uplink_Terminal", { Vec3(-576.000, 536.000, 744.000) } );
@@ -302,13 +372,13 @@ global OnMapLoad = function()
 	Util.AddUsePoint( "PLANT_Command_Post", { Vec3(-1162.000, 244.000, 96.000) } );
 
 	// locks, opened again by the events above
-	Map.Flag( { "main_gate.*", "rear_fence", "culvert_grate", "vault_door", "hof_door", "rain_pipe" }, "closed", true );
-	Map.Flag( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_a", "gate_b" }, "axis", true );
+	Map.Flag( { "main_gate.*", "rear_fence", "culvert_grate", "sewer_grate", "vault_door", "hof_door", "rain_pipe" }, "closed", true );
+	Map.Flag( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_a", "gate_b", "gate_c" }, "axis", true );
 
 	Util.SetMaxUsers( 1, { "DEFEND_.*", "ATTACK_.*", "SNIPE_.*", "MOUNTMG42_.*", "BUILD_Command_Post", "PLANT_Command_Post" } );
 	// one engineer for each way in
 	Util.SetMaxUsersInProgress( 1, { "BUILD_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "BUILD_Truck", "PLANT_Power_Distribution" } );
+	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "FLAG_keycard", "BUILD_Truck", "PLANT_Power_Distribution" } );
 	Util.SetMaxUsersInProgress( 1, { "FLAG_plaque.*", "PLANT_Uplink_Terminal" } );
 	Util.SetMaxUsersInProgress( 3, "CHECKPOINT_noc_flag" );
 	Util.SetMaxUsers( 6, "ESCORT_truck" );
@@ -328,12 +398,24 @@ global OnMapLoad = function()
 	SetGoalPriority( "FLAG_.*", 0.93, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Uplink_Terminal", 1.0, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Command_Post", 0.7 );
+	SetGoalPriority( "BUILD_Sewer_Barricade", 0.8, TEAM.AXIS );
+	SetGoalPriority( "PLANT_Sewer_Grate", 0.91, TEAM.ALLIES );
+	SetGoalPriority( "PLANT_Sewer_Barricade", 0.91, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Command_Post", 0.6 );
+	// in every third round the engineers go for the sewer first, otherwise it would hardly ever be used
+	if ( RandInt( 1, 3 ) == 1 )
+	{
+		SetGoalPriority( "BUILD_Drainage_Culvert", 0.97, TEAM.ALLIES );
+		SetGoalPriority( "PLANT_Sewer_Grate", 0.97, TEAM.ALLIES );
+		Map.Log( "plan: sewer" );
+	}
 	SetGoalPriority( "ATTACK_hold_.*", 0.7, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Uplink_Terminal", 0.9, TEAM.AXIS );
 	SetGoalPriority( "PLANT_Truck", 0.8, TEAM.AXIS );
 	SetGoalPriority( "BUILD_Truck", 0.95, TEAM.ALLIES );
 	SetGoalPriority( "ESCORT_truck", 0.9, TEAM.ALLIES );
+	// Omni-Bot walks to the middle of the objective, right into the boards it builds, and gets crushed: stay on the side of the hall
+	SetMapGoalProperties( "BUILD_Sewer_Barricade", { PaththroughFunction = function( goal ) { goal.Position = Vec3(-1042.000, -264.000, -80.000); } } );
 	SetMapGoalProperties( "BUILD_Truck", { Vehicle = "MOVER_truck", Offsets = { Vec3(-70.000, 0.000, 0.000), Vec3(-60.000, 60.000, 0.000), Vec3(-60.000, -60.000, 0.000), Vec3(50.000, 104.000, 0.000), Vec3(50.000, -104.000, 0.000), Vec3(170.000, 104.000, 0.000), Vec3(170.000, -104.000, 0.000) } } );
 
 	Util.DisableGoal( ".*", true );

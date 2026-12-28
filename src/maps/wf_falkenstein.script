@@ -43,14 +43,11 @@ game_manager
 		setstate noc_wobj invisible
 		setstate top_wobj invisible
 		disablespeaker cp_allied_sound
-		setstate hof_toi_1 invisible
-		setstate hof_toi_2 invisible
-		setstate hof_toi_3 invisible
+		setstate hof_toi invisible
+		setstate hof_mcm invisible
 		setstate truck_toi invisible
 		setstate truck_load invisible
-		setstate plaque_1_mcm invisible
-		setstate plaque_2_mcm invisible
-		setstate plaque_3_mcm invisible
+		setstate uplink_deliver invisible
 		setstate st_gate invisible
 		setstate st_fence invisible
 		setstate st_culvert invisible
@@ -59,9 +56,9 @@ game_manager
 		setstate st_power invisible
 		setstate st_tapes invisible
 		setstate st_uplink invisible
-		setstate lock_noc invisible
+		setstate lock_card invisible
 		setstate lock_power invisible
-		setstate hint_noc invisible
+		setstate hint_card invisible
 		setstate hint_power invisible
 	}
 
@@ -94,6 +91,7 @@ game_manager
 		setstate sec_s invisible
 		setstate tunnel_door invisible
 		setstate pipe_block invisible
+		setstate gate_c invisible
 		wm_announce "The Mantrap is open! The service tunnel has been unlocked as well."
 	}
 
@@ -101,11 +99,19 @@ game_manager
 	{
 		accum 2 abort_if_equal 1
 		accum 2 set 1
-		accum 7 bitset 0
 		wm_axis_respawntime 15
-		setstate lock_noc default
+	}
+
+	trigger card_in
+	{
+		accum 7 abort_if_bitset 0
+		accum 7 bitset 0
+		wm_objective_status 3 1 1
+		wm_objective_status 3 0 2
+		setstate card_slot invisible
+		setstate lock_card default
 		setstate hint_both invisible
-		setstate hint_noc invisible
+		setstate hint_card invisible
 		trigger game_manager vault_open
 		trigger game_manager power_next
 	}
@@ -127,15 +133,25 @@ game_manager
 		setstate hint_both invisible
 		setstate hint_power invisible
 		trigger game_manager vault_open
-		trigger game_manager noc_next
+		trigger game_manager card_next
 	}
 
-	trigger noc_next
+	trigger card_next
 	{
 		accum 7 abort_if_bitset 0
-		setstate hint_noc default
+		setstate hint_card default
+		wm_set_main_objective 3 0
+		wm_set_main_objective 3 1
 		wait 2500
-		wm_announce "Vault lock 2 of 2 is open. Capture the flag in the Control Room (1st floor) to open lock 1!"
+		wm_announce "Vault lock 2 of 2 is open. Bring the Key Card from the office (1st floor) to open lock 1!"
+	}
+
+	trigger deliver_on
+	{
+		accum 3 abort_if_equal 0
+		accum 4 abort_if_equal 0
+		accum 5 abort_if_equal 1
+		setstate uplink_deliver default
 	}
 
 	trigger vault_open
@@ -165,6 +181,7 @@ game_manager
 		setstate st_tapes default
 		accum 3 abort_if_equal 1
 		accum 3 set 1
+		trigger game_manager deliver_on
 		alertentity top_spawns
 		setstate top_wobj default
 		setautospawn "Top Floor" 0
@@ -174,6 +191,7 @@ game_manager
 	trigger tapes_delivered
 	{
 		accum 5 set 1
+		setstate uplink_deliver invisible
 		wm_objective_status 4 1 1
 		wm_objective_status 4 0 2
 		wm_set_main_objective 5 0
@@ -205,6 +223,7 @@ game_manager
 		setstate st_uplink invisible
 		trigger uplink_clock intact
 		wm_announce "The Uplink Terminal has been rebuilt."
+		trigger game_manager deliver_on
 		accum 5 abort_if_equal 0
 		wm_objective_status 5 1 0
 		wm_objective_status 5 0 0
@@ -229,14 +248,10 @@ game_manager
 		alertentity hof_door
 		trigger truck ready
 		trigger game_manager gate_off
-		setstate hof_toi_1 default
-		setstate hof_toi_2 default
-		setstate hof_toi_3 default
+		setstate hof_toi default
+		setstate hof_mcm default
 		setstate truck_toi default
 		setstate truck_load default
-		setstate plaque_1_mcm default
-		setstate plaque_2_mcm default
-		setstate plaque_3_mcm default
 		wm_set_main_objective 8 0
 		wm_set_main_objective 8 1
 		alertentity top_spawns
@@ -735,6 +750,14 @@ culvert_toi
 	}
 }
 
+sewer_grate_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
 card_reader_toi
 {
 	trigger done
@@ -744,6 +767,14 @@ card_reader_toi
 }
 
 power_toi
+{
+	trigger done
+	{
+		remove
+	}
+}
+
+keycard_toi
 {
 	trigger done
 	{
@@ -1812,7 +1843,47 @@ culvert_props
 		wm_announce "The Drainage Culvert has been cleared!"
 		trigger culvert_toi done
 		setstate st_culvert default
-		trigger game_manager perimeter_open
+	}
+}
+
+sewer_grate
+{
+	spawn
+	{
+		wait 200
+		constructible_class 2
+		setstate sewer_broken invisible
+		wait 4000
+		setstate sewer_gate_toi invisible
+	}
+
+	death
+	{
+		wm_announce "The Sewer Grate has been blown open!"
+		trigger sewer_grate_toi done
+		setstate sewer_broken default
+		setstate sewer_gate_toi default
+	}
+}
+
+sewer_gate
+{
+	spawn
+	{
+		wait 200
+		constructible_class 2
+		constructible_chargebarreq 0.5
+		constructible_duration 5000
+	}
+
+	built final
+	{
+		wm_announce "The Axis have boarded up the sewer!"
+	}
+
+	death
+	{
+		wm_announce "The Sewer Barricade has been blown up!"
 	}
 }
 
@@ -1846,8 +1917,6 @@ noc_flag
 		accum 0 set 1
 		wm_announce "Allies have captured the Control Room!"
 		setstate st_noc default
-		wm_objective_status 3 1 1
-		wm_objective_status 3 0 2
 		setstate noc_wobj default
 		setautospawn "Control Room" 1
 		trigger game_manager noc_first
@@ -1860,8 +1929,6 @@ noc_flag
 		accum 0 set 0
 		wm_announce "Axis have reclaimed the Control Room!"
 		setstate st_noc invisible
-		wm_objective_status 3 1 2
-		wm_objective_status 3 0 1
 		setstate noc_wobj invisible
 		setautospawn "Southwest Staging Area" 1
 	}
@@ -1872,6 +1939,40 @@ noc_flag
 		wait 500
 		setstate noc_flag_locked default
 		remove
+	}
+}
+
+keycard
+{
+	spawn
+	{
+	}
+
+	trigger stolen
+	{
+		setstate keycard_mcm invisible
+		setstate keycard_toi invisible
+	}
+
+	trigger returned
+	{
+		setstate keycard_mcm default
+		setstate keycard_toi default
+	}
+
+	trigger captured
+	{
+		setstate keycard_mcm invisible
+		trigger keycard_toi done
+	}
+}
+
+card_slot
+{
+	death
+	{
+		wm_announce "The Key Card has opened lock 1 of the Tape Vault!"
+		trigger game_manager card_in
 	}
 }
 
@@ -1933,7 +2034,6 @@ uplink_terminal
 		setstate term_done invisible
 		setstate uplink_wreck invisible
 		setstate uplink_smoke invisible
-		setstate uplink_deliver default
 		trigger game_manager terminal_up
 	}
 
@@ -1975,10 +2075,12 @@ power
 		setstate power_smoke default
 		setstate gate_a invisible
 		setstate gate_b invisible
+		setstate gate_c invisible
 		wm_objective_status 6 1 1
 		wm_objective_status 6 0 2
 		setstate st_power default
-		wm_announce "The Power Distribution has been destroyed! Both basement gates are open."
+		wm_announce "The Power Distribution has been destroyed! The basement gates are open."
+		trigger game_manager perimeter_open
 		trigger game_manager power_down
 	}
 }
@@ -2055,19 +2157,14 @@ plaque_1
 
 	trigger stolen
 	{
-		setstate plaque_1_mcm invisible
-		setstate hof_toi_1 invisible
 	}
 
 	trigger returned
 	{
-		setstate plaque_1_mcm default
-		setstate hof_toi_1 default
 	}
 
 	trigger captured
 	{
-		setstate plaque_1_mcm invisible
 		setstate plaque_1_bed default
 	}
 }
@@ -2090,19 +2187,14 @@ plaque_2
 
 	trigger stolen
 	{
-		setstate plaque_2_mcm invisible
-		setstate hof_toi_2 invisible
 	}
 
 	trigger returned
 	{
-		setstate plaque_2_mcm default
-		setstate hof_toi_2 default
 	}
 
 	trigger captured
 	{
-		setstate plaque_2_mcm invisible
 		setstate plaque_2_bed default
 	}
 }
@@ -2125,19 +2217,14 @@ plaque_3
 
 	trigger stolen
 	{
-		setstate plaque_3_mcm invisible
-		setstate hof_toi_3 invisible
 	}
 
 	trigger returned
 	{
-		setstate plaque_3_mcm default
-		setstate hof_toi_3 default
 	}
 
 	trigger captured
 	{
-		setstate plaque_3_mcm invisible
 		setstate plaque_3_bed default
 	}
 }
@@ -2195,6 +2282,8 @@ truck
 	trigger loaded_3
 	{
 		setstate truck_load invisible
+		setstate hof_toi invisible
+		setstate hof_mcm invisible
 		wm_announce "All plaques are on the Truck! Escort it to the tunnel in the southeast."
 	}
 

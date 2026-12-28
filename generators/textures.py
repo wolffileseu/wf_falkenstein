@@ -1003,12 +1003,40 @@ def vault_locks():
     d = ImageDraw.Draw(im)
     d.rectangle((8, 8, 1015, 503), outline=(120, 126, 134), width=6)
     text(d, (512, 80), "TAPE VAULT - 2 LOCKS", 84, (240, 196, 40))
-    for y, a, b in ((256, "1  CONTROL ROOM", "1st floor - capture the flag"), (411, "2  POWER DISTRIBUTION", "server hall - dynamite")):
+    for y, a, b in ((256, "1  KEY CARD", "from the office, 1st floor"), (411, "2  POWER DISTRIBUTION", "server hall - dynamite")):
         d.rectangle((26, y - 66, 716, y + 66), fill=(38, 43, 49))
         text(d, (44, y - 24), a, 58, (236, 238, 240), "lm")
         text(d, (44, y + 32), b, 42, (170, 178, 186), "lm")
         d.rectangle((732, y - 64, 996, y + 64), fill=(150, 18, 14))
         text(d, (864, y), "LOCKED", 62, (255, 224, 216))
+    return np.asarray(im, float) / 255
+
+
+@tex
+def key_board():
+    """Sheet above the cabinet with the key card."""
+    im = Image.new("RGB", (512, 256), (196, 193, 182))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 511, 74), fill=(40, 47, 56))
+    text(d, (256, 38), "KEY CARD - TAPE VAULT", 40, (244, 236, 224))
+    text(d, (256, 122), "Basement -1, reader beside the door", 26, (40, 42, 46))
+    text(d, (256, 164), "Sign out before you take it!", 26, (40, 42, 46))
+    text(d, (256, 212), "Last user: Dennis, 2003", 28, (38, 50, 92))
+    return np.asarray(im, float) / 255
+
+
+@tex
+def card_slot():
+    """Card reader of the vault: slot, lamp, arrow."""
+    im = Image.new("RGB", (160, 256), (44, 47, 52))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((6, 6, 153, 249), 12, (58, 62, 68), (16, 17, 19), 5)
+    d.ellipse((66, 22, 94, 50), fill=(206, 34, 22), outline=(16, 17, 19), width=3)
+    text(d, (80, 78), "KEY CARD", 26, (232, 226, 210))
+    d.polygon([(80, 128), (54, 98), (106, 98)], fill=(240, 196, 40))
+    d.rectangle((26, 140, 134, 158), fill=(6, 6, 7), outline=(120, 124, 130), width=3)
+    for k in range(12):
+        d.rounded_rectangle((34 + 32 * (k % 3), 174 + 17 * (k // 3), 60 + 32 * (k % 3), 187 + 17 * (k // 3)), 3, (150, 152, 150))
     return np.asarray(im, float) / 255
 
 

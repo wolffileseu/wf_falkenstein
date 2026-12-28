@@ -5,6 +5,7 @@ import math
 import re
 from pathlib import Path
 
+import sewer
 import storm
 
 
@@ -15,8 +16,8 @@ REL = "sound/wf_falkenstein/ambience/"
 OUT_REL = "sound/wf_falkenstein/outside/"
 # model pattern -> loop, volume (127 = as recorded), range (fades evenly, silent at 1.06 x range), one speaker stands for all machines within this distance, targetname
 RULES = [
-    (r"rack_slim_(servers|servers2|door|glass)", "rack_fans_01_loop", 70, 230, 190, None),
-    (r"rack_slim_(rear|rear2)", "rack_fans_02_loop", 80, 230, 190, None),
+    (r"rack_slim_(servers|servers2|door|glass)", "rack_fans_01_loop", 70, 240, 225, None),
+    (r"rack_slim_(rear|rear2)", "rack_fans_02_loop", 80, 240, 225, None),
     (r"rack_slim_storage", "server_hdd_fans_loop", 60, 170, 260, None),
     (r"rack_slim_network", "server_hall_loop", 50, 170, 320, None),
     (r"rack_slim_tapes", "server_room_real_loop", 90, 200, 220, None),
@@ -79,6 +80,10 @@ def outside():
     place(OUT_REL + "datacenter_exterior_loop", 255, 700, 900, 380, 700)
     place(OUT_REL + "forest_approach_loop", 255, 1100, 1000, 900, 2000)
     place(OUT_REL + "forest_dark_loop", 220, 1300, 1100, 2000, 1e9, 260)
+    for y in range(sewer.Y0 + 200, sewer.Y1, 560):
+        out.append((OUT_REL + "brook_loop", (float(sewer.middle(y)), y, float(sewer.bed(y)) + 40), 190, 520, None))
+    for x, y in ((-1700, 64), (-1504, -60), (-1330, -264)):   # the gutter; the last one is the drain
+        out.append((OUT_REL + "brook_loop", (x, y, sewer.F + 20), 110 if y > -200 else 170, 300, None))
     for x in (x0 + 240, x0 + 704, x1 - 240):              # on the roof, out of reach for the top floor
         for y in range(y0 + 250, y1, 516):
             out.append(("sound/world/rain_hard", (x, y, L.Z[3] + 200), 255, 330, None))

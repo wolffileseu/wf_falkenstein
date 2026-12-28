@@ -16,9 +16,11 @@ ap.add_argument("--extra", default="")
 ap.add_argument("--fov", default="100")
 ap.add_argument("--size", default="1280x720")
 ap.add_argument("--jobs", type=int, default=3)
+ap.add_argument("--cams", help="another file with a list of cameras")
 ap.add_argument("--2d", dest="hud", action="store_true")
 a = ap.parse_args()
-cams = [c for c in json.loads((ROOT / "tools" / "cameras.json").read_text())[a.map] if re.search(a.only, c["name"])]
+allcams = json.loads(open(a.cams).read()) if a.cams else json.loads((ROOT / "tools" / "cameras.json").read_text())[a.map]
+cams = [c for c in allcams if re.search(a.only, c["name"])]
 stage_assets()
 w, h = a.size.split("x")
 out = BUILD / "screenshots" / a.out

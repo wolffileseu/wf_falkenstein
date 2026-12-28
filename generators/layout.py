@@ -23,7 +23,7 @@ STRIP = 384                               # floodlit safety strip (blue area)
 STRIP_WATER = False                       # reserved: turn the strip into a moat
 GATE = (-160, 160)                         # x range in the south fence
 BREACH_N = (192, 320)                     # x range, rear fence segment
-BREACH_W = (0, 128)                      # y range, west culvert
+BREACH_W = (0, 128)                      # y range of the outfall in front of the west fence (sewer.py); the fence itself is closed
 TOWER = (1072, 1664)                      # centre, rear corner
 OUTPOST_NW = (-1536, 1808)
 OUTPOST_SE = (1152, -864)
@@ -64,7 +64,7 @@ ROADS = {
     "link": [(790.6, 1262.4), (791.5, 1285.3), (795.3, 1324.8), (802.2, 1365.2), (812.4, 1408.0), (826.8, 1445.7), (846.2, 1470.4), (868.2, 1488.9)],
 }
 # trodden paths through the grass from the nearest road to the two quiet ways in, outer ends
-PATHS = {"turnstile": (256, 2070), "culvert": (-1880, 64)}
+PATHS = {"turnstile": (256, 2070), "culvert": (-2010, 64)}
 PATH_HALF = 62
 ROAD_HALF = 136          # carriageway half width
 VERGE = 120              # green verge next to it

@@ -2,6 +2,8 @@
 
 Map by **wahke** for [Wolffiles.eu](https://wolffiles.eu). Sketches and terrain data by the map author.
 
+Brook sound (`outside/brook_loop.wav`), rubber duck and the sewer are own work; the sewer concrete is made from CC0 photographs by Poly Haven.
+
 ## Third-party assets
 
 | Asset | Author | Original file | Source | Terms |

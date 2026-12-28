@@ -13,9 +13,9 @@ A datacenter in the hills, at night, in the rain. The Allies raid the compound t
 
 ## Objectives (Allies)
 
-1. Get into the compound: blow up the main gate or the rear turnstile, or clear the drainage culvert.
+1. Get into the compound: blow up the main gate or the rear turnstile. A second way starts at the brook in the west: cut open the drainage culvert and follow the sewer to the power distribution.
 2. Open the mantrap at the entrance and take the Control Room.
-3. Destroy the Power Distribution. Control Room and power together unlock the Tape Vault.
+3. The Tape Vault has two locks: bring the Key Card from the office on the first floor to its door, and destroy the Power Distribution.
 4. Steal the Master Tapes, bring them to the Uplink Terminal on the roof and hold it until the transmission is complete.
 5. Load the plaques of the Hall of Fame into the truck and escort it out of the valley.
 

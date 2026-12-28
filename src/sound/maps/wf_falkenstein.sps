@@ -2,200 +2,110 @@ speakerScript
 {
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
+		origin -424.00 1024.00 -80.00
+		looped "on"
+		broadcast "no"
+		volume 70
+		range 240
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
 		origin -725.00 61.05 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -161.00 125.05 -76.00
+		origin -672.00 1410.95 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -421.05 1088.00 -76.00
+		origin -141.00 788.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -483.00 716.00 -76.00
+		origin -193.00 125.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -640.00 1408.00 -80.00
+		origin -482.95 588.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -964.00 -210.95 -76.00
+		origin -946.95 1136.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -380.00 -194.95 -76.00
+		origin -412.00 -194.95 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -141.05 596.00 -76.00
+		origin -857.00 -317.05 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -35.00 922.00 -76.00
+		origin -1052.00 237.05 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -946.95 1232.00 -76.00
+		origin -500.00 237.05 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -988.00 237.00 -76.00
+		origin -34.95 419.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -452.00 237.05 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -946.95 880.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -661.00 -317.05 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -32.00 -160.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -919.00 1517.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -480.00 460.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -1189.05 216.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -704.00 392.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -35.00 387.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -1101.00 1044.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -589.00 888.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
@@ -204,187 +114,160 @@ speakerScript
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -483.00 1292.00 -76.00
+		origin -937.00 496.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -364.00 61.05 -76.00
+		origin -32.00 1050.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -196.00 1067.00 -76.00
+		origin -946.95 848.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin 70.00 10.95 -76.00
+		origin -1104.00 -59.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -1033.00 496.00 -80.00
+		origin -589.00 792.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -536.00 -48.00 -80.00
+		origin -217.00 -317.05 -76.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin 12.00 726.00 -80.00
+		origin 38.00 8.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 70
-		range 230
+		range 240
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
+		origin -589.05 1200.00 -76.00
+		looped "on"
+		broadcast "no"
+		volume 70
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1024.00 394.98 -76.00
+		origin -424.00 480.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -421.02 384.00 -76.00
+		origin -1001.00 493.02 -76.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -314.98 823.00 -76.00
+		origin -314.98 887.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1104.00 -64.00 -80.00
+		origin 12.00 502.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -736.00 394.98 -76.00
+		origin -1104.00 37.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin 14.98 470.00 -76.00
+		origin 14.98 950.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin 12.00 822.00 -80.00
+		origin -672.00 392.00 -80.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -368.00 130.98 -76.00
+		origin -314.98 151.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin 14.98 1046.00 -76.00
+		origin -1189.02 280.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 80
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -312.00 599.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 80
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -312.00 1047.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 80
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1192.00 248.00 -80.00
-		looped "on"
-		broadcast "no"
-		volume 80
-		range 230
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -946.98 647.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 80
-		range 230
+		range 240
 	}
 
 	speakerDef {
@@ -398,7 +281,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -589.10 1328.00 -76.00
+		origin -367.00 1173.10 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -407,7 +290,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -836.00 -210.90 -76.00
+		origin -141.10 916.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -416,7 +299,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -141.10 1012.00 -76.00
+		origin -768.00 1410.90 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -425,16 +308,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -1101.10 1236.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 60
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -482.90 972.00 -76.00
+		origin -932.00 -210.90 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -452,7 +326,34 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -946.90 848.00 -76.00
+		origin -1101.10 1236.00 -76.00
+		looped "on"
+		broadcast "no"
+		volume 60
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
+		origin -482.90 812.00 -76.00
+		looped "on"
+		broadcast "no"
+		volume 60
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
+		origin -313.00 -317.10 -76.00
+		looped "on"
+		broadcast "no"
+		volume 60
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
+		origin -34.90 323.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -470,15 +371,6 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -823.00 1517.10 -76.00
-		looped "on"
-		broadcast "no"
-		volume 60
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
 		origin -981.00 61.10 -76.00
 		looped "on"
 		broadcast "no"
@@ -488,7 +380,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -277.00 -317.10 -76.00
+		origin -946.90 752.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -497,16 +389,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -34.90 355.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 60
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/server_hdd_fans_loop.wav"
-		origin -589.10 516.00 -76.00
+		origin -405.10 1432.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 60
@@ -515,7 +398,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -504.00 -45.25 -76.00
+		origin -600.00 -45.25 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -524,7 +407,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -482.75 1260.00 -76.00
+		origin -589.25 1296.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -533,7 +416,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -589.25 696.00 -76.00
+		origin -946.75 1040.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -542,7 +425,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -946.75 1136.00 -76.00
+		origin -482.75 684.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -551,7 +434,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -141.25 365.00 -76.00
+		origin -141.25 190.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -578,7 +461,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -1101.25 -256.00 -76.00
+		origin -141.25 628.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -587,16 +470,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -29.25 -128.00 -76.00
-		looped "on"
-		broadcast "no"
-		volume 50
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/server_hall_loop.wav"
-		origin -141.25 724.00 -76.00
+		origin -141.25 1044.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 50
@@ -623,7 +497,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -335.00 1173.30 -76.00
+		origin -405.30 1272.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -632,7 +506,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -68.00 -45.30 -76.00
+		origin -324.00 -45.30 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -641,7 +515,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -341.00 -317.30 -76.00
+		origin -34.70 570.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -650,7 +524,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -34.70 826.00 -76.00
+		origin -1101.30 1108.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -659,7 +533,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -1101.30 948.00 -76.00
+		origin -887.00 1517.30 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -668,7 +542,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -1045.00 1517.30 -76.00
+		origin -482.70 748.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -677,7 +551,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -589.30 920.00 -76.00
+		origin -34.70 195.00 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -695,7 +569,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -1077.00 -317.30 -76.00
+		origin -601.00 -317.30 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -704,7 +578,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin 29.00 -317.30 -76.00
+		origin -1017.00 -317.30 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -713,7 +587,25 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
-		origin -34.70 291.00 -76.00
+		origin -640.00 1410.70 -76.00
+		looped "on"
+		broadcast "no"
+		volume 90
+		range 200
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
+		origin -589.30 1104.00 -76.00
+		looped "on"
+		broadcast "no"
+		volume 90
+		range 200
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/server_room_real_loop.wav"
+		origin -260.00 1066.70 -76.00
 		looped "on"
 		broadcast "no"
 		volume 90
@@ -1129,6 +1021,15 @@ speakerScript
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
 		origin -1176.00 1585.00 129.00
+		looped "on"
+		broadcast "no"
+		volume 45
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
+		origin -1678.00 -112.00 -93.00
 		looped "on"
 		broadcast "no"
 		volume 45
@@ -2105,6 +2006,96 @@ speakerScript
 		broadcast "no"
 		volume 220
 		range 1300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2025.42 -1208.00 -108.01
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2030.67 -648.00 -102.44
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2017.16 -88.00 -96.88
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -1991.95 472.00 -83.46
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2008.49 1032.00 -63.06
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2032.40 1592.00 -43.46
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -2031.02 2152.00 -27.97
+		looped "on"
+		broadcast "no"
+		volume 190
+		range 520
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -1700.00 64.00 -100.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -1504.00 -60.00 -100.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 300
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/outside/brook_loop.wav"
+		origin -1330.00 -264.00 -100.00
+		looped "on"
+		broadcast "no"
+		volume 170
+		range 300
 	}
 
 	speakerDef {

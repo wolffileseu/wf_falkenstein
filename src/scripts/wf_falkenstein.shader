@@ -239,6 +239,31 @@ textures/wf_falkenstein/floor_carpet
 	}
 }
 
+textures/wf_falkenstein/int_wall_fine
+{
+	qer_editorimage textures/wf_falkenstein/int_wall.tga
+	q3map_lightmapSampleSize 4
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/int_wall_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_rim
+{
+	qer_editorimage textures/wf_falkenstein/sewer_ceil.tga
+	surfaceparm nolightmap
+	{
+		map textures/wf_falkenstein/sewer_ceil.tga
+		rgbGen const ( 0.66 0.60 0.50 )
+	}
+}
+
 textures/wf_falkenstein/roof_felt
 {
 	qer_editorimage textures/wf_falkenstein/roof_felt.tga
@@ -734,6 +759,237 @@ textures/wf_falkenstein/wood_plank
 	}
 }
 
+textures/wf_falkenstein/sewer_rust
+{
+	qer_editorimage textures/wf_falkenstein/sewer_rust.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_rust.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_vault
+{
+	qer_editorimage textures/wf_falkenstein/sewer_wall.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_wall.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_wall
+{
+	qer_editorimage textures/wf_falkenstein/sewer_wall.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_wall.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_floor
+{
+	qer_editorimage textures/wf_falkenstein/sewer_floor.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_floor.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_ceil
+{
+	qer_editorimage textures/wf_falkenstein/sewer_ceil.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sewer_ceil.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/black
+{
+	qer_editorimage textures/wf_falkenstein/black.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/black.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/water
+{
+	qer_editorimage textures/wf_falkenstein/water.tga
+	qer_trans 0.6
+	cull disable
+	surfaceparm water
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	q3map_globaltexture
+	tesssize 256
+	{
+		map textures/wf_falkenstein/water.tga
+		blendFunc blend
+		rgbGen identity
+		tcMod scale 0.6 0.6
+		tcMod scroll 0.01 -0.07
+	}
+	{
+		map textures/wf_falkenstein/water.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.22 0.22 0.22 )
+		tcMod scale 1.1 0.9
+		tcMod scroll -0.02 -0.11
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sewer_water
+{
+	qer_editorimage textures/wf_falkenstein/water.tga
+	qer_trans 0.6
+	cull disable
+	surfaceparm nonsolid
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/water.tga
+		blendFunc blend
+		rgbGen identity
+		tcMod scale 0.6 0.6
+		tcMod scroll 0.0 -0.12
+	}
+	{
+		map textures/wf_falkenstein/water.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.22 0.22 0.22 )
+		tcMod scale 1.1 0.9
+		tcMod scroll -0.02 -0.11
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/txt_wolfsgrund
+{
+	qer_editorimage textures/wf_falkenstein/txt_wolfsgrund.tga
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/txt_wolfsgrund.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+		depthFunc equal
+	}
+}
+
+textures/wf_falkenstein/txt_hall
+{
+	qer_editorimage textures/wf_falkenstein/txt_hall.tga
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/txt_hall.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+		depthFunc equal
+	}
+}
+
+textures/wf_falkenstein/txt_brook
+{
+	qer_editorimage textures/wf_falkenstein/txt_brook.tga
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/txt_brook.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+		depthFunc equal
+	}
+}
+
+textures/wf_falkenstein/txt_nook
+{
+	qer_editorimage textures/wf_falkenstein/txt_nook.tga
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/txt_nook.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen identity
+	}
+	{
+		map $lightmap
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+		depthFunc equal
+	}
+}
+
 textures/wf_falkenstein/wood_soft
 {
 	qer_editorimage textures/wf_falkenstein/wood_plank.tga
@@ -1122,6 +1378,28 @@ textures/wf_falkenstein/vault_locks
 	surfaceparm nomarks
 	{
 		map textures/wf_falkenstein/vault_locks.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/key_board
+{
+	qer_editorimage textures/wf_falkenstein/key_board.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/key_board.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/card_slot
+{
+	qer_editorimage textures/wf_falkenstein/card_slot.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/card_slot.tga
 		rgbGen identity
 	}
 }
@@ -2824,6 +3102,28 @@ models/mapobjects/wf_falkenstein/retro_pc
 	{
 		map models/mapobjects/wf_falkenstein/retro_pc.tga
 		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/rubber_duck
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/rubber_duck.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/rubber_duck.tga
+		rgbGen lightingDiffuse
+	}
+}
+
+models/mapobjects/wf_falkenstein/keycard
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/keycard.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/keycard.tga
+		rgbGen lightingDiffuse
 	}
 }
 

@@ -1,5 +1,6 @@
 """Main building, all levels. Built in local coordinates, then moved to (BX, BY)."""
 import layout as L
+import sewer
 from geom import flight, offset, slab, subtract, wall
 from mapfmt import CAULK, Tex, box, hull, prism
 from mats import *
@@ -32,6 +33,7 @@ def shell():
     south = [win("x", 0, 317, 474, 2), win("x", 0, 1104, 1275, 2),             # sketch 05
              win("x", 0, 1040, 1232, 1)]                                       # sketch 02
     west = [(1000, 1096, Z[1], Z[1] + D)]                                      # fire exit on +1
+    west_basement = [(*sewer.DOOR, Z[-1], sewer.CEILING)]                      # from the sewer
     south_basement = [(64, 192, Z[-2], Z[-2] + 128)]                           # service tunnel
 
     def side(axis, at, u0, u1, ops, out_key, in_key, below=()):
@@ -42,7 +44,7 @@ def shell():
         res += wall(axis, at, O, u0, u1, Z[0] - 16, Z[3] - 16, {out_key: SIDING, in_key: WALL, "*": EXT_TRIM}, ops)
         res += wall(axis, at, O, u0, u1, Z[3] - 16, hi, {out_key: EXT_TRIM, in_key: EXT_TRIM, "t": EXT_TRIM, "*": EXT_TRIM})
         return res
-    out += side("y", 0, 0, H, west, "w", "e")
+    out += side("y", 0, 0, H, west, "w", "e", west_basement)
     out += side("y", W - O, 0, H, east, "e", "w")
     out += side("x", 0, O, W - O, south, "s", "n", south_basement)
     out += side("x", H - O, O, W - O, [], "n", "s")
@@ -79,6 +81,18 @@ def corner_stairs(z_from, levels):
                 out.append(box(xa, iy[0], zt2 - 24, xa + 16, iy[1], zt2, {"t": STEP, "*": CONC}, True))
             ya, yb = (Y1 - 216, Y1) if not south else (Y0, Y0 + 216)
             out.append(box(X0, ya, z + 92, 128, yb, z + 108, {"t": STEP, "*": CONC}, True))
+            if k == 0:                       # lining: the light of the camps below must not bleed into the wall above the landing
+                top, wy, fine = z + 92 + L.FH, (Y1 - 1, Y1) if not south else (Y0, Y0 + 1), T("int_wall_fine")       # small luxels: nothing seeps in from below
+                out.append(box(X0, ya, z + 108, X0 + 1, yb, top, {"*": fine}, True))
+                out.append(box(X0 + 1, wy[0], z + 108, 128, wy[1], top, {"*": fine}, True))
+                for i in range(n):           # and beside the steps in front of it
+                    x1 = 272 - i * 16
+                    zb, zt, face = z + (i + 1) * 12, z + (i + 1) * 12 + L.FH - 24, wy[0] if not south else wy[1]     # up to the next flight
+                    back = wy[1] if not south else wy[0]
+                    if i:
+                        out.append(box(x1 - 16, wy[0], zb, x1, wy[1], min(zt, z + L.FH - 16), {"*": fine}, True))
+                    else:                    # runs out without an edge
+                        out.append(hull([(x, y, h) for x, y in ((x1 - 16, face), (x1 - 16, back), (x1, back)) for h in (zb, z + L.FH - 16)], fine, True))
             # divider between the lanes
             dy = (Y1 - 112, Y1 - 104) if not south else (Y0 + 104, Y0 + 112)
             out.append(box(128, dy[0], z, 272, dy[1], z + 216 + (40 if k == levels - 1 else 0),
@@ -163,6 +177,8 @@ def level_p1():
     # NOC takes the whole north half (sketch: not drawn, build brief allows +1)
     w("x", BY1, 480, X1, [(1100, 1228), (560, 656)])
     w("y", 464, BY1, Y1, [(1400, 1528), (1840, 1936)])
+    yy, d = BY1 + I, FRAME                       # cable duct in the corners and below the ceiling, where light of the offices seeps in
+    o += [box(X1 - 5, yy, z, X1, yy + 5, t, d, True), box(480, yy, z, 485, yy + 5, t, d, True), box(485, yy, t - 5, X1 - 5, yy + 4, t, d, True)]
     w("x", BY0 - I, 480, X1, [(1100, 1228)])
     w("y", 464, Y0, BY0, [(600, 696)])
     w("x", STAIR_N[1] - I, X0, 336)
@@ -253,7 +269,7 @@ def roof():
 RACKS = [
     ("nw_wall", 32, 1240, 176, 2016), ("n_wall", 176, 1936, 800, 2016),
     ("w3", 800, 656, 856, 2016), ("sw_wall", 32, 544, 88, 912), ("s_mid", 32, 480, 968, 544),
-    ("sw_block", 32, 32, 176, 480), ("s_wall", 176, 32, 1376, 96),
+    ("sw_block_s", 32, 32, 176, 88), ("sw_block_n", 32, 216, 176, 480), ("s_wall", 176, 32, 1376, 96),
     ("e_wall_n", 1304, 1592, 1376, 2016), ("e_wall_s", 1248, 368, 1376, 424), ("n_vault", 856, 1920, 1304, 2016),
     ("island_w", 296, 208, 592, 368), ("island_e", 832, 224, 1248, 368), ("island_e2", 1248, 320, 1376, 368),
 ]
@@ -269,9 +285,11 @@ GATE_A = (1096, 96, 1112, 208)                # by the stairs to -2
 HOT = (1292, 424, 1376, 1592)
 HOT_STAIR = 400                               # y of the first step on -2, 18 steps of 16
 HOT_HOLE = (1292, 456, 1376, 688)
+STAIR_DOWN = (1120, 96, 1376, 320)            # opening of the stairs to -2
 HOT_EXIT = (1496, 1576)
 GATE_B_H = 108                                # low enough to disappear completely in the lintel and the slab above
 GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
+GATE_C = (176, 248, 296, 264)                 # keeps those who come out of the sewer in the south aisle
 
 
 RACK_H = 92                    # the racks are 88 high (2.2 m), panels above
@@ -307,7 +325,7 @@ def room(x0, y0, x1, y1, z, t, inner, kind, ops=None, th=16):
                 if texs is None:
                     tx = {side: METAL if lo == z else BULK, inside: inner, "*": side_tex if lo == z else BULK}
                 else:
-                    tx = {"*": inner}
+                    tx = {"*": inner} if lo == z or side in "sn" else {"s": BULK, "n": BULK, "*": inner}      # its ends show between the panels outside
                 op = [(q, r, max(lo, e), min(hi, f)) for q, r, e, f in cuts if max(lo, e) < min(hi, f)]
                 if side in "we":
                     at = x0 + depth0 if side == "w" else x1 - depth1
@@ -320,7 +338,7 @@ def room(x0, y0, x1, y1, z, t, inner, kind, ops=None, th=16):
 
 def level_m1():
     z, t = Z[-1], Z[-1] + L.CLEAR
-    stair2 = (1120, 96, 1376, 320)
+    stair2 = STAIR_DOWN
     o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_R, "b": CEIL_C, "*": CONC}, [stair2, HOT_HOLE])
     for n, a, b, c, d in RACKS:
         if n == "s_mid":
@@ -328,6 +346,9 @@ def level_m1():
             o.append(box(GAP[0], b, z + 104, GAP[1], d, t, BULK))
         else:
             o += rack_block(a, b, c, d, z, t)
+    o.append(box(32, 88, sewer.CEILING, 176, 216, t, BULK))                    # above the way out of the sewer
+    for q in (("n", 88, 32, 176, "front"), ("s", 216, 32, 176, "rear")):
+        RACK_FACES.remove(q)                                                   # no racks in the passage
     # stair shaft from EG: dog-leg, arrives heading east (sketch 03 arrow)
     o += wall("x", 1016, 16, X0, 336, z, t, CONC) + wall("x", 1232, 8, X0, 256, z, t, CONC)
     n = L.STEPS // 2
@@ -356,7 +377,7 @@ def level_m1():
         y = HOT_STAIR + 16 * i
         o.append(box(HOT[0], y, Z[-2], HOT[2], y + 16, Z[-2] + 12 * (i + 1), {"t": STEP, "*": CONC}, True))
     # gate portals
-    for (a, b, c, d), h in ((GATE_A, D), (GATE_B, GATE_B_H)):
+    for (a, b, c, d), h in ((GATE_A, D), (GATE_B, GATE_B_H), (GATE_C, D)):
         o.append(box(a, b, z + h, c, d, t, HAZARD))
     o.append(box(GATE_A[0], GATE_A[3], z, GATE_A[2], 224, t, BULK))        # post between gate A and the racks
     # stairs to -2: east-bound flight, landing, return flight below the rack island

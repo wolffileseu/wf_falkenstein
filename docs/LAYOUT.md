@@ -13,7 +13,9 @@ Quelle der Wahrheit sind die Generatoren (`generators/layout.py`, `building.py`,
 | Zaun | x -1792..1408, y -1152..2048 |
 | Tor | Südzaun, x -160..160 |
 | Zaunsegment (Nebenweg) | Nordzaun, x 192..320 |
-| Durchlass (Nebenweg) | Westzaun, y 0..128 |
+| Bach | x um -2016, y -1408..2368, Sohle z -62..-150, fließt nach Süden Richtung Wolfsgrund |
+| Kanalisation (zweiter Weg) | Auslauf am Bach (-1936, 0..128), Boden z -120, zwei Knicke unter dem Hof, mündet in den Südgang auf -1 (`generators/sewer.py`) |
+| Gittertor C | Westgang auf -1, nur für die Achse; offen, sobald Schleuse oder Strom erledigt sind |
 | Wachturm | (1072, 1664), Plattform z 288 |
 | Außenposten | NW (-1536, 1808), SO (1152, -864) |
 | Nebengebäude | (-1280, -944)..(-512, -624), Treppe und Tunnel nach -2 |

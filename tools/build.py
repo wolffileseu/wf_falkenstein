@@ -32,7 +32,8 @@ mapfile = GAME / "maps" / f"{a.map}.map"
 base = [Q3MAP2, "-game", "et", "-fs_basepath", ETDIR, "-fs_homepath", STAGE, "-threads", "8"]
 stages = {
     "ents": ["-bsp", "-onlyents"],         # new entities into the finished BSP; only when no brush has changed
-    "bsp": ["-bsp", "-meta", "-samplesize", "16"] + (["-patchmeta"] if a.final else []),
+    # no -patchmeta: it lost part of the round sewer vault
+    "bsp": ["-bsp", "-meta", "-samplesize", "16"],
     "vis": ["-vis", "-saveprt"] + ([] if a.final or a.fullvis else ["-fast"]),
     "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
 }

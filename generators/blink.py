@@ -3,7 +3,7 @@ pattern over FRAMES pictures (shader: animMap); the lights are darkened in the b
 Usage: blink.py        (after blender/racks.py)"""
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, label
+from scipy.ndimage import binary_dilation, find_objects, label
 
 from mapfmt import ROOT
 
@@ -19,6 +19,10 @@ def frames(glow, out, seed):
     rng = np.random.default_rng(seed)
     on = np.ones((FRAMES, n + 1), np.float32)
     big = size > a.shape[0] * a.shape[1] / 6000
+    word, k = label(binary_dilation(a.max(2) > 40, np.ones((1, 5))))               # letters of a display belong together and stay on
+    wide = [s[1].stop - s[1].start > 16 for s in find_objects(word)]
+    for i, s in enumerate(find_objects(lab), 1):
+        big[i] |= wide[word[s][lab[s] == i][0] - 1]
     for i in range(1, n + 1):
         kind = 0 if big[i] else rng.choice(3, p=(0.3, 0.2, 0.5))
         if kind == 1:

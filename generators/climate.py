@@ -4,7 +4,8 @@ import lighting
 import props
 from dctech import model
 from layout import Z
-from mats import METAL_L
+from mapfmt import box
+from mats import METAL, METAL_L
 
 props.COVER["solar_row"] = (28, 72, 28)
 # (level, inner wall face, position along the wall, direction into the room): control room, canteen, break room, office, command post
@@ -20,6 +21,9 @@ def split(m, lv, wall, u):
     props.machine(m, "ac_outdoor", L.BX + outer[0], L.BY + outer[1], z + 76, yaw + 180)
     # one duct from the outdoor unit up to the wall opening behind the indoor unit
     model(m, "ac_duct", outer[0] + dx * 18, outer[1] + dy * 18, z + 70, yaw + 180, modelscale_vec=f"1 1 {96 / 64}")
+    ox, oy = {"e": (1, 0), "w": (-1, 0), "s": (0, -1)}[wall]            # hood where the pipes go through the wall
+    cx, cy = L.BX + outer[0] + dx * 18, L.BY + outer[1] + dy * 18
+    m.add(box(min(cx, cx + ox * 6) - 4 * abs(oy), min(cy, cy + oy * 6) - 4 * abs(ox), z + 162, max(cx, cx + ox * 6) + 4 * abs(oy), max(cy, cy + oy * 6) + 4 * abs(ox), z + 172, METAL_L, True))
 
 
 def build(m, terrain):
@@ -36,7 +40,8 @@ def build(m, terrain):
         px = x + side * 24
         for i in range(3):
             model(m, "roof_ac_pipes", px, y0 + 4 + 64 * i, z, 0)
-        m.add(props.lb(px - 12, y0 + 164, z, px + 12, y0 + 192, z + 26, METAL_L, True))
+        m.add([props.lb(px - 11, y0 + 165, z, px + 11, y0 + 191, z + 24, METAL, True), props.lb(px - 13, y0 + 163, z + 24, px + 13, y0 + 193, z + 26, METAL_L, True)]
+              + [props.lb(px - 12, y0 + 168, z + k, px + 12, y0 + 188, z + k + 1, METAL_L, True) for k in (6, 10, 14, 18)])                  # lid and louvres
     # ceiling cassettes of the same system in the cold aisles of the server halls, between the lamps; the offices have split units
     n = 0
     for a, b, c, d, _ in (q for q in lighting.AISLES if q[4] == "light_cold"):

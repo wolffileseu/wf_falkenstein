@@ -1,9 +1,12 @@
 """Spawns, objectives, doors and every other scripted entity."""
+import math
+
 import layout as L
+import sewer
 import md3
 import washroom
 import building
-from building import AXIS_ROOM, GATE_A, GATE_B, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
+from building import AXIS_ROOM, GATE_A, GATE_B, GATE_C, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
 from compound import TOWER_Z
 from geom import offset, wall
 from mapfmt import hull, CAULK, Tex, box, tex_size
@@ -76,59 +79,89 @@ def slide(m, name, brushes, yaw, axis_only=True, **k):
 
 
 def culvert(m):
-    """The Allied engineer cuts the grate out of the culvert in three steps and shores it with timber. He can
+    """The Allied engineer cuts the grate out of the outfall in three steps and shores it with timber. He can
     work from both sides. The shoring is not solid: the engine kills whoever stands inside a finished construction."""
-    b, x = L.BREACH_W, L.C[0]
-    wood, iron = T("wood_soft", 0.25), T("metal_soft", 0.25)
-    # frame that stays, and the bars in three groups; one body keeps everybody out until the last group is gone
-    m.add(box(x - 4, b[0], 0, x + 4, b[0] + 5, 112, METAL, True), box(x - 4, b[1] - 5, 0, x + 4, b[1], 112, METAL, True), box(x - 4, b[0] + 5, 107, x + 4, b[1] - 5, 112, METAL, True))
+    b, x, F, H = L.BREACH_W, sewer.MOUTH_X + 32, sewer.F, sewer.CEILING - sewer.F
+    wood, iron, mid = T("wood_soft", 0.25), T("metal_soft", 0.25), sum(L.BREACH_W) // 2
+    # the bars in three groups follow the vault; one body keeps everybody out until the last group is gone
     n = 9
     ys = [b[0] + 5 + round((b[1] - b[0] - 10) * (i + 1) / (n + 1)) for i in range(n)]
     for g in range(3):
         name = "culvert_grate" if g == 2 else f"culvert_bars_{g + 1}"
-        lo, hi = (b[0] + 5 if g == 0 else ys[3 * g] - 7), (b[1] - 5 if g == 2 else ys[3 * g + 2] + 5)
-        o = [box(x - 2, y - 2, 0, x + 2, y + 2, 107, iron) for y in ys[3 * g:3 * g + 3]]
-        o += [box(x - 3, lo, zz, x + 3, hi, zz + 5, iron) for zz in (12, 52, 92)]
+        o = [box(x - 2, y - 2, sewer.G, x + 2, y + 2, F + int(sewer.height(y - mid)) + 1, iron) for y in ys[3 * g:3 * g + 3]]
+        for zz in (12, 44, 76):
+            hw = 62 if zz < sewer.SPRING else int(math.sqrt(sewer.HW ** 2 - (zz + 5 - sewer.SPRING) ** 2))
+            lo, hi = (mid - hw if g == 0 else ys[3 * g] - 7), (mid + hw if g == 2 else ys[3 * g + 2] + 5)
+            lo, hi = max(lo, mid - hw), min(hi, mid + hw)
+            o.append(box(x - 3, lo, F + zz, x + 3, hi, F + zz + 5, iron))
         m.ent("func_static", o, targetname=name, scriptname=name)
-        # the cut bars lie on the grass beside the opening
+        # the cut bars lie in the shallow water beside the opening
         if g < 2:
-            px, py = x - 124, b[0] - 44 - 10 * g
-            cut = [box(px - 50 + 7 * q, py - 3 + 9 * (q % 2), 4 * g, px + 50 + 5 * q, py + 1 + 9 * (q % 2), 4 * g + 4, iron) for q in range(2)]
+            px, py, zc = x - 96, b[0] - 44 - 14 * g, round(float(sewer.bed(b[0] - 50))) + 9
+            cut = [box(px - 5 + 9 * (q % 2), py - 50 + 7 * q, zc + 3 * g, px - 1 + 9 * (q % 2), py + 40 + 5 * q, zc + 3 * g + 4, iron) for q in range(2)]
             m.ent("func_static", cut, targetname=f"culvert_cut_{g + 1}", scriptname=f"culvert_cut_{g + 1}")
-    m.ent("func_static", [box(x - 1, b[0], 0, x + 1, b[1], 112, CLIP)], targetname="culvert_grate", scriptname="culvert_grate")
+    m.ent("func_static", [box(x - 1, b[0], sewer.G, x + 1, b[1], F + H, CLIP)], targetname="culvert_grate", scriptname="culvert_grate")
 
-    def frame(xx, struts):
-        """Two posts on sole plates, head beam, wedges and angle irons."""
-        o = []
-        for y0, s in ((b[0], 1), (b[1], -1)):
-            y = lambda p, q: sorted((y0 + s * p, y0 + s * q))
-            p, q = y(0, 10)
-            o += [box(xx, p, 4, xx + 12, q, 98, wood)]
-            p, q = y(0, 16)
-            o += [box(xx - 4, p, 0, xx + 16, q, 4, wood)]
-            p, q = y(10, 12)
-            o += [box(xx + 1, p, 84, xx + 11, q, 98, iron)]
-            p, q = y(12, 24)
-            o += [box(xx + 1, p, 96, xx + 11, q, 98, iron)]
-            if struts:
-                o.append(hull([(xx + 3, y0 + s * u, zz) for u, zz in ((10, 62), (10, 72), (40, 98), (30, 98))] + [(xx + 9, y0 + s * u, zz) for u, zz in ((10, 62), (10, 72), (40, 98), (30, 98))], wood))
-        return o + [box(xx - 2, b[0], 98, xx + 14, b[1], 108, wood)]
+    # shoring like in a mine: steel arches on sole plates, timber lagging behind them
+    k = 12
+    arc = lambda rad: [(mid + rad * math.cos(math.pi * i / k), F + sewer.SPRING + rad * math.sin(math.pi * i / k)) for i in range(k + 1)]
 
-    one = lambda: frame(x - 84, True)
-    two = lambda: one() + frame(x + 72, True)
-    # boards under the roof tie the two frames together
-    three = two() + [box(x - 90, y, 108, x + 90, y + 14, 111, wood) for y in range(b[0] + 5, b[1] - 14, 21)]
+    def frame(xx):
+        o, p, q = [], arc(52), arc(58)
+        for i in range(k):
+            o.append(hull([(u, round(y), round(z)) for u in (xx, xx + 8) for y, z in (p[i], p[i + 1], q[i], q[i + 1])], iron))
+        for s in (-1, 1):
+            y0, y1 = sorted((mid + s * 52, mid + s * 58))
+            o += [box(xx, y0, F + 3, xx + 8, y1, F + sewer.SPRING, iron), box(xx - 4, y0 - 2, F, xx + 12, y1 + 2, F + 3, wood)]
+        return o
+
+    one = lambda: frame(x + 14)
+    two = lambda: one() + frame(x + 78)
+    p, q = arc(58), arc(61)
+    three = two() + [hull([(u, round(y), round(z)) for u in (x + 8, x + 94) for y, z in (p[i], p[i + 1], q[i], q[i + 1])], wood) for i in range(1, k - 1, 2)]
     m.ent("func_brushmodel", one(), targetname="culvert_stage_1")
     m.ent("func_brushmodel", two(), targetname="culvert_stage_2")
     m.ent("func_constructible", three, targetname="culvert_props", scriptname="culvert_props", spawnflags=10, constages="culvert_stage_1;culvert_stage_2;")
-    # timber on trestles outside, one layer less after every step, and the cutting gear
-    tx, ty = x - 150, b[1] + 62
-    m.add(*[box(tx + d - 3, ty - 22, 0, tx + d + 3, ty + 22, 12, WOOD, True) for d in (-34, 34)])
+    # the other end: a grate, whole at the start. The Allies blow it, bent bars remain; Axis engineers board it up, the Allies blast the boards away
+    gx, gy, rust = sewer.END - 28, sewer.YM, sewer.RUST
+    top = lambda v: F + 40 + math.sqrt(max(50 ** 2 - v * v, 0))
+    bar = lambda a, b, r=1: hull([(round(q[0]) + dx, round(q[1]) + dy, round(q[2]) + dz) for q in (a, b) for dx, dy, dz in
+                                    ((-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0), (0, 0, -r), (0, 0, r))], rust, True)
+    o = [bar((gx, gy + v, F), (gx, gy + v, top(v) + 4)) for v in range(-48, 49, 12)] + [bar((gx + 2, gy - 61, F + z), (gx + 2, gy + 61, F + z)) for z in (12, 44)]
+    o += [bar((gx + 2, gy - 48, F + 74), (gx + 2, gy + 48, F + 74)), box(gx - 3, gy - 5, F + 38, gx + 4, gy + 5, F + 51, METAL)]        # lock
+    m.ent("func_explosive", o, targetname="sewer_grate", scriptname="sewer_grate", spawnflags=4, type="metal", mass=120, dmg=5)
+    near = box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG)
+    toi(m, "sewer_grate_toi", "sewer_grate", near, "Sewer Grate", "the Sewer Grate",
+        "Keep the Allies from blowing up the grate at the end of the sewer.", "Blow up the Sewer Grate with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+    o = []
+    for v, bend, cut in ((-46, 0, 1), (-35, 3, .62), (35, -2, 1), (46, 0, 1)):                                     # beside the passage some bars still stand
+        h = top(v) + 4
+        o.append(bar((gx, gy + v, F), (gx + bend, gy + v, F + (h - F) * cut)))
+    for v, n, dx, dy in ((-24, 11, 5, -3), (-12, 8, -6, 2), (0, 12, 7, 3), (12, 7, 4, -4), (24, 13, -5, 5)):       # stumps, bent by the blow
+        o.append(bar((gx, gy + v, top(v) + 5), (gx + dx, gy + v + dy, max(top(v) - n, F + 80))))
+        o.append(box(gx - 1, gy + v - 1, F, gx + 1, gy + v + 1, F + 2 + n % 3, rust, True))
+    for z, e, g in ((12, 33, 31), (44, 31, 36), (74, 36, 31)):
+        o += [bar((gx, gy - 60, F + z), (gx + 2, gy - e, F + z + 1)), bar((gx, gy + 60, F + z), (gx - 3, gy + g, F + z - 2))]
+    lean = lambda x, t: (x, gy - 44 - 14 * t, F + 1 + 50 * t)                                                       # the piece that was torn out leans at the wall
+    o += [bar(lean(gx - 24 - 11 * k, .02 * k), lean(gx - 25 - 11 * k, 1 - .07 * k)) for k in range(5)] + [bar(lean(gx - 20, t), lean(gx - 72, t - .04)) for t in (.24, .74)]
+    m.ent("func_static", o, targetname="sewer_broken", scriptname="sewer_broken")
+    wood, o, px = T("wood_plank", 0.25), [], sewer.END - 22
+    for k, (z, h, l, r, tilt) in enumerate(((1, 12, 57, 59, 0), (14, 11, 60, 56, 1), (26, 13, 55, 60, -1), (41, 11, 60, 58, 2), (54, 12, 54, 56, -2), (68, 10, 47, 50, 1), (80, 9, 36, 33, 0))):
+        bx = px + k % 2
+        o.append(hull([(xx, gy + y, F + z + zz + t) for xx in (bx, bx + 2) for y, t in ((-l, 0), (r, tilt)) for zz in (0, h)], wood))
+    for v, d in ((-27, 3), (25, -2)):                                                                              # uprights on the side of the hall
+        o.append(hull([(xx, gy + v + dy + e, zz) for xx in (px + 3, px + 5) for dy in (-5, 5) for zz, e in ((F, 0), (F + 84, d))], wood))
+    m.ent("func_constructible", o, targetname="sewer_gate", scriptname="sewer_gate", spawnflags=4)
+    toi(m, "sewer_gate_toi", "sewer_gate", box(gx - 110, gy - 64, F, gx + 94, gy + 64, F + H, TRIG), "Sewer Barricade", "the Sewer Barricade",
+        "Engineers can board up the broken grate of the sewer.", "Blow up the Sewer Barricade with a satchel charge or dynamite.", 1, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+    # timber on trestles on the roof of the outfall, one layer less after every step
+    tx, ty, tz = x + 26, (b[0] + b[1]) // 2, 4
+    m.add(*[box(tx - 20, ty + d - 3, tz, tx + 20, ty + d + 3, tz + 12, WOOD, True) for d in (-34, 34)])
     for g in range(3):
-        o = [box(tx - 52 + 3 * ((g + k) % 3), ty - 20 + 14 * k, 12 + 9 * g, tx + 48 + 3 * ((g + k) % 3), ty - 9 + 14 * k, 20 + 9 * g, WOOD) for k in range(3)]
+        o = [box(tx - 18 + 13 * k, ty - 52 + 3 * ((g + k) % 3), tz + 12 + 9 * g, tx - 8 + 13 * k, ty + 48 + 3 * ((g + k) % 3), tz + 20 + 9 * g, WOOD) for k in range(3)]
         m.ent("func_static", o, targetname=f"culvert_wood_{3 - g}", scriptname=f"culvert_wood_{3 - g}")
-    toi(m, "culvert_toi", "culvert_props", box(x - 176, b[0] - 24, 0, x + 176, b[1] + 80, 96, TRIG), "Drainage Culvert", "the Drainage Culvert",
-        "The Allies can cut open the Drainage Culvert under the west fence.", "Cut open the Drainage Culvert under the west fence.", 2, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
+    toi(m, "culvert_toi", "culvert_props", box(x - 110, b[0] - 24, F - 24, x + 176, b[1] + 24, F + H, TRIG), "Drainage Culvert", "the Drainage Culvert",
+        "The Allies can cut open the Drainage Culvert at the brook. The sewer behind it ends next to the Power Distribution.", "Cut open the Drainage Culvert at the brook: the sewer leads to the Power Distribution.", 2, objflags=4, customimage="gfx/wf_falkenstein/cm_culvert")
 
 
 def perimeter(m):
@@ -137,6 +170,7 @@ def perimeter(m):
     leaf = []
     for a, b in ((g[0], 0), (0, g[1])):
         leaf += [box(a, y - 3, 6, b, y + 3, 200, {"n": T("gate", fit=(1, 1)), "s": T("gate", fit=(1, 1)), "*": METAL_L})]
+    m.add(box(g[0], y - 14, -8, g[1], y + 14, 1, CONC, True))                                # threshold, no grass under the leaves
     m.ent("func_explosive", leaf, targetname="main_gate", scriptname="main_gate", spawnflags=4, type="metal", mass=300, dmg=10)
     toi(m, "main_gate_toi", "main_gate", box(g[0] - 32, y - 96, 0, g[1] + 32, y + 96, 128, TRIG), "Main Gate", "the Main Gate",
         "Keep the Allies from dynamiting the Main Gate.", "Dynamite the Main Gate.", 17, objflags=1,
@@ -195,7 +229,7 @@ def doors(m):
         t = g if kind.startswith("glass") else s
         slide(m, name, [lb(x0, y0_, z0, x1, y1_, z1, {"e": t, "w": t, "*": METAL_L})], 90 if kind.endswith("n") else 270)
     # basement gates and the doors of the security centre
-    for name, r, yaw in (("gate_a", GATE_A, 270), ("gate_b", GATE_B, -1)):
+    for name, r, yaw in (("gate_a", GATE_A, 270), ("gate_b", GATE_B, -1), ("gate_c", GATE_C, 180)):
         horizontal = r[2] - r[0] > r[3] - r[1]
         c = (r[0], r[1] + 4, r[2], r[3] - 4) if horizontal else (r[0] + 4, r[1], r[2] - 4, r[3])
         t = Tex(P + "door_security", fit=(1, 1))
@@ -212,7 +246,7 @@ def doors(m):
     z = Z[-2]
     for name, a, yaw in (("base_door_1", (468, 440, 476, 536), 90), ("base_door_2", (640, 332, 736, 340), 0), ("base_door_3", (1000, 332, 1096, 340), 0)):
         slide(m, name, [lb(a[0], a[1], z, a[2], a[3], z + D, {"n": s, "s": s, "e": s, "w": s, "*": METAL_L})], yaw)
-    slide(m, "tunnel_door", [lb(64, 12, z, 192, 20, z + 128, {"n": s, "s": s, "*": METAL_L})], 0)
+    slide(m, "tunnel_door", [lb(64, 12, z, 192, 20, z + 128, {"n": s, "s": s, "*": METAL_L})], 0, _cs=1)           # closed, it holds back the red light of the tunnel
     v = Tex(P + "door_security", fit=(1, 1))
     slide(m, "vault_door", [lb(1040, VAULT[1] + 3, Z[-1], 1136, VAULT[1] + 13, Z[-1] + D, {"n": v, "s": v, "*": METAL_L})], 0,
           axis_only=False, key=-1, wait=-1, speed=40)
@@ -220,21 +254,41 @@ def doors(m):
 
 
 # what a player in front of the locked vault still has to do, switched by game_manager
-VAULT_HINTS = {"both": "The Tape Vault has two locks:\\n1. Capture the flag in the Control Room (1st floor)\\n2. Dynamite the Power Distribution (server hall)",
+VAULT_HINTS = {"both": "The Tape Vault has two locks:\\n1. Bring the Key Card from the office (1st floor)\\n2. Dynamite the Power Distribution (server hall)",
                "power": "Lock 1 is open. Still missing:\\nDynamite the Power Distribution (server hall)",
-               "noc": "Lock 2 is open. Still missing:\\nCapture the flag in the Control Room (1st floor)"}
+               "card": "Lock 2 is open. Still missing:\\nBring the Key Card from the office (1st floor)"}
 
 
 def vault_locks(m):
     """Board above the vault door with one lamp per lock, and a private hint for Allies standing in front of it."""
     y, z = VAULT[1], Z[-1] + D + 6
     m.add(lb(1032, y - 4, z, 1144, y, z + 56, {"s": T("vault_locks", fit=(1, 1)), "*": METAL}, True))
-    for name, q in (("noc", z + 21), ("power", z + 4)):
+    for name, q in (("card", z + 21), ("power", z + 4)):
         m.ent("func_static", [lb(1112, y - 5, q, 1141, y - 4, q + 14, {"s": T("lock_open", fit=(1, 1)), "*": METAL})], targetname=f"lock_{name}", scriptname=f"lock_{name}")
     for i, (name, text) in enumerate(VAULT_HINTS.items()):
         m.ent("trigger_multiple", [lb(1024, y - 72, Z[-1], 1152, y - 4, Z[-1] + 80, TRIG)], targetname=f"hint_{name}", scriptname=f"hint_{name}",
               target=f"hint_text_{name}", spawnflags=2, wait=6)
         m.ent("target_print", origin=at(1040 + 32 * i, y - 40, Z[-1] + 100), targetname=f"hint_text_{name}", message=text, spawnflags=4)
+
+
+CARD = (500, 140)                              # south office on +1, at the west wall
+
+
+def key_card(m):
+    """The card stands on a desk below its board; the reader hangs beside the vault door."""
+    import props                                 # needs this module itself
+    (x, y), z = CARD, Z[1]
+    props.put(m, "desk", 497, y, z, 0)
+    props.mdl(m, "bench_lamp", 491, y - 24, z + 30, 0)
+    m.add(lb(480, y - 32, z + 60, 482, y + 32, z + 92, {"e": T("key_board", fit=(1, 1)), "*": METAL}, True))
+    m.ent("light", origin=at(506, y - 14, z + 62), light=60, spawnflags=3, _color="1 0.92 0.78")
+    m.ent("team_CTF_redflag", origin=at(x, y, z + 31), angle=0, scriptname="keycard", message="the Key Card", count=1, model="models/mapobjects/wf_falkenstein/keycard.md3")
+    m.ent("misc_commandmap_marker", origin=at(x, y, z + 60), targetname="keycard_mcm", scriptname="keycard_mcm")
+    toi(m, "keycard_toi", "keycard_mcm", lb(481, y - 90, z, x + 140, y + 90, z + 100, TRIG), "Key Card", "the Key Card",
+        "Keep the Allies from stealing the Key Card.", "Steal the Key Card and take it to the reader at the Tape Vault.", 19, objflags=2, customimage="gfx/wf_falkenstein/cm_keycard")
+    y, z = VAULT[1], Z[-1]
+    m.add(lb(1152, y - 4, z + 36, 1172, y, z + 68, {"s": T("card_slot", fit=(1, 1)), "*": METAL}, True))
+    m.ent("trigger_flagonly_multiple", [lb(1030, y - 76, z + 2, 1190, y - 5, z + 80, TRIG)], targetname="card_slot", scriptname="card_slot", spawnflags=1)
 
 
 def rain_pipe(m):
@@ -253,9 +307,10 @@ def windows(m):
              (lambda u, v, za, zb, d0, d1, tex, det=True: lb(u, a + d0, za, v, a + d1, zb, tex, det))
         # white casing standing out of the cladding
         d0, d1 = (th, th + 3) if axis == "y" else (-3, 0)
+        ins = (lambda k: (-k, th - 4)) if axis == "y" else (lambda k: (4, th + k))       # reaches k into the room
         frame = [mk(u0 - 5, u1 + 5, z1, z1 + 5, d0, d1, FRAME), mk(u0 - 5, u1 + 5, z0 - 5, z0, d0, d1, FRAME),
                  mk(u0 - 5, u0, z0, z1, d0, d1, FRAME), mk(u1, u1 + 5, z0, z1, d0, d1, FRAME),
-                 mk(u0, u1, z0, z0 + 3, 4, th - 4, FRAME), mk(u0, u1, z1 - 3, z1, 4, th - 4, FRAME)]
+                 mk(u0, u1, z0, z0 + 3, *ins(2), FRAME), mk(u0, u1, z1 - 3, z1, *ins(1), FRAME)]           # window board and lining, no bare reveal in the room
         # panes with coloured panels between them; the machine-gun windows keep only the outer panels
         w, pw = u1 - u0, 14
         k = n - 1
@@ -264,9 +319,9 @@ def windows(m):
             a0 = round(u0 + i * (pane + pw))
             a1 = round(u0 + i * (pane + pw) + pane)
             if not mg or i == 0:
-                frame.append(mk(a0, a0 + 3, z0 + 3, z1 - 3, 8, th - 8, FRAME))
+                frame.append(mk(a0, a0 + 3, z0 + 3, z1 - 3, *(ins(0) if i == 0 else (8, th - 8)), FRAME))
             if not mg or i == n - 1:
-                frame.append(mk(a1 - 3, a1, z0 + 3, z1 - 3, 8, th - 8, FRAME))
+                frame.append(mk(a1 - 3, a1, z0 + 3, z1 - 3, *(ins(0) if i == n - 1 else (8, th - 8)), FRAME))
             if mg:
                 continue
             m.ent("func_explosive", [mk(a0 + 3, a1 - 3, z0 + 3, z1 - 3, 15, 17, t, False)], type="glass", health=10, mass=50)
@@ -306,7 +361,7 @@ def mg(m, x, y, floor, yaw, harc=50):
     The engine lifts the gun 24 above the entity origin and lets players use it
     only when it is less than 40 above their own origin (floor + 24)."""
     m.ent("misc_mg42", origin=(x, y, floor + 28), angle=yaw, harc=harc, varc=45, spawnflags=2)
-    m.add(box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 44, METAL, True))
+    m.add([box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 45, METAL, True), box(x - 1, y - 1, floor + 45, x + 1, y + 1, floor + 52, METAL, True)])      # pintle
 
 
 BODY = "common/clipweap_metal"
@@ -349,7 +404,7 @@ def inside(m):
     # cable ducts fill the corners next to the cabinet
     m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
-        "Protect the Power Distribution. It keeps the Tape Vault locked.", "Dynamite the Power Distribution to unlock the Tape Vault and both basement gates.", 17, objflags=1,
+        "Protect the Power Distribution. It keeps the Tape Vault locked.", "Dynamite the Power Distribution to unlock the Tape Vault and the basement gates.", 17, objflags=1,
         customalliesimage="gfx/wf_falkenstein/cm_power_blow", customaxisimage="gfx/wf_falkenstein/cm_power")
 
 
@@ -421,7 +476,7 @@ def cameras(m):
     cam(at(1330, 1960, Z[1] + 160), None, target="noc_wobj")
     cam((-420, -1600, 260), (0, -1152, 90), 1)
     cam(at(1350, 1200, Z[0] + 150), at(1064, 1050, Z[0] + 50), 2)
-    cam(at(1330, 1960, Z[1] + 160), at(930, 1500, Z[1] + 40), 3)
+    cam(at(800, 330, Z[1] + 130), at(CARD[0], CARD[1], Z[1] + 50), 3)
     cam(at(900, 1650, Z[-1] + 150), at(1080, 1850, Z[-1] + 40), 4)
     cam(at(1000, 1300, Z[3] + 220), at(704, 900, Z[3] + 60), 5)
     cam(at(712, 130, Z[-1] + 120), at(712, 330, Z[-1] + 40), 6)
@@ -438,6 +493,7 @@ def build(m, terrain):
     rain_pipe(m)
     windows(m)
     inside(m)
+    key_card(m)
     uplink(m)
     command_post(m)
     # cabinets: two at the rear wall of +2 as drawn, one group per spawn
@@ -460,19 +516,22 @@ def build(m, terrain):
 # --- access rules for tools/navcheck.py ------------------------------------------
 PERIM = ("main_gate", "rear_fence", "culvert_grate")
 MANTRAP = ("pipe_block", "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door")
-GATES = ("gate_a", "gate_b")
+GATES = ("gate_a", "gate_b", "gate_c")
 BASEDOORS = ("base_door_1", "base_door_2", "base_door_3", "hot_door")
 V = ("vault_door",)
 GO, NO = True, False
 _out = "gate (outside)"
 NAV_RULES = [
-    ("round start, allies", PERIM + MANTRAP + GATES + BASEDOORS + V, _out, {"yard entrance": NO, "culvert outside": GO, "rear outside": GO, "outbuilding": NO, "tower top": NO}),
+    ("round start, allies", ("sewer_grate",) + PERIM + MANTRAP + GATES + BASEDOORS + V, _out, {"yard entrance": NO, "culvert outside": GO, "rear outside": GO, "outbuilding": NO, "tower top": NO}),
     ("gate blown", PERIM[1:] + MANTRAP + GATES + BASEDOORS + V, _out,
      {"yard entrance": GO, "lobby": GO, "EG N1": GO, "EG S1": GO, "core": NO, "command post": NO, "+1 NOC": NO, "-1 stairs": NO, "-2 plant": NO, "roof": NO}),
     ("rear fence blown", (PERIM[0], PERIM[2]) + MANTRAP, _out, {"yard entrance": GO}),
-    ("culvert cleared", PERIM[:2] + MANTRAP, _out, {"yard entrance": GO}),
-    ("mantrap bypassed", PERIM[1:] + GATES + BASEDOORS + V, _out,
+    ("culvert cleared, grate shut", ("sewer_grate",) + PERIM[:2] + MANTRAP + GATES + BASEDOORS + V, _out, {"sewer": GO, "-1 Obj2": NO, "-1 gate A": NO}),
+    ("culvert cleared, boarded up", ("sewer_gate",) + PERIM[:2] + MANTRAP + GATES + BASEDOORS + V, _out, {"sewer": GO, "-1 Obj2": NO, "-1 gate A": NO}),
+    ("culvert cleared", PERIM[:2] + MANTRAP + GATES + BASEDOORS + V, _out, {"yard entrance": NO, "-1 Obj2": GO, "-1 gate A": GO, "-1 stairs": NO, "-2 spawn": NO, "-1 Obj1 vault": NO, "core": NO}),
+    ("culvert cleared, power gone", PERIM[:2] + MANTRAP + BASEDOORS + V, _out, {"-1 stairs": GO, "core": GO, "-1 Obj1 vault": NO}),
+    ("mantrap bypassed", PERIM[1:] + GATES[:2] + BASEDOORS + V, _out,
      {"core": GO, "command post": GO, "+1 NOC": GO, "-1 Obj2": GO, "roof": GO, "uplink": GO, "-2 plant": GO, "-2 battery room": GO, "-2 spawn": NO, "-1 hot aisle": NO, "-1 Obj1 vault": NO}),
-    ("vault open, gates closed", GATES + BASEDOORS, _out, {"-1 Obj1 vault": GO, "-2 spawn": NO}),
+    ("vault open, gates closed", GATES[:2] + BASEDOORS, _out, {"-1 Obj1 vault": GO, "-2 spawn": NO}),
     ("axis at round start", PERIM + V, "-2 spawn", {"yard entrance": GO, "+1 NOC": GO, "roof": GO, "uplink": GO, "-1 Obj2": GO, "-1 gate B": GO, "-1 hot aisle": GO, "tower top": GO, "-1 Obj1 vault": NO, _out: NO}),
 ]

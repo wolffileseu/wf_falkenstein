@@ -8,6 +8,8 @@ import sys
 
 from concurrent.futures import ProcessPoolExecutor
 
+from itertools import combinations
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -22,7 +24,7 @@ SPEED = 256          # sprinting is faster, this is the plain run speed
 X0, Y0 = L.C[0] - 400, L.C[1] - 400
 NX, NY = (L.C[2] + 400 - X0) // G, (L.C[3] + 400 - Y0) // G
 XS, YS = X0 + G / 2 + np.arange(NX) * G, Y0 + G / 2 + np.arange(NY) * G
-NONSOLID = ("common/areaportal", "common/ladder", "common/hint", "common/skip", "common/trigger", "common/origin", "wf_falkenstein/fog", "clipshot", "clipweap")
+NONSOLID = ("common/areaportal", "common/ladder", "common/hint", "common/skip", "common/trigger", "common/origin", "wf_falkenstein/fog", "wf_falkenstein/water", "wf_falkenstein/sewer_water", "wf_falkenstein/txt_", "nonsolid", "nodrawwater", "clipshot", "clipweap")
 
 
 def parse(path):
@@ -37,13 +39,27 @@ def parse(path):
         elif l.startswith("// brush"):
             brush = []
             cur[1].append(brush)
-        elif l.startswith("("):
+        elif l.startswith("patchDef2"):                # curved surfaces only cover solid brushes
+            cur[1].pop()
+            brush = None
+        elif l.startswith("(") and brush is not None:
             t = l.split()
             p = np.array([[float(q) for q in t[i:i + 3]] for i in (1, 6, 11)])
             n = np.cross(p[2] - p[0], p[1] - p[0])
             n = n / np.linalg.norm(n)
             brush.append((n, n @ p[0], t[15]))
     return ents
+
+
+def bounds(b):
+    """Box around a brush, from the corner points of its planes."""
+    ns, ds = np.array([f[0] for f in b]), np.array([f[1] for f in b])
+    c = np.array(list(combinations(range(len(b)), 3)))
+    m = ns[c]
+    ok = np.abs(np.linalg.det(m)) > 1e-6
+    p = np.linalg.solve(m[ok], ds[c][ok][..., None])[..., 0]
+    p = p[(p @ ns.T <= ds + .05).all(1)]
+    return (p.min(0), p.max(0)) if len(p) else None
 
 
 class Nav:
@@ -97,6 +113,13 @@ class Nav:
             if abs(n[1]) > 0.999:
                 if n[1] > 0: ey1 = d + 18
                 else: ey0 = -d - 18
+        z0, z1 = -1e9, 1e9
+        if -1e9 in (ex0, ey0) or 1e9 in (ex1, ey1):            # like the bevels of the compiler: a sharp corner does not reach past its box
+            q = bounds(b)
+            if q is not None:
+                ex0, ey0 = max(ex0, q[0][0] - 18), max(ey0, q[0][1] - 18)
+                ex1, ey1 = min(ex1, q[1][0] + 18), min(ey1, q[1][1] + 18)
+                z0, z1 = q[0][2], q[1][2]
         i0, i1 = max(0, int(np.searchsorted(XS, ex0 + .01))), min(NX, int(np.searchsorted(XS, ex1 - .01)))
         j0, j1 = max(0, int(np.searchsorted(YS, ey0 + .01))), min(NY, int(np.searchsorted(YS, ey1 - .01)))
         if i0 >= i1 or j0 >= j1:
@@ -111,6 +134,7 @@ class Nav:
                 zb = np.minimum(zb, r / n[2])
             else:
                 za = np.maximum(za, r / n[2])
+        za, zb = np.maximum(za, z0), np.minimum(zb, z1)
         ok &= zb > za + 1e-3
         for i, j in zip(*np.nonzero(ok)):
             lo[(i + i0) * NY + j + j0].append((za[i, j], zb[i, j]))
@@ -170,7 +194,7 @@ def b(x, y, lvl):
 
 
 PLACES = {
-    "gate (outside)": (0, -1300, 0), "yard entrance": (400, 650, 0), "culvert outside": (-1960, 64, 0), "rear outside": (256, 2200, 0),
+    "gate (outside)": (0, -1300, 0), "yard entrance": (400, 650, 0), "culvert outside": (-2110, 64, -118), "sewer": (-1650, 40, -120), "rear outside": (256, 2200, 0),
     "tower top": (L.TOWER[0] + 30, L.TOWER[1], 288), "outpost NW": (*L.OUTPOST_NW, 4), "outpost SE": (*L.OUTPOST_SE, 4), "outbuilding": (-700, -700, 0),
     "lobby": b(1200, 1050, 0), "core": b(680, 1050, 0), "rear hall": b(450, 1050, 0),
     "EG N1": b(1200, 1600, 0), "EG N2": b(960, 1600, 0), "EG N3": b(810, 1600, 0), "EG N4": b(610, 1600, 0), "EG corner N": b(420, 1660, 0), "EG rear N": b(200, 1390, 0),

@@ -17,6 +17,7 @@ import subprocess
 import time
 import zipfile
 
+import consolerun
 from common import *
 
 PORT = 27941
@@ -37,7 +38,7 @@ def tie(process):
     return job                                           # closed with the process that holds it
 
 
-def private_bots(port, packed=False):
+def private_bots(port, packed=False, other=None):
     """Bundled Omni-Bot without the foreign maps, plus our own files."""
     src, dst = ETDIR / "legacy" / "omni-bot", BOTS / f"omni-bot_{port}"
     for d in ("global_scripts", "et/scripts"):
@@ -52,7 +53,7 @@ def private_bots(port, packed=False):
             z.extractall(dst.parent / f"unzipped_{port}")
         own = dst.parent / f"unzipped_{port}" / "omni-bot"
     else:
-        own = ROOT / "src" / "omni-bot"
+        own = Path(other) if other else ROOT / "src" / "omni-bot"
     for f in own.rglob("*.*"):
         shutil.copy2(f, dst / f.relative_to(own))
     return dst
@@ -123,13 +124,15 @@ def main():
     ap.add_argument("--stage", action="store_true")
     ap.add_argument("--pk3")
     ap.add_argument("--zip", action="store_true")
+    ap.add_argument("--from", dest="other", help="folder with other bot files, for comparisons with an older version")
     ap.add_argument("--fill", action="store_true")
     ap.add_argument("--net", action="store_true")
     ap.add_argument("--exec", default="", help="further console commands, separated by ;")
     ap.add_argument("--trace", action="store_true", help="log all bot positions and list where they got stuck")
     ap.add_argument("--port", type=int, default=PORT)
+    ap.add_argument("--debug", action="store_true", help="run under tools/crashtrace.py; a crash is written to build/logs/crash_<port>.txt")
     a = ap.parse_args()
-    bots = private_bots(a.port, a.zip)
+    bots = private_bots(a.port, a.zip, a.other)
     if a.net:
         return 0
     if a.trace:
@@ -148,25 +151,30 @@ def main():
            "+set", "g_userTimeLimit", a.minutes, "+devmap", MAPNAME, "+exec", "bottest.cfg"]
     LOGS.mkdir(parents=True, exist_ok=True)
     log = LOGS / f"bottest_{a.port}.log"
+    if a.debug:
+        report = LOGS / f"crash_{a.port}.txt"
+        report.unlink(missing_ok=True)
+        cmd = [sys.executable, ROOT / "tools" / "crashtrace.py", report, *cmd]
     for attempt in range(8):
-        with open(log, "w", encoding="utf-8", errors="replace") as fh:
-            p = subprocess.Popen([str(c) for c in cmd], stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=ETDIR)
-            job = tie(p)  # noqa: F841
-            t0, text = time.time(), ""
-            try:
-                while time.time() - t0 < a.limit and p.poll() is None:
-                    time.sleep(2)
-                    text = log.read_text("utf-8", "replace")
-                    if re.search(r"truck escaped|Timelimit hit|Exit: ", text, re.M):
-                        time.sleep(1)
-                        break
-            finally:
-                if p.poll() is None:
-                    p.kill()
-                p.wait()
+        log.write_text("")
+        p = consolerun.start(log, cmd, ETDIR)
+        job = tie(p)
+        t0, text = time.time(), ""
+        try:
+            while time.time() - t0 < a.limit and p.poll() is None:
+                time.sleep(2)
+                text = log.read_text("utf-8", "replace")
+                if re.search(r"truck escaped|Timelimit hit|Exit: ", text, re.M):
+                    time.sleep(1)
+                    break
+        finally:
+            ctypes.WinDLL("kernel32").TerminateJobObject(job, 1)          # helper and server together
+            p.wait()
         text = log.read_text("utf-8", "replace")
         if "InitGame" in text or "map script loaded" in text or p.returncode != 11:
             break                                        # etlded sometimes crashes before the map is loaded
+    if "Received signal" in text:
+        print("SERVER CRASHED:", re.search(r"Received signal \d+", text)[0])
     done = [(int(m[1]), m[2].strip()) for m in re.finditer(r"FALKENBOT (\d+) (.*)", text)]
     fmt = lambda s: f"{s // 60:2d}:{s % 60:02d}"
     print(f"{a.bots - axis} Allies against {axis} Axis, {time.time() - t0:.0f} s real time")
@@ -176,7 +184,7 @@ def main():
     ways = {"main gate", "rear turnstile", "culvert"}
     missing = [s for s in STAGES if s not in seen and s not in ways] + ([] if seen & ways else ["a way into the yard"])
     print("not reached:", ", ".join(missing) or "nothing, complete match")
-    errors = [l for l in text.splitlines() if re.search(r"\.gm\(|runtime error|ERROR Loading|Invalid navigation|not found", l) and not re.search(r"\.cfg|config", l)]
+    errors = [l for l in text.splitlines() if re.search(r"\.gm\(|runtime error|ERROR Loading|Invalid navigation|Invalid Waypoint|not found", l) and not re.search(r"\.cfg|config", l)]
     for l in list(dict.fromkeys(errors))[:15]:
         print("   script:", l[:200])
     if a.trace:

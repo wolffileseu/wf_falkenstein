@@ -137,7 +137,7 @@ def offices(m):
     m.add(lb(484, 1574, z, 528, 1798, z + 88, SOLID, True))
     meeting(m, 660, 1700, z, 0, "chair_office")
     for x in (516, 566, 616):
-        put(m, "shelf_binders", x, 2005, z, 270)
+        put(m, "shelf_binders", x, 2009, z, 270)
     # landing and west hall
     for i, y in enumerate((1260, 1345, 1580, 1665)):
         poster(m, 280, y, z + EYE - 36, 0)
@@ -148,7 +148,7 @@ def offices(m):
     mdl(m, "plant", 58, 610, z, 30)
     mdl(m, "plant", 446, 1640, z, 200)
     # north office
-    put(m, "shelf_binders", 495, 480, z, 0)
+    put(m, "shelf_binders", 487, 480, z, 0)
     put(m, "locker", 855, 480, z, 180)
     for x in (540, 640, 770):
         workplace(m, x, 840, z, 270)
@@ -178,7 +178,7 @@ def offices(m):
     put(m, "sofa", 1190, 51, z, 90)
     put(m, "sofa", 1357, 200, z, 180)
     put(m, "coffee_station", 1240, 450, z, 270)
-    put(m, "vending_coffee", 1330, 446, z, 270)
+    put(m, "vending_coffee", 1330, 449, z, 270)
     for y in (300, 350, 400):
         put(m, "locker", 889, y, z, 0)
     mdl(m, "plant", 1350, 56, z, 0)

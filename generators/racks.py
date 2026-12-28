@@ -28,6 +28,7 @@ def build(m, terrain):
     keep.append([L.BX + CRAC[0] - 32, L.BY + CRAC[1] - 20, z, L.BX + CRAC[0] + 32, L.BY + CRAC[1], z + 90])
     keep = np.array([k for k in keep if k[2] < z + 80 and k[5] > z + 10])
     n = 0
+    over = lambda x, y: any(r[0] < x - L.BX < r[2] and r[1] < y - L.BY < r[3] for r in (building.STAIR_DOWN, building.HOT_HOLE))      # nothing hangs over a hole in the floor
 
     def rear(x, y):
         """Like in a real data centre: every rack turns its front to a cold aisle and its back to a hot one."""
@@ -43,7 +44,7 @@ def build(m, terrain):
         def pos(u, d):
             return (L.BX + c + dx * d, L.BY + u) if dx else (L.BX + u, L.BY + c + dy * d)
         # free: at least a player's width in front of the face
-        ok = [not any(blocked(*pos(u + 0.5, d), solid) for d in (1, 8, 40, 66)) and not blocked(*pos(u + 0.5, 1), keep, 6) for u in range(a, b)]
+        ok = [not any(blocked(*pos(u + 0.5, d), solid) for d in (1, 8, 40, 66)) and not blocked(*pos(u + 0.5, 1), keep, 6) and not over(*pos(u + 0.5, 3)) for u in range(a, b)]
         u = 0
         while u < len(ok):
             if not ok[u]:

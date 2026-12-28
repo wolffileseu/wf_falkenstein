@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 import compound
 import floorplans
 import layout as L
+import sewer
 import terrain as T
 from mapfmt import ROOT, Brush, Map
 
@@ -49,6 +50,9 @@ def draw():
     shade = np.clip(1 + 0.55 * (gx + gy), 0.45, 1.5)
     # contour lines every 128 units give it the look of a survey map
     lines = (np.floor(hh / 128) != np.floor(np.roll(hh, 2, 0) / 128)) | (np.floor(hh / 128) != np.floor(np.roll(hh, 2, 1) / 128))
+    xx, yy = np.meshgrid(c, c[::-1])
+    wet = (np.abs(xx - sewer.middle(yy)) < 62) & (yy > sewer.Y0) & (yy < sewer.Y1)
+    img[wet] = (58, 104, 128)
     img = img * shade[..., None] * np.where(lines, 0.8, 1)[..., None]
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(im)
@@ -84,6 +88,11 @@ def draw():
 def floor(im, k, text=True):
     """Plan of one floor at the place of the building, with labels and a plate that names the floor."""
     x0, y0, x1, y1 = (round(v) for v in (*px(L.BX, L.BY + L.BL), *px(L.BX + L.BW, L.BY)))
+    if k == -1:                                                         # the sewer between the brook and the server hall
+        d = ImageDraw.Draw(im)
+        for grow, col in ((14, "#35322e"), (0, "#b9c4c2")):
+            for a, b, c, e in sewer.PASSAGE:
+                d.rectangle((*px(a - grow, e + grow), *px(c + grow, b - grow)), fill=col)
     p = floorplans.marked(k, x1 - x0, 15 * SS if text else 0)
     im.paste(p, (x0, y0))
     if not text:

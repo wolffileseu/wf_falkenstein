@@ -117,7 +117,7 @@ def build(m, terrain):
         m.ent("light", origin=(x, STAIRS[1] + 64, L.Z[-2] + 130 + i * 110), light=150, spawnflags=3, _color=RGB["light_red" if i == 0 else "light_yellow"])
     for y in range(TUNNEL[1] + 60, TUNNEL[3], 150):
         lamp(m, (TUNNEL[0] + TUNNEL[2]) // 2, y, L.Z[-2] + 128, "light_red", 150, "x")
-    lamp(m, (PIT[0] + PIT[0] + 160) // 2, PIT[1] + 80, -16, "light_red", 160, "y")
+    lamp(m, (PIT[0] + PIT[0] + 160) // 2, PIT[1] + 80, -16, "light_yellow", 160, "y")
     # canopy, fire exit, tower, roof
     for y in (980, 1116):
         lamp(m, L.BX + L.BW + 72, L.BY + y, L.Z[0] + 152, "light_white", 260, "y")
@@ -187,11 +187,12 @@ def build(m, terrain):
             mast(m, px, py, round(terrain.z_at(px, py)), dx, dy, 620, 260)
     # one lamp half way along each path
     for p in terrain.paths.values():
-        (ax, ay), (bx, by) = p[18], p[20]
+        (ax, ay), (bx, by) = p[14], p[16]
         n = math.hypot(bx - ax, by - ay)
         ux, uy = (by - ay) / n, -(bx - ax) / n
         px, py = round(ax + ux * 100), round(ay + uy * 100)
-        mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 620, 260, "light_yellow")
+        foot = min(terrain.z_at(px + i, py + j) for i in (-16, 16) for j in (-16, 16))              # never in the air on a slope
+        mast(m, px, py, round(foot), -ux, -uy, 620, 260, "light_yellow")
     # spawns: two lamps at the edge of the paved area, off the road, facing the middle
     for k, (sx, sy) in L.SPAWN.items():
         spots = []

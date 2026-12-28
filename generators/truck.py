@@ -125,10 +125,11 @@ def hall(m):
     for i, y in enumerate((860, 1050, 1240)):
         m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
         m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=f"{PLAQUE_DIR}plaque_{PLAQUES[i]}.md3")
-        m.ent("misc_commandmap_marker", origin=at(px, y, z + 60), targetname=f"plaque_{i + 1}_mcm", scriptname=f"plaque_{i + 1}_mcm")
-        toi(m, f"hof_toi_{i + 1}", f"plaque_{i + 1}_mcm", lb(px - 160, y - 90, z, px + 30, y + 90, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
-            "Keep the three Hall of Fame plaques in the building.", "Carry the three Hall of Fame plaques to the Truck in the yard.", 19, objflags=2,
-            customimage=f"gfx/wf_falkenstein/cm_plaque_{PLAQUES[i]}")
+    # one icon for all three: the game has room for 18 objectives
+    m.ent("misc_commandmap_marker", origin=at(px, 1050, z + 60), targetname="hof_mcm", scriptname="hof_mcm")
+    toi(m, "hof_toi", "hof_mcm", lb(px - 160, 770, z, px + 30, 1330, z + 100, TRIG), "Hall of Fame", "the Hall of Fame",
+        "Keep the three Hall of Fame plaques in the building.", "Carry the three Hall of Fame plaques to the Truck in the yard.", 19, objflags=2,
+        customimage="gfx/wf_falkenstein/cm_plaque_gold")
 
 
 def beyond(m, t, e, cy, z):

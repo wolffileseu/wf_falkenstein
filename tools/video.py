@@ -62,6 +62,13 @@ ROUTE += [
     ("a06: Ersatzteillager", 0.75, [b(690, 262, -2), b(715, 110, -2), b(1040, 120, -2)]),
     ("a06: USV und Batterieraum", 0.75, [b(460, 262, -2), b(280, 200, -2), b(248, 540, -2), b(248, 900, -2)]),
 ]
+# third film: the second way in. The grate is cut open before the camera starts.
+ROUTE += [
+    ("NEU: Bach vor dem Westzaun", 1, ["fly", (-2150, 1650, 130), (-2090, 1250, 90), (-2040, 800, 70), (-2030, 420, 66), (-2090, 200, 66), (-2060, 90, 62)]),
+    ("NEU: Einstieg in die Kanalisation", .75, [PT(-2060, 64, -130), PT(-1700, 64, -120), PT(-1532, 36, -120), PT(-1504, -112, -120), PT(-1620, -116, -120)]),
+    ("NEU: Unter dem Hof bis zur Stromverteilung", .9, [PT(-1600, -116, -120), PT(-1500, -150, -120), PT(-1476, -236, -120), PT(-1300, -264, -120), b(500, 150, -1), b(712, 290, -1)]),
+    ("NEU: Hier fließt der Bach weiter nach Wolfsgrund", .9, ["fly", (-2120, -250, 90), (-2070, -600, 76), (-2030, -950, 66), (-2020, -1190, 62)]),
+]
 ROUTE = [r for r in ROUTE if re.search(a.only, r[0])]
 
 ents = N.parse(ROOT / "src/maps/wf_falkenstein.map")
@@ -188,6 +195,8 @@ def film(job):
     d.mkdir(parents=True, exist_ok=True)
     pre = ["wait 200", "team b 2 8", "wait 800", "god", "cg_draw2D 0", "cg_drawGun 0", "cg_drawCrosshair 0", "cg_fov 100", "r_gamma 1.15", "cg_atmosphericEffects 1"]
     lines = []
+    if any("NEU: " in seg[0][5] and "Kanal" in seg[0][5] or "Unter dem Hof" in seg[0][5] for _, seg in parts):
+        pre += ["setviewpos -1962 64 -72 8 0 0 1", "wait 30", "weaponbank 5", "wait 60", "+attack", "wait 1100", "-attack", "wait 60", "weaponbank 1"]
     for s0, seg in parts:
         c = lambda v: f"setviewpos {v[0]:.1f} {v[1]:.1f} {v[2] + EYE:.1f} {v[3]:.1f} {v[4]:.1f} 0 1"
         lines += [c(seg[0]), "wait 6"] * 6 + ["wait 40"]

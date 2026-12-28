@@ -32,6 +32,7 @@ import building as B  # noqa: E402
 import dish  # noqa: E402
 import gameplay as G  # noqa: E402
 import layout as L  # noqa: E402
+import sewer
 import truck  # noqa: E402
 
 NAME = "wf_falkenstein"
@@ -48,7 +49,7 @@ N.NX = N.NY = 2 * L.PLAY // CELL
 N.XS = N.X0 + CELL / 2 + np.arange(N.NX) * CELL
 N.YS = N.XS.copy()
 
-GATES = ("main_gate", "rear_fence", "culvert_grate")
+GATES = ("main_gate", "rear_fence", "culvert_grate", "sewer_grate", "sewer_gate")
 ALWAYS_SOLID = ("power", "uplink_terminal", "cp_clip", "card_reader")
 
 
@@ -596,7 +597,10 @@ TX, TY = 704, 896                                      # uplink terminal, front 
 USE = {                                                # where a player stands to work on an objective
     "PLANT_Main_Gate": [np.array([x, L.C[1] - 64, 0.]) for x in (-64, 64)],
     "PLANT_Rear_Turnstile": [np.array([sum(L.BREACH_N) / 2, L.C[3] + 84, 0.])],
-    "BUILD_Drainage_Culvert": [np.array([L.C[0] - 48, sum(L.BREACH_W) / 2, 0.])],
+    "BUILD_Drainage_Culvert": [np.array([sewer.MOUTH_X - 26, sum(L.BREACH_W) / 2, float(sewer.bed(64))])],
+    "PLANT_Sewer_Grate": [np.array([sewer.END - 74, sewer.YM, float(sewer.F)])],
+    "BUILD_Sewer_Barricade": [np.array([sewer.END + 58, sewer.YM, float(sewer.F)])],
+    "PLANT_Sewer_Barricade": [np.array([sewer.END - 74, sewer.YM, float(sewer.F)])],
     "BUILD_Mantrap_Card_Reader": [w(L.CORE_X + 52, 1052, 0)],
     "PLANT_Power_Distribution": [w(690, 292, -1), w(734, 292, -1)],
     "BUILD_Uplink_Terminal": [w(TX, TY + 56, 3)],
@@ -605,6 +609,7 @@ USE = {                                                # where a player stands t
     "PLANT_Command_Post": [w(G.CP[0] + 66, G.CP[1], 0)],
 }
 FLAG, TAPES = w(930, 1500, 1), w(1080, 1850 - 46, -1)
+CARD, SLOT = w(G.CARD[0] + 34, G.CARD[1], 1), w(1088, B.VAULT[1] - 40, -1)
 PLAQUE = [w(B.HOF2[2] - 46 - 46, y, 2) for y in (860, 1050, 1240)]
 TRUCK = truck.nodes()[0][0]
 LOAD = np.array([TRUCK[0], TRUCK[1] + 72, 0.])
@@ -614,7 +619,7 @@ LOCKED = ("vault_door", "hof_door")
 
 
 def seeds(ents, land):
-    out = [p for u in USE.values() for p in u] + [FLAG + (0, 44, 0), TAPES, LOAD, w(TX, TY + 72, 3), *PLAQUE]
+    out = [p for u in USE.values() for p in u] + [FLAG + (0, 44, 0), CARD, SLOT, TAPES, LOAD, w(TX, TY + 72, 3), *PLAQUE]
     out += [np.array(p, float) for p in N.PLACES.values()]
     for k, _ in ents:
         if k["classname"] in ("team_CTF_redspawn", "team_CTF_bluespawn"):
@@ -649,9 +654,10 @@ def make_goals(net, sight, land):
     # Axis
     g.group("DEFEND_gate", gate_in, 250, 1300, 6, closed=shut, ok=yard)
     g.group("DEFEND_rear", rear_in, 200, 1100, 3, closed=shut, ok=yard)
-    g.group("DEFEND_culvert", np.array([L.C[0] + 90, 64., 0]), 200, 1000, 2, closed=shut, ok=yard)
+    g.group("DEFEND_culvert", np.array([-1504., -100, sewer.F]), 180, 1000, 2, closed=shut, ok=lambda p: p[2] < -90 and p[0] < L.BX + 500)
     g.group("DEFEND_mantrap", reader, 90, 900, 6, closed=INNER + LOCKED, watch=reader)
     g.group("DEFEND_control", FLAG, 120, 900, 5)
+    g.group("DEFEND_card", CARD, 60, 500, 3)
     g.group("DEFEND_power", power, 120, 900, 5, watch=in_front)
     g.group("DEFEND_vault", vault, 100, 900, 4)
     g.group("DEFEND_uplink", term, 100, 1200, 6, ok=on_roof)
@@ -674,6 +680,7 @@ def make_goals(net, sight, land):
         g.group(f"DEFEND_road{i}", net.pos[k], 150, 900, 2, watch=ahead)
     g.put("CAPPOINT_Uplink_Terminal", w(TX, TY + 60, 3))
     g.put("CAPPOINT_Truck", LOAD)
+    g.put("CAPPOINT_Vault_Reader", SLOT)
     g.put("ESCORT_truck", LOAD, Offsets=[np.array([x, y, 0.]) for x, y in ESCORT], Vehicle="MOVER_truck")
     # long range: tree stands of the Allies, watchtower of the Axis
     stands = [i for i in range(len(net.pos)) if net.flags[i] & CLIMB and not net.name[i]]
@@ -703,7 +710,7 @@ def make_goals(net, sight, land):
             else:
                 print("  no artillery observer for", name, i + 1)
     # mines only stick in the ground of the terrain shaders
-    for name, c in (("gate", gate_in), ("rear", rear_in), ("culvert", np.array([L.C[0] + 90, 64., 0]))):
+    for name, c in (("gate", gate_in), ("rear", rear_in)):
         d = [q for k, q in enumerate(net.pos) if yard(q) and not net.flags[k] and not net.name[k] and np.linalg.norm(q - c) < 700 and g.landmine_ground(q)]
         for i, q in enumerate(sorted(d, key=lambda q: np.linalg.norm(q - c))[:2]):
             g.put(f"PLANTMINE_{name}_{i + 1}", q)
@@ -724,6 +731,7 @@ global Map =
 	Mantrap = false,		// the building is open
 	Noc = false,			// Allies hold the Control Room
 	Power = false,			// power distribution destroyed
+	Card = false,			// key card used
 	Vault = false,
 	Stolen = false,			// tapes taken at least once
 	Sending = false,		// tapes delivered
@@ -825,7 +833,30 @@ global Map =
 		Map.Open( { "culvert_grate" }, "closed" );
 		Map.Culvert = true;
 		Map.Log( "culvert" );
-		Map.Perimeter_Open();
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Grate" ); }
+	},
+
+	Sewer_Open = function()
+	{
+		Map.Open( { "sewer_grate" }, "closed" );
+		Map.Log( "sewer grate" );
+		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Grate" );
+		// the sewer ends next to the Power Distribution
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); Map.On( TEAM.AXIS, { "DEFEND_power_.*", "BUILD_Sewer_Barricade" } ); }
+	},
+
+	Sewer_Locked = function()
+	{
+		Map.Flag( { "sewer_grate" }, "closed", true );
+		Map.Log( "sewer boarded up" );
+		if ( !Map.Power && !Map.Mantrap ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Barricade" ); }
+	},
+
+	Sewer_Blown = function()
+	{
+		Map.Open( { "sewer_grate" }, "closed" );
+		Map.Log( "sewer barricade blown" );
+		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Barricade" );
 	},
 
 	Perimeter_Open = function()
@@ -847,15 +878,18 @@ global Map =
 	Mantrap_Open = function()
 	{
 		Map.Mantrap = true;
-		Map.Open( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door" }, "axis" );
+		Map.Open( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_c" }, "axis" );
 		Map.Open( { "rain_pipe" }, "closed" );
 		Map.Log( "mantrap" );
 
 		Map.Off( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "PLANT_Power_Distribution", "ATTACK_control_.*", "ATTACK_power_.*", "BUILD_Command_Post" } );
+		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*", "BUILD_Command_Post" } );
+		Map.Card_On();
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); }
 
 		Map.Off( TEAM.AXIS, "DEFEND_mantrap_.*" );
-		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "DEFEND_power_.*", "PLANT_Command_Post" } );
+		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "PLANT_Command_Post" } );
+		if ( !Map.Power ) { Map.On( TEAM.AXIS, "DEFEND_power_.*" ); }
 	},
 
 	// --- stage 3, any order ---
@@ -876,11 +910,45 @@ global Map =
 	Power_Destroyed = function()
 	{
 		Map.Power = true;
-		Map.Open( { "gate_a", "gate_b" }, "axis" );
+		Map.Off( TEAM.ALLIES, { "PLANT_Sewer_Barricade", "PLANT_Sewer_Grate" } );
+		Map.Off( TEAM.AXIS, "BUILD_Sewer_Barricade" );
+		Map.Perimeter_Open();			// with the basement gates open the sewer is a way into the building
+		Map.Open( { "gate_a", "gate_b", "gate_c" }, "axis" );
 		Map.Log( "power" );
 		Map.Off( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } );
 		Map.Off( TEAM.AXIS, "DEFEND_power_.*" );
 		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+		if ( !Map.Mantrap ) { Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*" } ); }
+		Map.Card_On();
+	},
+
+	// the key card goes from the office to the reader at the vault
+	Card_On = function()
+	{
+		if ( Map.Card ) { return; }
+		Map.On( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
+		Map.On( TEAM.AXIS, "DEFEND_card_.*" );
+	},
+
+	Card_Taken = function()
+	{
+		Map.Log( "key card taken" );
+		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
+		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+	},
+
+	Card_Returned = function()
+	{
+		Map.Log( "key card returned" );
+		if ( !Map.Card ) { Map.On( TEAM.AXIS, "DEFEND_card_.*" ); }
+	},
+
+	Card_Used = function()
+	{
+		Map.Card = true;
+		Map.Log( "key card used" );
+		Map.Off( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
+		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
 	},
 
 	// --- stage 4 ---
@@ -984,13 +1052,13 @@ global OnMapLoad = function()
 	// where to stand while working on an objective
 @USE@
 	// locks, opened again by the events above
-	Map.Flag( { "main_gate.*", "rear_fence", "culvert_grate", "vault_door", "hof_door", "rain_pipe" }, "closed", true );
-	Map.Flag( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_a", "gate_b" }, "axis", true );
+	Map.Flag( { "main_gate.*", "rear_fence", "culvert_grate", "sewer_grate", "vault_door", "hof_door", "rain_pipe" }, "closed", true );
+	Map.Flag( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_a", "gate_b", "gate_c" }, "axis", true );
 
 	Util.SetMaxUsers( 1, { "DEFEND_.*", "ATTACK_.*", "SNIPE_.*", "MOUNTMG42_.*", "BUILD_Command_Post", "PLANT_Command_Post" } );
 	// one engineer for each way in
 	Util.SetMaxUsersInProgress( 1, { "BUILD_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "BUILD_Truck", "PLANT_Power_Distribution" } );
+	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "FLAG_keycard", "BUILD_Truck", "PLANT_Power_Distribution" } );
 	Util.SetMaxUsersInProgress( 1, { "FLAG_plaque.*", "PLANT_Uplink_Terminal" } );
 	Util.SetMaxUsersInProgress( 3, "CHECKPOINT_noc_flag" );
 	Util.SetMaxUsers( 6, "ESCORT_truck" );
@@ -1010,12 +1078,24 @@ global OnMapLoad = function()
 	SetGoalPriority( "FLAG_.*", 0.93, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Uplink_Terminal", 1.0, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Command_Post", 0.7 );
+	SetGoalPriority( "BUILD_Sewer_Barricade", 0.8, TEAM.AXIS );
+	SetGoalPriority( "PLANT_Sewer_Grate", 0.91, TEAM.ALLIES );
+	SetGoalPriority( "PLANT_Sewer_Barricade", 0.91, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Command_Post", 0.6 );
+	// in every third round the engineers go for the sewer first, otherwise it would hardly ever be used
+	if ( RandInt( 1, 3 ) == 1 )
+	{
+		SetGoalPriority( "BUILD_Drainage_Culvert", 0.97, TEAM.ALLIES );
+		SetGoalPriority( "PLANT_Sewer_Grate", 0.97, TEAM.ALLIES );
+		Map.Log( "plan: sewer" );
+	}
 	SetGoalPriority( "ATTACK_hold_.*", 0.7, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Uplink_Terminal", 0.9, TEAM.AXIS );
 	SetGoalPriority( "PLANT_Truck", 0.8, TEAM.AXIS );
 	SetGoalPriority( "BUILD_Truck", 0.95, TEAM.ALLIES );
 	SetGoalPriority( "ESCORT_truck", 0.9, TEAM.ALLIES );
+	// Omni-Bot walks to the middle of the objective, right into the boards it builds, and gets crushed: stay on the side of the hall
+	SetMapGoalProperties( "BUILD_Sewer_Barricade", { PaththroughFunction = function( goal ) { goal.Position = @BOARDS@; } } );
 	SetMapGoalProperties( "BUILD_Truck", { Vehicle = "MOVER_truck", Offsets = { @OFFSETS@ } } );
 
 	Util.DisableGoal( ".*", true );
@@ -1042,7 +1122,11 @@ EVENTS = {
     "The Mantrap is open! The service tunnel has been unlocked as well.": "Mantrap_Open",
     "Allies have captured the Control Room!": "Noc_Captured",
     "Axis have reclaimed the Control Room!": "Noc_Reclaimed",
-    "The Power Distribution has been destroyed! Both basement gates are open.": "Power_Destroyed",
+    "The Sewer Grate has been blown open!": "Sewer_Open",
+    "The Axis have boarded up the sewer!": "Sewer_Locked",
+    "The Sewer Barricade has been blown up!": "Sewer_Blown",
+    "The Power Distribution has been destroyed! The basement gates are open.": "Power_Destroyed",
+    "The Key Card has opened lock 1 of the Tape Vault!": "Card_Used",
     "Both locks are off: the Tape Vault door is open!": "Vault_Open",
     "Uplink established! Stay at the terminal: 60 seconds to go.": "Uplink_Started",
     "Transmission: 30 seconds remaining.": "Half",
@@ -1057,7 +1141,8 @@ EVENTS = {
     "The Truck has been repaired!": "Truck_Repaired",
     "The Truck is through the tunnel. Next stop: the next village!": "Truck_Away",
 }
-ENGINE_EVENTS = {"Allies have stolen the Master Tapes!": "Tapes_Taken", "Flag returned tapes!": "Tapes_Returned"}
+ENGINE_EVENTS = {"Allies have stolen the Master Tapes!": "Tapes_Taken", "Flag returned tapes!": "Tapes_Returned",
+                 "Allies have stolen the Key Card!": "Card_Taken", "Flag returned keycard!": "Card_Returned"}
 
 
 def write_script(path):
@@ -1068,7 +1153,7 @@ def write_script(path):
     # Omni-Bot cuts trigger names off after 71 characters
     trig = "".join(f'\tOnTrigger( "{t[:71]}", Map.{f} );\n' for t, f in (EVENTS | ENGINE_EVENTS).items())
     use = "".join(f'\tUtil.AddUsePoint( "{n}", {{ {", ".join(vec(q) for q in p)} }} );\n' for n, p in USE.items())
-    path.write_text(SCRIPT.replace("@TRIGGERS@", trig).replace("@USE@", use).replace("@OFFSETS@", ", ".join(vec((x, y, 0)) for x, y in ESCORT)), encoding="utf-8", newline="\n")
+    path.write_text(SCRIPT.replace("@TRIGGERS@", trig).replace("@USE@", use).replace("@BOARDS@", vec(USE["BUILD_Sewer_Barricade"][0] + (4, 0, 40))).replace("@OFFSETS@", ", ".join(vec((x, y, 0)) for x, y in ESCORT)), encoding="utf-8", newline="\n")
 
 
 def check(net):
@@ -1094,12 +1179,16 @@ def check(net):
     from terrain import Terrain
     land = Terrain()
     for n, p in allied.items():
-        test("start, " + n, PERIM + INNER + LOCKED + base + ("gate_a", "gate_b"), ground(land, p), out | {"yard": (N.PLACES["yard entrance"], False)})
+        test("start, " + n, PERIM + INNER + LOCKED + base + ("gate_a", "gate_b", "gate_c"), ground(land, p), out | {"yard": (N.PLACES["yard entrance"], False)})
     p = ground(land, L.SPAWN["SW"])
-    for i in range(3):
-        test("one way in: " + PERIM[i], PERIM[:i] + PERIM[i + 1:] + INNER + LOCKED + base, p, reader | {"control room": (FLAG, False)})
+    for i in range(2):
+        test("one way in: " + PERIM[i], PERIM[:i] + PERIM[i + 1:] + INNER + LOCKED + base + ("gate_a", "gate_b", "gate_c"), p, reader | {"control room": (FLAG, False)})
+    pw = {"power": (use["PLANT_Power_Distribution"], True)}
+    test("one way in: sewer", PERIM[:2] + INNER + LOCKED + base + ("gate_a", "gate_b", "gate_c"), p, pw | {"control room": (FLAG, False)})
+    test("sewer, grate shut", ("sewer_grate",) + PERIM[:2] + INNER + LOCKED + base + ("gate_a", "gate_b", "gate_c"), p, {"grate": (use["PLANT_Sewer_Grate"], True), "power": (use["PLANT_Power_Distribution"], False)})
+    test("sewer, power gone", PERIM[:2] + INNER + LOCKED + base, p, {"control room": (FLAG, True), "key card": (CARD, True), "vault reader": (SLOT, True)})
     shut = PERIM[1:] + LOCKED + base
-    test("mantrap open", shut + ("gate_a", "gate_b"), p, {"flag": (FLAG, True), "power": (use["PLANT_Power_Distribution"], True), "cp": (use["BUILD_Command_Post"], True),
+    test("mantrap open", shut + ("gate_a", "gate_b"), p, {"flag": (FLAG, True), "key card": (CARD, True), "vault reader": (SLOT, True), "power": (use["PLANT_Power_Distribution"], True), "cp": (use["BUILD_Command_Post"], True),
                                                           "terminal": (use["BUILD_Uplink_Terminal"], True), "tapes": (TAPES, False), "Axis base": (N.PLACES["-2 spawn"], False)})
     test("vault open", PERIM[1:] + ("hof_door",) + base, p, {"tapes": (TAPES, True), "plaque": (PLAQUE[0], False)})
     test("vault to roof", PERIM[1:] + ("hof_door",) + base, TAPES, {"terminal": (use["BUILD_Uplink_Terminal"], True)})

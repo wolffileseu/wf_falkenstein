@@ -8,7 +8,7 @@ from mapfmt import ROOT
 
 SRC = ROOT / "build/renders/icons"
 OUT = ROOT / "src/gfx/wf_falkenstein"
-PLAIN = ("tapes", "plaque_gold", "plaque_silver", "plaque_bronze", "uplink", "culvert", "reader", "gate", "turnstile", "power")
+PLAIN = ("tapes", "keycard", "plaque_gold", "plaque_silver", "plaque_bronze", "uplink", "culvert", "reader", "gate", "turnstile", "power")
 BLOW = ("gate", "turnstile", "power")            # the Allies see them with dynamite in front
 
 
