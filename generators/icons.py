@@ -1,7 +1,7 @@
 """Command map icons of our own objectives (64 x 64 with alpha), made from the renders of blender/icons.py.
 
 They follow the look of the icons of the game: real things, dark and worn, thin black edge, soft shadow. Command Post,
-cabinets and truck are the pictures of the game itself, used by name (gfx/limbo/cm_*)."""
+cabinets, truck and what the Allies blow up (dynamite, satchel) are the pictures of the game itself, used by name (gfx/limbo/cm_*)."""
 from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
 from mapfmt import ROOT
@@ -9,7 +9,6 @@ from mapfmt import ROOT
 SRC = ROOT / "build/renders/icons"
 OUT = ROOT / "src/gfx/wf_falkenstein"
 PLAIN = ("tapes", "keycard", "plaque_gold", "plaque_silver", "plaque_bronze", "uplink", "culvert", "reader", "gate", "turnstile", "power")
-BLOW = ("gate", "turnstile", "power")            # the Allies see them with dynamite in front
 
 
 def cut(name, size, room):
@@ -37,7 +36,3 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for n in PLAIN:
         cut(n, 256, 20).resize((64, 64), Image.LANCZOS).save(OUT / f"cm_{n}.tga")
-    for n in BLOW:
-        im = cut(n, 256, 20)
-        im.alpha_composite(cut("dynamite", 170, 8), (84, 100))
-        im.resize((64, 64), Image.LANCZOS).save(OUT / f"cm_{n}_blow.tga")

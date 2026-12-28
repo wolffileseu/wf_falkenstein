@@ -34,4 +34,5 @@ for a, b, c, d, z in ((-h, -h, fx, y0, -190), (fx, -h, h, y0, -64), (-h, y1, h, 
 m.add(box(-h, -h, top, h, h, L.SKY_TOP - storm.GAP, f, True))
 importlib.import_module("instances").build(m)
 m.save(ROOT / "src" / "maps" / "wf_falkenstein.map")
+importlib.import_module("handmade").append(ROOT / "src" / "maps" / "wf_falkenstein.map")
 importlib.import_module("ambience").build()

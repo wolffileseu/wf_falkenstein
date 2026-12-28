@@ -17,6 +17,10 @@ Y0, Y1 = -1408, 2368                       # the bed is open between the two cul
 CX, DEEP, WET = -2016, 14, 118            # middle, depth of the water, half width of the water (its edges lie in the banks)
 MOUTH_X = -1936                            # front of the outfall
 CUT = (-1920, 0, L.C[0], 128)              # no terrain here: the outfall stands in it
+# behind the masonry at both ends the brook goes on underground, only to be seen: y of the masonry, direction, top of the masonry, height of the opening
+ENDS = ((Y0, 1, 18, 66), (Y1, -1, 40, 44))
+DEPTH = 320                                # length of these two culverts, as far as one can see through the bars
+CUTS = [CUT, (-2112, Y0 - 64, -1920, Y0), (-2112, Y1, -1920, Y1 + 64)]
 
 
 def middle(y):
@@ -36,6 +40,8 @@ def carve(X, Y, h):
     q = bed(Y) + west + east
     q = np.where((Y >= 0) & (Y <= 128) & (X > CX) & (X <= CUT[0]), bed(Y), q)
     ok = (Y >= Y0) & (Y <= Y1) & (X < L.C[0] - 32)
+    for y, face, top, _ in ENDS:                                                         # the ground meets the top of the masonry
+        h = np.where((Y == y - 64 * face) & (X >= CUTS[1][0]) & (X <= CUTS[1][2]), np.minimum(h, top - 4), h)
     return np.where(ok, np.minimum(h, q), h), ok & (np.abs(d) < 60)
 
 
@@ -215,22 +221,56 @@ def tunnel(m):
     lamp(m, L.BX + 40, YM, "light_cold", "0.62 0.85 1", 130)
 
 
-def portal(m, y, face, opening):
+def underground():
+    """Room the two culverts need below the terrain: x0, y0, x1, y1, z."""
+    o = []
+    for y, face, _, _ in ENDS:
+        x, (a, b) = int(round(float(middle(y)))), sorted((y - face * 64, y - face * (64 + DEPTH)))
+        o.append((x - 80, a, x + 80, b, int(bed(y)) - 24))
+    return o
+
+
+def culvert(m, x, y, face, opening):
+    """The brook below the hill: walls, a lamp some way in, then darkness."""
+    wt, w, y0, y1 = int(bed(y)), 60, y - face * 64, y - face * (64 + DEPTH)
+    a, b, wall = *sorted((y0, y1)), {"e": SW, "w": SW, "*": CAULK}
+    o = [box(x - w - 16, a, wt - 4, x - w, b, wt + opening, wall, True), box(x + w, a, wt - 4, x + w + 16, b, wt + opening, wall, True),
+         box(x - w - 16, a, wt - 20, x + w + 16, b, wt - 4, {"t": SF, "*": CAULK}, True), box(x - w - 16, a, wt + opening, x + w + 16, b, wt + opening + 14, {"b": SC, "*": CAULK}, True)]
+    p, q = y - face * 40, y1
+    for s in (-1, 1):
+        o.append(hull([(x + s * (w - u), yy, wt + opening - v) for yy in (p, q) for u, v in ((0, 0), (34, 0), (0, 26))], SW, True))
+        for d in range(112, DEPTH, 112):                                                   # joints of the pieces it is made of
+            r = (y0 - face * d, y0 - face * (d + 8))
+            o.append(hull([(x + s * u, yy, wt + v) for yy in r for u, v in ((w, -4), (w - 4, -4), (w, opening - 26), (w - 4, opening - 27))], CONC, True))
+            o.append(hull([(x + s * u, yy, wt + v) for yy in r for u, v in ((w, opening - 26), (w - 4, opening - 28), (26, opening), (25, opening - 4))], CONC, True))
+    for d in range(112, DEPTH, 112):
+        c, e = sorted((y0 - face * d, y0 - face * (d + 8)))
+        o.append(box(x - 26, c, wt + opening - 4, x + 26, e, wt + opening, CONC, True))
+    c, e = sorted((y1, y1 + face * 8))
+    o.append(box(x - w, c, wt - 4, x + w, e, wt + opening, P + "black", True))
+    ly, lz = y0 - face * 160, wt + opening
+    o.append(box(x - 5, ly - 12, lz - 4, x + 5, ly + 12, lz, {"b": T("light_warm", 0.25), "*": METAL}, True))
+    m.add(o)
+    m.ent("light", origin=(x, ly, lz - 14), light=80, spawnflags=3, _color="1 0.86 0.62")
+    c, e = sorted((y - face * 36, y1))
+    m.add(box(x - w, c, wt - 4, x + w, e, wt + DEEP, {"t": WATER, "*": "common/nodrawwater"}, True))
+
+
+def portal(m, y, face, top, opening):
     """Masonry where the road crosses the brook; face: +1 looks north, -1 looks south."""
     x, zb = int(round(float(middle(y)))), int(bed(y)) - 60
     a, b = sorted((y + face * 8, y - face * 64))
-    top, w = 18, 60
+    w, SW_ = 60, SW if face > 0 else SC                                                   # up there the painted waterline would sit high above the water
     wt = int(bed(y))
-    o = [box(x - 190, a, zb, x - w, b, top, SW, True), box(x + w, a, zb, x + 190, b, top, SW, True), box(x - w, a, wt + opening, x + w, b, top, SW, True)]
-    back = (a, a + 16) if face > 0 else (b - 16, b)
-    o.append(box(x - w, back[0], zb, x + w, back[1], wt + opening, P + "black", True))
+    o = [box(x - 190, a, zb, x - w, b, top, SW_, True), box(x + w, a, zb, x + 190, b, top, SW_, True), box(x - w, a, wt + opening, x + w, b, top, SW_, True)]
     front = y + face * 8
     for s in (-1, 1):                                                                      # round the corners of the opening
-        o.append(hull([(x + s * (w - u), yy, wt + opening - v) for yy in (front, y - face * 40) for u, v in ((0, 0), (34, 0), (0, 26))], SW, True))
+        o.append(hull([(x + s * (w - u), yy, wt + opening - v) for yy in (front, y - face * 40) for u, v in ((0, 0), (34, 0), (0, 26))], SW_, True))
     o.append(box(x - 196, min(front, front + face * 6), top, x + 196, max(front, front + face * 6), top + 6, CONC, True))
     for k in range(-4, 5):                                                                 # trash rack
         o.append(box(x + 13 * k - 1, y - 2, wt - 6, x + 13 * k + 1, y, wt + opening, METAL, True))
     m.add(o)
+    culvert(m, x, y, face, opening)
     return x, front, wt
 
 
@@ -240,7 +280,7 @@ def text(m, name, r, side):
 
 
 def build(m, terrain):
-    ys = [Y0 - 40, *range(Y0 + 64, Y1, 128), Y1 + 40]
+    ys = [Y0 - 36, *range(Y0 + 64, Y1, 128), Y1 + 36]                                     # goes on in culvert()
     nw = "common/nodrawwater"
     for a, b in zip(ys, ys[1:]):
         xa, xb = round(float(middle(a))), round(float(middle(b)))
@@ -249,8 +289,8 @@ def build(m, terrain):
         m.add(hull(pts + [(x, y, -200) for x, y, _ in pts], lambda n: WATER if n[2] > 0 else nw, True))
     outfall(m)
     tunnel(m)
-    xs, fs, zs = portal(m, Y0, 1, 66)
-    portal(m, Y1, -1, 44)
+    xs, fs, zs = portal(m, *ENDS[0])
+    portal(m, *ENDS[1])
     # letters on the masonry: where the water goes
     text(m, "txt_wolfsgrund", (xs - 104, fs, zs + 82, xs + 104, fs + 1, zs + 134), "n")
     text(m, "txt_hall", (BX1 - 1, -153, F + 56, BX1, -109, F + 67), "w")

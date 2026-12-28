@@ -142,7 +142,7 @@ def perimeter(m):
     m.ent("func_explosive", leaf, targetname="main_gate", scriptname="main_gate", spawnflags=4, type="metal", mass=300, dmg=10)
     toi(m, "main_gate_toi", "main_gate", box(g[0] - 32, y - 96, 0, g[1] + 32, y + 96, 128, TRIG), "Main Gate", "the Main Gate",
         "Keep the Allies from dynamiting the Main Gate.", "Dynamite the Main Gate.", 17, objflags=1,
-        customalliesimage="gfx/wf_falkenstein/cm_gate_blow", customaxisimage="gfx/wf_falkenstein/cm_gate")
+        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/wf_falkenstein/cm_gate")
     b, y = L.BREACH_N, L.C[3]
     c = ((b[0] + b[1]) // 2, y, 0)
     md3.moved("turnstile", "turnstile_n", (0, 0, 0), 90)         # the model of a func_explosive cannot be turned by its entity
@@ -153,7 +153,7 @@ def perimeter(m):
     gm(m, "turnstile_wreck", "rear_wreck", c, 90)
     toi(m, "rear_fence_toi", "rear_fence", box(b[0], y - 80, 0, b[1], y + 80, 96, TRIG), "Rear Turnstile", "the Rear Turnstile",
         "Keep the Allies from blowing up the Rear Turnstile.", "Blow up the Rear Turnstile with a satchel charge or dynamite.", 1, objflags=1,
-        customalliesimage="gfx/wf_falkenstein/cm_turnstile_blow", customaxisimage="gfx/wf_falkenstein/cm_turnstile")
+        customalliesimage="gfx/limbo/cm_satchel", customaxisimage="gfx/wf_falkenstein/cm_turnstile")
     culvert(m)
 
 
@@ -373,7 +373,7 @@ def inside(m):
     m.add(lb(608, 316, vz, 630, 352, vz + L.CLEAR, METAL_L, True), lb(794, 316, vz, 816, 352, vz + L.CLEAR, METAL_L, True))
     toi(m, "power_toi", "power", lb(610, 226, vz, 814, 348, vz + 90, TRIG), "Power Distribution", "the Power Distribution",
         "Protect the Power Distribution. It keeps the Tape Vault locked.", "Dynamite the Power Distribution to unlock the Tape Vault and the basement gates.", 17, objflags=1,
-        customalliesimage="gfx/wf_falkenstein/cm_power_blow", customaxisimage="gfx/wf_falkenstein/cm_power")
+        customalliesimage="gfx/limbo/cm_dynamite", customaxisimage="gfx/wf_falkenstein/cm_power")
 
 
 STATUS_ROWS = ("gate", "fence", "culvert", "mantrap", "noc", "power", "tapes", "uplink")      # alarm lamps on the board in the NOC

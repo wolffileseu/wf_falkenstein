@@ -215,7 +215,7 @@ class Terrain:
                 levels.append(nxt)
                 continue
             break
-        q0, q1, q2, q3 = ((v + HALF) // L.GRID for v in sewer.CUT)
+        cuts = [[(v + HALF) // L.GRID for v in r] for r in sewer.CUTS]
         err = {}
         dcg = rect_dist(XS[:, None], XS[None, :], L.C)
         droad = self.tree.query(np.stack(np.meshgrid(XS, XS, indexing="ij"), -1).reshape(-1, 2))[0].reshape(h.shape)
@@ -230,8 +230,9 @@ class Terrain:
                 # Never straddle the compound outline.
                 if x0 < c2 and x1 > c0 and y0 < c3 and y1 > c1 and not (x0 >= c0 and x1 <= c2 and y0 >= c1 and y1 <= c3):
                     e = 1e9
-                if x0 < q2 and x1 > q0 and y0 < q3 and y1 > q1 and not (x0 >= q0 and x1 <= q2 and y0 >= q1 and y1 <= q3):
-                    e = 1e9                                  # nor the outfall
+                for q0, q1, q2, q3 in cuts:
+                    if x0 < q2 and x1 > q0 and y0 < q3 and y1 > q1 and not (x0 >= q0 and x1 <= q2 and y0 >= q1 and y1 <= q3):
+                        e = 1e9                              # nor the outfall and the culverts
                 if r <= L.PLAY and len({lay[a], lay[b], lay[m]}) > 1 and (ROAD in (lay[a], lay[b], lay[m]) or PATH in (lay[a], lay[b], lay[m])) and lv < len(levels) - 3:
                     e = 1e9
                 if lv < len(levels) - 1:
@@ -249,7 +250,7 @@ class Terrain:
                     rec(b, c, m, lv + 1)
                     return
             cx, cy = (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3
-            if c0 < cx < c2 and c1 < cy < c3 or q0 < cx < q2 and q1 < cy < q3:
+            if c0 < cx < c2 and c1 < cy < c3 or any(q0 < cx < q2 and q1 < cy < q3 for q0, q1, q2, q3 in cuts):
                 return
             out.append((a, b, c))
 
@@ -266,28 +267,29 @@ class Terrain:
             for v in q:
                 around.setdefault(v, []).append(q)
         three = lambda q: len({int(self.layer[v]) for v in q}) == 3
-        start = self.layer.copy()
-        for seed in range(5, 25):                    # and a new start when it circles around the last few
-            self.layer[:] = start
-            rng = np.random.default_rng(seed)             # a random step now and then leads out of dead ends
-            for _ in range(400):
-                mixed = [q for q in tris if three(q)]
-                if not mixed:
-                    return tris
-                for q in mixed:
-                    if not three(q):
-                        continue
-                    best, free = None, rng.random() < 0.25
-                    for v in q:
-                        old = self.layer[v]
-                        for new in {int(self.layer[w]) for w in q} - {int(old)}:
-                            self.layer[v] = new
-                            score = (rng.random() if free else sum(map(three, around[v])), old == ROAD, sum(int(self.layer[w]) != new for r in around[v] for w in r))
-                            if best is None or score < best[0]:
-                                best = (score, v, new)
-                        self.layer[v] = old
-                    self.layer[best[1]] = best[2]
-        raise AssertionError(f"{len(mixed)} triangles with three layers")
+        rng = np.random.default_rng(5)
+        bad = dict.fromkeys(q for q in tris if three(q))               # ordered, so that every build gives the same map
+        for _ in range(200000):
+            if not bad:
+                return tris
+            q = list(bad)[int(rng.integers(min(len(bad), 50)))]
+            best, free = None, rng.random() < 0.1                     # a random step now and then leads out of dead ends
+            for v in q:
+                old = self.layer[v]
+                for new in sorted({int(self.layer[w]) for w in q} - {int(old)}):
+                    self.layer[v] = new
+                    score = (rng.random() if free else sum(map(three, around[v])), old == ROAD,
+                             sum(int(self.layer[w]) != new for r in around[v] for w in r), rng.random())
+                    if best is None or score < best[0]:
+                        best = (score, v, new)
+                self.layer[v] = old
+            self.layer[best[1]] = best[2]
+            for r in around[best[1]]:
+                if three(r):
+                    bad[r] = None
+                else:
+                    bad.pop(r, None)
+        raise AssertionError(f"{len(bad)} triangles with three layers")
 
     def build(self, m, holes):
         tris = self.two_layers()
@@ -354,6 +356,10 @@ class Terrain:
         for i in range(n):
             for j in range(n):
                 lo = int(mesh[i * k:i * k + k + 1, j * k:j * k + k + 1].min())
+                x, y = i * S - HALF, j * S - HALF
+                for a, b, c1, d, z in sewer.underground():
+                    if x < c1 and x + S > a and y < d and y + S > b:
+                        lo = min(lo, z + 24)
                 top[i, j] = (lo - 40) // 64 * 64
         used = np.zeros((n, n), bool)
         cnt = 0

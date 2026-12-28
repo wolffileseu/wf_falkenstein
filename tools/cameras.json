@@ -177,6 +177,8 @@
   {"name": "s_brook_portal_n", "view": [-2010, 2050, 10, 4, 92]},
   {"name": "s_brook_s", "view": [-2100, -560, 30, 12, 285]},
   {"name": "s_wolfsgrund", "view": [-2030, -1130, -70, 0, 262]},
+  {"name": "s_wolfsgrund_near", "view": [-2017, -1310, -100, 4, 270]},
+  {"name": "s_brook_n_near", "view": [-2009, 2270, -20, 4, 90]},
   {"name": "s_mouth", "view": [-2170, 200, 0, 14, 325]},
   {"name": "s_mouth_near", "view": [-2050, 64, -66, 4, 0]},
   {"name": "s_mouth_path", "view": [-2500, -250, 170, 14, 32]},
