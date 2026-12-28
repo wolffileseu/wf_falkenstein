@@ -32,7 +32,7 @@ def carve(X, Y, h):
     """Bed and banks: steep towards the fence, easy to climb on the other side, a ramp where the path comes down."""
     d, near = X - middle(Y), np.clip((np.abs(Y - 64) - 90) / 200, 0, 1)
     west, east = np.maximum(-d - 44, 0) * (.5 + .34 * near), np.maximum(d - 44, 0) * 1.1
-    west = west + np.maximum(-d - 330, 0) * 2.5                              # the bank ends at the hill instead of cutting through it
+    west = west + np.maximum(-d - 330, 0) * (1.1 - .34 * near)                           # the bank ends at the hill instead of cutting through it
     q = bed(Y) + west + east
     q = np.where((Y >= 0) & (Y <= 128) & (X > CX) & (X <= CUT[0]), bed(Y), q)
     ok = (Y >= Y0) & (Y <= Y1) & (X < L.C[0] - 32)

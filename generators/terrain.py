@@ -158,6 +158,9 @@ class Terrain:
         verge = (60 * smoothstep((dy - 150) / 260) + 45 * noise * smoothstep((dy - 150) / 120)) * (1 - edge)
         h = np.where(self.exit, floor * (1 - edge) + verge + h * edge + 170 * noise * np.sin(np.pi * edge), h)
         h, stream = sewer.carve(X, Y, h)
+        # the knoll between the path and the brook would break off steeply: some of its triangles got no light
+        w = smoothstep(1.5 - np.hypot(X + 2430, Y + 640) / 260)
+        h = np.where(stream, h, h * (1 - w) + np.minimum(h, gaussian_filter(h, 2.2)) * w)
         # Texture layers.
         gx, gy = np.gradient(h, L.GRID)
         slope = np.hypot(gx, gy)
