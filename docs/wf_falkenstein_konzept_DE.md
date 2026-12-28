@@ -76,6 +76,7 @@ Abkürzungen nur für die Achse: der Warmgang hinter den Racks auf -1 und die Gi
 
 ## 6. Leben und Easter Eggs
 
+- **Drei Tafeln in der Hall of Fame:** Modder, Mapper und die Leute hinter dieser Map (`hall_of_fame.txt`).
 - **Überwachung:** zehn Kameras, alle live auf dem Monitor im Security Center, mit zwei Knöpfen zum Umschalten.
 - **Automaten** im Pausenraum geben Dosen und Tüten aus, die heilen.
 - **Wachmann** mit Donut im Anmeldehäuschen.
@@ -101,7 +102,6 @@ Abkürzungen nur für die Achse: der Warmgang hinter den Racks auf -1 und die Gi
 ## 8. Noch offen
 
 - Balance mit Menschen: In den Bot-Runden gewinnen bisher immer die Alliierten, Bots verteidigen schwach.
-- Namen für die 24 Felder der drei Tafeln in der Hall of Fame.
 - Einige Räume sind noch leer.
 
 Eigene Version bauen? Siehe [MAKE_YOUR_OWN.md](MAKE_YOUR_OWN.md). Lizenz: CC BY-NC-SA 4.0.

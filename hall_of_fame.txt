@@ -1,1 +1,24 @@
-# Eine Zeile pro Eintrag: Nick;Jahr;Rolle   (Rolle optional)
+# Names on the three plaques in the Hall of Fame, up to eight per plaque.
+# One line per field:  plaque;name;text above the name      (plaque = gold, silver or bronze)
+# A field without a line shows the WF mark.
+gold;bani;ETPro
+gold;Jaybird;Jaymod
+gold;tjw;ETPub
+gold;S.S.jetPilot;No Quarter
+gold;N!trox*;N!tmod
+gold;TheSilencerPL;silEnT
+gold;Dinius;TJMod
+gold;-IronMonkey-;ETNam
+silver;ginc;Supply Depot
+silver;Dersaidin;Adlernest Bremen
+silver;Apple & GW;Special Delivery
+silver;Moonkey;Frostbite
+silver;Brevik;Braundorf
+silver;SteelRat;Snatch! V2 Base
+silver;chavo one;Venice
+silver;Fix;Marrakech Streets
+bronze;wahke;Uplink
+bronze;Dennis;Tester
+bronze;La-Co@sT;Tester
+bronze;DrEvil;Omni-Bot
+bronze;Splash Damage;Enemy Territory

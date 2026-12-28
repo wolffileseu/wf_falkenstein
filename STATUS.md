@@ -164,6 +164,7 @@ Rückmeldungen des Autors zu 1.0.8.
   - **Bach:** Hinter beiden Mauern geht es unterirdisch weiter, nur zum Ansehen (`culvert()` in `generators/sewer.py`, Länge `DEPTH`). Vorher stand dort das Gelände direkt hinter den Stäben.
   - **Eigene Versionen:** Anleitung `docs/MAKE_YOUR_OWN.md`, `tools/rename.py` gibt einer Kopie einen eigenen Namen, `tools/editor.cmd` zeigt die Map im Editor. `manual/*.map` wird jetzt wirklich dazugemischt (`generators/handmade.py`), das hatte bisher gefehlt.
   - **Ladebild:** Titel auf "Operation: Uplink" gekürzt, er lief über den Rahmen. Auf dem Zettel stehen jetzt die Ziele. `tools/loadnote.py` zeichnet ihn mit der Schrift des Spiels und prüft, ob alles hineinpasst.
+  - **Tafeln in der Hall of Fame** tragen jetzt Namen: Gold die Modder, Silber die Mapper der meistgespielten Community-Maps, Bronze der Autor, die Tester, DrEvil (Omni-Bot) und Splash Damage. Namen der Modder aus den Credits der Mods, Mapper und Spielzahlen von Trackbase.
   - **Drehkreuz** bleibt mit Satchel sprengbar (Entscheidung des Autors), auch wenn die Achse das ebenfalls kann.
   - **Dokumente:** Konzept (DE und EN) neu geschrieben, wie die Map heute ist. Bauvorgabe als historisch gekennzeichnet, Maßplan ergänzt.
   - **Lizenz:** CC BY-NC-SA 4.0 (Entscheidung des Autors, 28.12.2026). Fremde Sounds, Logos und Levelshots und das Wolffiles-Logo sind ausgenommen.
@@ -256,7 +257,7 @@ Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `ble
 Nach dem Test der a08 mit Mitspielern folgt das Release 1.0, nicht wie geplant eine b1. Offen bis dahin: Funde aus dem Spielertest, Inhalt der drei Hall-of-Fame-Tafeln, die elf leeren Räume, FPS draußen und im Kontrollraum, Final-Compile, Test auf W:ET 2.60b, `.blend`-Dateien und Klon-Test für GitHub.
 
 ## Offene Punkte
-1. Welche Namen kommen in die 24 Felder der drei Tafeln in der Hall of Fame (`hall_of_fame.txt`)?
+1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
 2. Ideen für die Räume, die noch leer sind.
 3. Balance mit echten Spielern. Gefragt sind vor allem: Verteidigung der Achse, Dauer der Runden, Nutzen des Kanals.
 

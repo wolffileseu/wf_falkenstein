@@ -76,6 +76,7 @@ Shortcuts for the Axis only: the hot aisle behind the racks on -1, and the basem
 
 ## 6. Life and easter eggs
 
+- **Three plaques in the Hall of Fame:** modders, mappers and the people behind this map (`hall_of_fame.txt`).
 - **Surveillance:** ten cameras, all live on the monitor in the Security Center, with two buttons to switch.
 - **Vending machines** in the break room sell cans and bags that heal.
 - **A guard** with a donut in the registration hut.
@@ -101,7 +102,6 @@ Shortcuts for the Axis only: the hot aisle behind the racks on -1, and the basem
 ## 8. Still open
 
 - Balance with human players: in the bot matches the Allies have always won so far, bots defend badly.
-- Names for the 24 fields of the three plaques in the Hall of Fame.
 - Some rooms are still empty.
 
 Want to build your own version? See [MAKE_YOUR_OWN.md](MAKE_YOUR_OWN.md). License: CC BY-NC-SA 4.0.
