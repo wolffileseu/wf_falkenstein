@@ -16,10 +16,10 @@ The setup downloads the compiler, the editor, ET: Legacy, Blender and the Python
 
 ## 2. Give it your own name
 
-Do this first. Two maps with the same file names in `etmain` disturb each other.
+Do this first. Two maps with the same file names in `etmain` disturb each other. The name may have up to 14 characters: small letters, digits and `_`.
 
 ```powershell
-_tools\venv\Scripts\python tools/rename.py wf_falkenstein_xmas "Operation: Uplink - Xmas"
+_tools\venv\Scripts\python tools/rename.py wf_uplink_xmas "Operation: Uplink - Xmas"
 ```
 
 ## 3. Build

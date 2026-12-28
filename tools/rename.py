@@ -1,4 +1,4 @@
-"""Turns a copy of this project into a map with a name of its own: rename.py wf_falkenstein_xmas "Operation: Uplink - Xmas"
+"""Turns a copy of this project into a map with a name of its own: rename.py wf_uplink_xmas "Operation: Uplink - Xmas"
 
 Run it once, in your own clone, before the first build. A map of your own needs its own name: two pk3 files with the same
 file names in etmain disturb each other. It renames files and folders and every mention of the name in generators, tools,
@@ -10,8 +10,8 @@ import sys
 from common import *
 
 OLD, KEEP = "wf_falkenstein", ("README.md", "STATUS.md", "CREDITS.md", "tools/rename.py", "docs/MAKE_YOUR_OWN.md")
-if len(sys.argv) < 2 or not re.fullmatch(r"[a-z0-9_]{3,24}", sys.argv[1]):
-    sys.exit('usage: rename.py new_name ["Title of the map"]    (small letters, digits and _, 3 to 24 characters)')
+if len(sys.argv) < 2 or not re.fullmatch(r"[a-z0-9_]{3,14}", sys.argv[1]):
+    sys.exit('usage: rename.py new_name ["Title of the map"]    (small letters, digits and _, 3 to 14 characters: the game takes no paths over 63)')
 new, title = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None
 if MAPNAME != OLD:
     sys.exit(f"this copy is already called {MAPNAME}")
