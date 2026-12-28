@@ -102,6 +102,10 @@ b("p2_hof_pc", 735, 1050, 2, 0, 22, 62)
 b("p2_hof_racks", 620, 900, 2, 300)
 b("p2_hof_racks_n", 990, 1210, 2, 115)
 b("p2_hof_gold", 975, 1050, 2, 0, 2)
+import floorplans                                       # every floor plan from the front
+for n, (k, x, y, side) in floorplans.SIGNS.items():
+    dx, dy, yaw = {"n": (0, 1, 270), "s": (0, -1, 90), "e": (1, 0, 180), "w": (-1, 0, 0)}[side]
+    b(f"plan_{n}", x + 84 * dx + 14 * dy, y + 84 * dy + 14 * dx, k, yaw)
 b("p2_hof_plaques", 930, 900, 2, 40, 4)
 b("m1_tapes", 1080, 1770, -1, 90, 20)
 b("m1_power", 712, 200, -1, 90, 6)

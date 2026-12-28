@@ -173,6 +173,9 @@ for n in ("author_hair", "tester_hair"):
                f"\t{{\n\t\tmap {MODEL}{n}.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
 for n in range(1, N_POSTERS + 1):
     lit(f"poster_{n}")
+import floorplans
+for n in floorplans.SIGNS:
+    lit(f"floorplan_{n}", "nonsolid", "nomarks")
 lit("keyboard")
 lit("tester_board")
 lit("tester_sign")
@@ -206,9 +209,10 @@ for n in ("skeleton_dev", "lancamp"):
 out.append(f"{MODEL}lancamp_glow\n{{\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}lancamp_glow.tga\n\t\trgbGen wave sin 0.85 0.15 0 0.7\n\t}}\n}}")
 
 # command map (limbo menu and compass)
-for suffix, mode in (("automap", ("depthFunc equal", "rgbGen identity")), ("trans", ("blendfunc blend", "rgbGen identity", "alphaGen vertex"))):
-    out.append("\n".join([f"levelshots/wf_falkenstein_cc_{suffix}", "{", "\tnopicmip", "\tnocompress", "\tnomipmaps", "\t{",
-                          "\t\tclampmap levelshots/wf_falkenstein_cc.tga", *("\t\t" + l for l in mode), "\t}", "}"]))
+for q in ("", *(f"_{n}" for n in range(4))):                                # one per layer, see commandmap.LAYERS
+    for suffix, pic, mode in (("automap", (q or "_2") + "_compass", ("depthFunc equal", "rgbGen identity")), ("trans", q + "_cc", ("blendfunc blend", "rgbGen identity", "alphaGen vertex"))):
+        out.append("\n".join([f"levelshots/wf_falkenstein{q}_cc_{suffix}", "{", "\tnopicmip", "\tnocompress", "\tnomipmaps", "\t{",
+                              f"\t\tclampmap levelshots/wf_falkenstein{pic}.tga", *("\t\t" + l for l in mode), "\t}", "}"]))
 
 try:
     import shaders_extra

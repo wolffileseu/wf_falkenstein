@@ -1,16 +1,30 @@
 """Command map (levelshots/wf_falkenstein_cc.tga), drawn from the terrain grid
 and the generated brushes so that it always matches the geometry."""
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-import building
 import compound
+import floorplans
 import layout as L
 import terrain as T
 from mapfmt import ROOT, Brush, Map
 
 SIZE, H = 1024, L.PLAY + 256               # same extent as mapcoordsmins/maxs
 SS = 2                                     # supersampling
+# Pictures the game picks by the height of the player: (floor, highest origin). An origin is 24 above the floor.
+# The hills with the Allied camps are as high as floor +1, so ground floor and +1 share one picture: with a picture of its own
+# +1 would show up outside, and the limbo menu draws only the spawn flags whose height belongs to the picture shown.
+# All flags therefore lie between -40 and 508 (gameplay.spawn_group). The server sends heights of icons and team mates
+# in steps of 128 cut off towards 0: 508 keeps 512 on +2.
+# The original 2.60b has room for four pictures (MAX_COMMANDMAP_LAYERS); a fifth overwrites the first one and the zoom,
+# and all icons are gone. So +2 and the roof share a picture as well. BOX: the second floor on a shared picture.
+LAYERS = [(-2, -204), (-1, -40), (0, 508), (2, 8192)]
+BOX = {0: 1, 2: 3}
+assert len(LAYERS) <= 4
+
+
+def layer_keys():
+    return {"cclayers": len(LAYERS), **{f"cclayerceil{n}": z for n, (_, z) in enumerate(LAYERS)}}
 
 
 def px(x, y):
@@ -52,20 +66,34 @@ def draw():
         d.rectangle((*px(lo[0], hi[1]), *px(hi[0], lo[1])), fill=(v, v, v))
     d.rectangle((*px(x0, y1), *px(x1, y0)), outline="#2c2c2a", width=5)
     d.line((*px(L.GATE[0], y0), *px(L.GATE[1], y0)), fill="#c9a23a", width=9)
-    m = Map()
-    building.build(m)
-    r = (*px(L.BX, L.BY + L.BL), *px(L.BX + L.BW, L.BY))
-    d.rectangle(r, fill="#c4beb0", outline="#1c1c1c", width=6)
-    for b in m.world.brushes:
-        if isinstance(b, Brush):
-            lo, hi = b.bounds()
-            if lo[2] < L.Z[0] + 62 < hi[2] and hi[0] <= L.BX + L.BW + 8:
-                d.rectangle((*px(lo[0], hi[1]), *px(hi[0], lo[1])), fill="#35322e")
-    im = im.resize((SIZE, SIZE), Image.LANCZOS)
-    out = ROOT / "src/levelshots/wf_falkenstein_cc.tga"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    im.save(out)
-    print("command map written")
+    out = ROOT / "src/levelshots"
+    out.mkdir(parents=True, exist_ok=True)
+    save = lambda q, name: q.resize((SIZE, SIZE), Image.LANCZOS).save(out / f"wf_falkenstein{name}.tga")
+    for n, (k, _) in enumerate(LAYERS):
+        q = im if k == 0 else ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(.5)).enhance(.5)      # inside: only the floor counts
+        save(floor(q.copy(), k, False), f"_{n}_compass")
+        q = floor(q.copy(), k)
+        if k in BOX:
+            floorplans.panel(q, SS, BOX[k])
+        if k == 0:
+            save(q, "_cc")                                              # the one picture for menus
+        save(q, f"_{n}_cc")
+    print(f"command map written, {len(LAYERS)} layers")
+
+
+def floor(im, k, text=True):
+    """Plan of one floor at the place of the building, with labels and a plate that names the floor."""
+    x0, y0, x1, y1 = (round(v) for v in (*px(L.BX, L.BY + L.BL), *px(L.BX + L.BW, L.BY)))
+    p = floorplans.marked(k, x1 - x0, 15 * SS if text else 0)
+    im.paste(p, (x0, y0))
+    if not text:
+        return im
+    d = ImageDraw.Draw(im)
+    f, t = floorplans.font(26 * SS), floorplans.NAMES[k]
+    w = d.textlength(t, font=f) + 14 * SS
+    d.rounded_rectangle((x1 + 5 * SS, y0, x1 + 5 * SS + w, y0 + 34 * SS), 5 * SS, fill="#1f2320", outline="#c9a23a", width=2 * SS)
+    d.text((x1 + 5 * SS + w / 2, y0 + 17 * SS), t, font=f, fill="#f0e6c8", anchor="mm")
+    return im
 
 
 if __name__ == "__main__":

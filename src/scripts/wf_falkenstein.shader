@@ -3319,6 +3319,166 @@ textures/wf_falkenstein/poster_9
 	}
 }
 
+textures/wf_falkenstein/floorplan_0_n
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_0_n.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_0_n.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_0_s
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_0_s.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_0_s.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_0_e
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_0_e.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_0_e.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_p1_n
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_p1_n.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_p1_n.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_p1_s
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_p1_s.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_p1_s.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_p2_n
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_p2_n.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_p2_n.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_p2_s
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_p2_s.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_p2_s.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_m1_w
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_m1_w.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_m1_w.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_m2_c
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_m2_c.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_m2_c.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floorplan_m2_h
+{
+	qer_editorimage textures/wf_falkenstein/floorplan_m2_h.tga
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floorplan_m2_h.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/keyboard
 {
 	qer_editorimage textures/wf_falkenstein/keyboard.tga
@@ -3824,7 +3984,7 @@ levelshots/wf_falkenstein_cc_automap
 	nocompress
 	nomipmaps
 	{
-		clampmap levelshots/wf_falkenstein_cc.tga
+		clampmap levelshots/wf_falkenstein_2_compass.tga
 		depthFunc equal
 		rgbGen identity
 	}
@@ -3837,6 +3997,106 @@ levelshots/wf_falkenstein_cc_trans
 	nomipmaps
 	{
 		clampmap levelshots/wf_falkenstein_cc.tga
+		blendfunc blend
+		rgbGen identity
+		alphaGen vertex
+	}
+}
+
+levelshots/wf_falkenstein_0_cc_automap
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_0_compass.tga
+		depthFunc equal
+		rgbGen identity
+	}
+}
+
+levelshots/wf_falkenstein_0_cc_trans
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_0_cc.tga
+		blendfunc blend
+		rgbGen identity
+		alphaGen vertex
+	}
+}
+
+levelshots/wf_falkenstein_1_cc_automap
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_1_compass.tga
+		depthFunc equal
+		rgbGen identity
+	}
+}
+
+levelshots/wf_falkenstein_1_cc_trans
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_1_cc.tga
+		blendfunc blend
+		rgbGen identity
+		alphaGen vertex
+	}
+}
+
+levelshots/wf_falkenstein_2_cc_automap
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_2_compass.tga
+		depthFunc equal
+		rgbGen identity
+	}
+}
+
+levelshots/wf_falkenstein_2_cc_trans
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_2_cc.tga
+		blendfunc blend
+		rgbGen identity
+		alphaGen vertex
+	}
+}
+
+levelshots/wf_falkenstein_3_cc_automap
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_3_compass.tga
+		depthFunc equal
+		rgbGen identity
+	}
+}
+
+levelshots/wf_falkenstein_3_cc_trans
+{
+	nopicmip
+	nocompress
+	nomipmaps
+	{
+		clampmap levelshots/wf_falkenstein_3_cc.tga
 		blendfunc blend
 		rgbGen identity
 		alphaGen vertex

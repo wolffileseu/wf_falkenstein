@@ -28,10 +28,11 @@ def at(x, y, z):
     return (round(BX + x), round(BY + y), round(z))
 
 
-def spawn_group(m, team, desc, name, pts, active=True, wobj_state_name=None):
-    """team: 1 axis, 2 allies. pts: (x, y, z, yaw) with z = floor height."""
+def spawn_group(m, team, desc, name, pts, active=True, flag_z=None):
+    """team: 1 axis, 2 allies. pts: (x, y, z, yaw) with z = floor height. flag_z keeps the flag on the picture with the other
+    flags (commandmap.LAYERS); the game spawns a player at the point closest to the flag, so it must stay nearest to its own points."""
     cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-    m.ent("team_WOLF_objective", origin=(round(cx), round(cy), round(pts[0][2]) + 72), description=desc, spawnflags=team,
+    m.ent("team_WOLF_objective", origin=(round(cx), round(cy), round(pts[0][2]) + 72 if flag_z is None else flag_z), description=desc, spawnflags=team,
           targetname=f"{name}_wobj", scriptname=f"{name}_wobj")
     for x, y, z, yaw in pts:
         m.ent("team_CTF_redspawn" if team == 1 else "team_CTF_bluespawn", origin=(round(x), round(y), round(z) + 32), angle=yaw,
@@ -51,11 +52,11 @@ def spawns(m, t):
         pts = [(cx + dx * (170 + 64 * (i % 4)), cy + (-32 if i < 4 else 32), 0, yaw) for i in range(8)]
         spawn_group(m, 1, desc, name, pts)
     pts = [(*at(560 + 80 * i, 430 + 80 * j, 0)[:2], Z[-2], 270) for j in range(4) for i in range(4)]
-    spawn_group(m, 1, BASE, "base", pts)
+    spawn_group(m, 1, BASE, "base", pts, flag_z=0)
     pts = []
     for x, y in SPAWN_P2:
         pts.append((BX + x, BY + y, Z[2], 0 if x > 1100 else (90 if y > 1000 else 270)))
-    spawn_group(m, 1, TOP, "top", pts, active=False)
+    spawn_group(m, 1, TOP, "top", pts, active=False, flag_z=480)
     # Allied forward spawn along the south side of the NOC
     pts = [(*at(700 + 64 * i, 1300 + 64 * j, 0)[:2], Z[1], 90) for j in range(2) for i in range(6)]
     spawn_group(m, 2, NOC, "noc", pts, active=False)
@@ -297,7 +298,7 @@ def cabinets(m, x, y, z, yaw, name, health=True, ammo=True):
     m.ent("misc_commandmap_marker", origin=(x, y, z + 48), targetname=f"{name}_mcm", scriptname=f"{name}_mcm")
     cx, cy = x + front[0] * 40, y + front[1] * 40
     toi(m, f"{name}_toi", f"{name}_mcm", box(cx - 60, cy - 60, z + 4, cx + 60, cy + 60, z + 96, TRIG), "Cabinets", "the Supply Cabinets",
-        "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/wf_falkenstein/cm_supply")
+        "Supply cabinets.", "Supply cabinets.", 35, customimage="gfx/limbo/cm_healthammo")
 
 
 def mg(m, x, y, floor, yaw, harc=50):
@@ -333,7 +334,7 @@ def inside(m):
     m.add(lb(vx - 40, vy - 10, vz, vx + 40, vy + 10, vz + 40, {"t": METAL_L, "*": METAL}, True))
     m.ent("team_CTF_redflag", origin=at(vx, vy, vz + 41), angle=270, scriptname="tapes", message="the Master Tapes", count=1,
           model="models/mapobjects/wf_falkenstein/master_tapes.md3")
-    m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 60), targetname="tapes_mcm", scriptname="tapes_mcm")
+    m.ent("misc_commandmap_marker", origin=at(vx, vy, vz - 12), targetname="tapes_mcm", scriptname="tapes_mcm")
     toi(m, "tapes_toi", "tapes_mcm", lb(vx - 100, vy - 100, vz, vx + 100, vy + 60, vz + 100, TRIG), "Master Tapes", "the Master Tapes",
         "Keep the Allies from stealing the Master Tapes.", "Steal the Master Tapes and take them to the Uplink Terminal on the roof.", 19, objflags=2,
         customimage="gfx/wf_falkenstein/cm_tapes")
@@ -399,8 +400,7 @@ def command_post(m):
     m.ent("func_static", b(), targetname="cp_clip", scriptname="cp_clip")
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)
     toi(m, "cp_toi", "cp_built", lb(x - 40, y - 90, z, x + 110, y + 90, z + 90, TRIG), "Command Post", "the Command Post",
-        "Stop the Allies from constructing the Command Post.", "Construct the Command Post for faster charge bars.", 64, objflags=48, score=5,
-        customimage="gfx/wf_falkenstein/cm_command_post")
+        "Stop the Allies from constructing the Command Post.", "Construct the Command Post for faster charge bars.", 64, objflags=48, score=5)      # icons of the game
 
 
 def cameras(m):

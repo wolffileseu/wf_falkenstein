@@ -32,6 +32,11 @@ lines = ["wait 200", "team s", "wait 60", "cg_draw2D 0", "cg_drawGun 0"]
 for c in cams:
     x, y, z, pitch, yaw = c["view"]
     lines += [f"setviewpos {x} {y} {z} {yaw}", "wait 30", f"screenshotJPEG {c['name']}", "wait 10"]
+if os.environ.get("MAPS"):                   # MAPS=r or b (team): compass and big map as a player at every camera
+    lines = ["wait 200", f"team {os.environ['MAPS']} 2 8", "wait 780", "god", "noclip"]
+    for c in cams:
+        x, y, z, pitch, yaw = c["view"]
+        lines += [f"setviewpos {x} {y} {z} {yaw}", "wait 30", "+mapexpand", "wait 60", f"screenshotJPEG {c['name']}", "wait 10", "-mapexpand", "wait 10"]
 if stock:
     mapname, cams = stock, [dict(name=f"stock_{i}") for i in range(3)]
     lines = ["wait 200", "team s"] + [x for c in cams for x in ("wait 40", f"screenshotJPEG {c['name']}")]

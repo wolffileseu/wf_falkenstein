@@ -154,6 +154,15 @@ Funde des ersten Testers (=WF= Dennis) und Wünsche des Autors:
 - **Tests:** alle Durchläufe von `tools/playtest.py`, Sounds mit Donner, packtest, rotationtest bestanden. Bot-Match 6 gegen 6: Alliierte gewinnen nach 12:38. Bildrate gegen 1.0 (GTX 1080, 1600 x 900): draußen 3 bis 12 % weniger, mindestens 119 fps.
 - **Büro der Map-Tester** auf +2 gegenüber der Hall of Fame: Whiteboard mit den Namen in Ingame-Farben (Liste in `generators/testers.py`), drei frei erfundene Spieler im Stil von 2003, Röhrenmonitore, Energydrinks einer erfundenen Marke, Notizzettel.
 
+## Version 1.0.8 (28.12.2026)
+Wunsch des Autors: je Etage eine eigene Karte, dazu die Etagenpläne an den Wänden und kleinere Symbole.
+- Kompass, große Karte und Limbo-Menü wechseln mit der Höhe des Spielers (`cclayers`, Grenzen in `generators/commandmap.py`, `LAYERS`): vier Bilder: -2, -1, Erdgeschoss mit +1, +2 mit Dach.
+- **Abweichung:** Nicht jede Etage hat ein eigenes Bild. Das originale 2.60b hat nur Platz für vier; mit einem fünften verschwanden dort alle Symbole und -2 zeigte das Dach (gefunden mit `MAPS=r tools/test260.py`). Erdgeschoss und +1 gehören zusammen (+1 steht daneben im Kasten): Die Hügel mit den Alliierten-Spawns liegen so hoch wie +1, und die Engine unterscheidet nur nach Höhe.
+- Alle Spawnflaggen liegen auf der Ebene des Erdgeschosses. Sie sind im Limbo-Menü sichtbar, wenn man es draußen, im Erdgeschoss oder auf +1 öffnet.
+- Zehn Etagenpläne "You are here / Sie sind hier" an Treppen und Eingang (`generators/floorplans.py`, aus den gebauten Wänden gezeichnet), nicht solide.
+- Symbole der Karte (Wunsch des Autors): Command Post, Vorratsschränke und LKW sind die Original-Bilder des Spiels, nur per Name verwendet. Unsere Objectives sind neu gerendert, mit den Fotomaterialien der Map, dunkel und abgenutzt wie die Originale (`blender/icons.py`, `generators/icons.py`); Sprengziele zeigen das Ziel mit Dynamit davor, ebenfalls eigenes Modell: Das Original-Dynamit per Shader zu verkleinern klappt auf 2.60b, ET: Legacy kachelt es aber.
+- **Bekannte Grenzen (Engine):** Wer das Limbo-Menü auf -2, -1, +2 oder dem Dach öffnet, sieht keine Spawnflaggen; die Spawnwahl davor und der automatische Spawn gelten weiter. Der Server schickt Höhen nur in 128er-Schritten, -1 (Spieler bei z -96) zählt deshalb als Erdgeschoss: Mitspieler auf -1 erscheinen dort, und auf der großen Karte von -1 fehlt die eigene Position (im Kompass ist man immer die Mitte). Abhilfe wäre, die ganze Map 36 Units tiefer zu legen, mit Bot-Wegpunkten, Kameras und Ortsnamen. Das originale 2.60b schickt für Zielsymbole gar keine Höhe, dort liegen sie alle auf dem Bild des Erdgeschosses. Das Symbol der Stromverteilung erscheint ebenfalls dort, auf -1 steht dafür die Beschriftung "POWER".
+
 ## Version 1.0.7 (27.12.2026)
 Wunsch des Autors: Der Tunnelausgang soll echt wirken, bei Nacht. Der Autor hat die Bilder bestätigt.
 - Statt der gemalten Bildwand liegt hinter dem Tunnel eine gebaute Schlucht mit Straße, Laterne, Fichten und dem echten Himmel der Map. Das Dorf in der Tiefe ist ein Bild der Map Wolfsgrund, mit Nachtlicht neu berechnet (`village_night_1/2`).

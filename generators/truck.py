@@ -106,7 +106,7 @@ def build(m, t):
     m.ent("target_speaker", origin=(x + 240, y, z + 40), targetname="truck_engine", scriptname="truck_engine", noise="sound/player/default/blank.wav")
     toi(m, "truck_toi", "truck_repair", rel(b, -230, -230, -60, 230, 230, 120, TRIG), "Truck", "the Truck",
         "Stop the Truck. Dynamite and satchel charges damage it.", "Repair the Truck and escort it to the tunnel in the southeast.", 14, objflags=16,
-        customimage="gfx/wf_falkenstein/cm_truck", override="The Truck has been repaired")
+        customimage="gfx/limbo/cm_truck", override="The Truck has been repaired")
     m.ents[-1].brushes.append(org(b))
     # carries the repair state only; parked far above the map
     m.ent("func_constructible", [box(x, y, 2300, x + 16, y + 16, 2316, CLIP)], targetname="truck_repair", scriptname="truck_repair", spawnflags=553, health=50)
