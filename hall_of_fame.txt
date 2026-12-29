@@ -21,4 +21,5 @@ bronze;wahke;Uplink
 bronze;Dennis;Tester
 bronze;La-Co@sT;Tester
 bronze;DrEvil;Omni-Bot
+bronze;Maleficus;Fritz Bot
 bronze;Splash Damage;Enemy Territory

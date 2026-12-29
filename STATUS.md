@@ -164,7 +164,7 @@ Rückmeldungen des Autors zu 1.0.8.
   - **Bach:** Hinter beiden Mauern geht es unterirdisch weiter, nur zum Ansehen (`culvert()` in `generators/sewer.py`, Länge `DEPTH`). Vorher stand dort das Gelände direkt hinter den Stäben.
   - **Eigene Versionen:** Anleitung `docs/MAKE_YOUR_OWN.md`, `tools/rename.py` gibt einer Kopie einen eigenen Namen, `tools/editor.cmd` zeigt die Map im Editor. `manual/*.map` wird jetzt wirklich dazugemischt (`generators/handmade.py`), das hatte bisher gefehlt.
   - **Ladebild:** Titel auf "Operation: Uplink" gekürzt, er lief über den Rahmen. Auf dem Zettel stehen jetzt die Ziele. `tools/loadnote.py` zeichnet ihn mit der Schrift des Spiels und prüft, ob alles hineinpasst.
-  - **Tafeln in der Hall of Fame** tragen jetzt Namen: Gold die Modder, Silber die Mapper der meistgespielten Community-Maps, Bronze der Autor, die Tester, DrEvil (Omni-Bot) und Splash Damage. Namen der Modder aus den Credits der Mods, Mapper und Spielzahlen von Trackbase.
+  - **Tafeln in der Hall of Fame** tragen jetzt Namen: Gold die Modder, Silber die Mapper der meistgespielten Community-Maps, Bronze der Autor, die Tester, DrEvil (Omni-Bot), Maleficus (Fritz Bot) und Splash Damage. Namen der Modder aus den Credits der Mods, Mapper und Spielzahlen von Trackbase.
   - **Drehkreuz** bleibt mit Satchel sprengbar (Entscheidung des Autors), auch wenn die Achse das ebenfalls kann.
   - **Dokumente:** Konzept (DE und EN) neu geschrieben, wie die Map heute ist. Bauvorgabe als historisch gekennzeichnet, Maßplan ergänzt.
   - **Lizenz:** CC BY-NC-SA 4.0 (Entscheidung des Autors, 28.12.2026). Fremde Sounds, Logos und Levelshots und das Wolffiles-Logo sind ausgenommen.
