@@ -23,3 +23,5 @@ bronze;La-Co@sT;Tester
 bronze;DrEvil;Omni-Bot
 bronze;Maleficus;Fritz Bot
 bronze;Splash Damage;Enemy Territory
+bronze;Legacy Team;ET: Legacy
+bronze;ydnar;Q3Map2
