@@ -86,6 +86,9 @@ Shortcuts for the Axis only: the hot aisle behind the racks on -1, and the basem
 - **Gallery of the ET mods** on -1, and levelshots of well-known custom maps on the walls.
 - **Sewer:** a rubber duck, and a nook where somebody moved in with an old PC.
 - **WolfDOS PC** in the Hall of Fame, and the author in more than one place.
+- **Lost & Found** with forgotten things from the six original maps, in the rear hall.
+- **Five garden gnomes** hidden all over the map. Whoever shoots the last one triggers a message for everybody.
+- **Cat** on the warm rack in the control room, a **red button** nobody should press, a **games machine** with a game of its own and a **printer** with an eternal paper jam.
 - **Washrooms** where everything works.
 - **Hints at Wolfsgrund:** the town sign, the tunnel, the lettering at the brook.
 

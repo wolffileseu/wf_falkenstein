@@ -119,7 +119,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -937.00 496.00 -208.00
+		origin -937.00 488.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 70
@@ -128,7 +128,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_01_loop.wav"
-		origin -32.00 1050.00 -208.00
+		origin -40.00 1050.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 70
@@ -623,7 +623,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/air_conditioner_loop.wav"
-		origin -980.00 1530.00 -208.00
+		origin -980.00 1514.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 110
@@ -632,7 +632,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/air_conditioner_loop.wav"
-		origin 96.00 1154.00 348.00
+		origin 88.00 1154.00 348.00
 		looped "on"
 		broadcast "no"
 		volume 130
@@ -641,7 +641,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/air_conditioner_loop.wav"
-		origin 96.00 748.00 348.00
+		origin 88.00 748.00 348.00
 		looped "on"
 		broadcast "no"
 		volume 130
@@ -650,7 +650,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/air_conditioner_loop.wav"
-		origin 96.00 144.00 348.00
+		origin 88.00 144.00 348.00
 		looped "on"
 		broadcast "no"
 		volume 130
@@ -1043,6 +1043,24 @@ speakerScript
 		broadcast "no"
 		volume 45
 		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/cat_purr_loop.wav"
+		origin -783.00 934.00 229.00
+		looped "on"
+		broadcast "no"
+		volume 110
+		range 150
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/printer_jam_loop.wav"
+		origin -724.00 0.00 224.00
+		looped "on"
+		broadcast "no"
+		volume 80
+		range 230
 	}
 
 	speakerDef {

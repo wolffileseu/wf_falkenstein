@@ -60,4 +60,7 @@ if own:
     RAWBSP.parent.mkdir(exist_ok=True)
     shutil.copy2(bsp, RAWBSP)
     lower.lower(bsp)
+    if "bsp" in steps:                     # speakers out of the walls of the map just compiled
+        subprocess.run([sys.executable, str(ROOT / "generators" / "ambience.py")], check=True, stdout=subprocess.DEVNULL)
+        stage_assets()
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")

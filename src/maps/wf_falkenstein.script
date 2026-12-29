@@ -2202,6 +2202,299 @@ egg_phone
 	}
 }
 
+egg_gnome0
+{
+	trigger run
+	{
+		trigger egg_gnome0_sound broken
+	}
+}
+
+egg_gnome0_sound
+{
+	spawn
+	{
+		accum 0 set 0
+	}
+
+	trigger broken
+	{
+		playsound sound/wf_falkenstein/gnome_break.wav volume 127
+		trigger egg_gnome0_sound count
+	}
+
+	trigger count
+	{
+		accum 0 inc 1
+		accum 0 trigger_if_equal 1 egg_gnome0_sound found1
+		accum 0 trigger_if_equal 2 egg_gnome0_sound found2
+		accum 0 trigger_if_equal 3 egg_gnome0_sound found3
+		accum 0 trigger_if_equal 4 egg_gnome0_sound found4
+		accum 0 trigger_if_equal 5 egg_gnome0_sound found5
+	}
+
+	trigger found1
+	{
+		wm_announce "Garden gnome 1 of 5 found."
+	}
+
+	trigger found2
+	{
+		wm_announce "Garden gnome 2 of 5 found."
+	}
+
+	trigger found3
+	{
+		wm_announce "Garden gnome 3 of 5 found."
+	}
+
+	trigger found4
+	{
+		wm_announce "Garden gnome 4 of 5 found."
+	}
+
+	trigger found5
+	{
+		wm_announce "All garden gnomes found! The valley is safe."
+		trigger egg_gnome0_sound party
+		trigger egg_gnome1_sound party
+		trigger egg_gnome2_sound party
+		trigger egg_gnome3_sound party
+		trigger egg_gnome4_sound party
+	}
+
+	trigger party
+	{
+		playsound sound/wf_falkenstein/gnome_all.wav volume 127
+	}
+}
+
+egg_gnome1
+{
+	trigger run
+	{
+		trigger egg_gnome1_sound broken
+	}
+}
+
+egg_gnome1_sound
+{
+	spawn
+	{
+	}
+
+	trigger broken
+	{
+		playsound sound/wf_falkenstein/gnome_break.wav volume 127
+		trigger egg_gnome0_sound count
+	}
+
+	trigger party
+	{
+		playsound sound/wf_falkenstein/gnome_all.wav volume 127
+	}
+}
+
+egg_gnome2
+{
+	trigger run
+	{
+		trigger egg_gnome2_sound broken
+	}
+}
+
+egg_gnome2_sound
+{
+	spawn
+	{
+	}
+
+	trigger broken
+	{
+		playsound sound/wf_falkenstein/gnome_break.wav volume 127
+		trigger egg_gnome0_sound count
+	}
+
+	trigger party
+	{
+		playsound sound/wf_falkenstein/gnome_all.wav volume 127
+	}
+}
+
+egg_gnome3
+{
+	trigger run
+	{
+		trigger egg_gnome3_sound broken
+	}
+}
+
+egg_gnome3_sound
+{
+	spawn
+	{
+	}
+
+	trigger broken
+	{
+		playsound sound/wf_falkenstein/gnome_break.wav volume 127
+		trigger egg_gnome0_sound count
+	}
+
+	trigger party
+	{
+		playsound sound/wf_falkenstein/gnome_all.wav volume 127
+	}
+}
+
+egg_gnome4
+{
+	trigger run
+	{
+		trigger egg_gnome4_sound broken
+	}
+}
+
+egg_gnome4_sound
+{
+	spawn
+	{
+	}
+
+	trigger broken
+	{
+		playsound sound/wf_falkenstein/gnome_break.wav volume 127
+		trigger egg_gnome0_sound count
+	}
+
+	trigger party
+	{
+		playsound sound/wf_falkenstein/gnome_all.wav volume 127
+	}
+}
+
+egg_cat
+{
+	activate axis
+	{
+		trigger egg_cat_sound meow
+	}
+
+	activate allies
+	{
+		trigger egg_cat_sound meow
+	}
+}
+
+egg_cat_sound
+{
+	spawn
+	{
+		accum 0 set 0
+	}
+
+	trigger meow
+	{
+		accum 0 inc 1
+		accum 0 trigger_if_equal 1 egg_cat_sound one
+		accum 0 trigger_if_equal 2 egg_cat_sound two
+	}
+
+	trigger one
+	{
+		playsound sound/wf_falkenstein/cat_meow_1.wav volume 127
+	}
+
+	trigger two
+	{
+		accum 0 set 0
+		playsound sound/wf_falkenstein/cat_meow_2.wav volume 127
+	}
+}
+
+egg_button
+{
+	activate axis
+	{
+		trigger egg_button_sound push
+	}
+
+	activate allies
+	{
+		trigger egg_button_sound push
+	}
+}
+
+egg_button_sound
+{
+	spawn
+	{
+		accum 0 set 0
+	}
+
+	trigger push
+	{
+		accum 0 abort_if_equal 1
+		accum 0 set 1
+		playsound sound/wf_falkenstein/egg_alarm.wav volume 127
+		alertentity egg_flash
+		wait 3300
+		wm_announce "All backups deleted. Just kidding!"
+		wait 90000
+		accum 0 set 0
+	}
+}
+
+egg_arcade
+{
+	activate axis
+	{
+		trigger egg_arcade_sound play
+	}
+
+	activate allies
+	{
+		trigger egg_arcade_sound play
+	}
+}
+
+egg_arcade_sound
+{
+	spawn
+	{
+	}
+
+	trigger play
+	{
+		playsound sound/wf_falkenstein/arcade.wav volume 110
+	}
+}
+
+egg_printer
+{
+	activate axis
+	{
+		trigger egg_printer_sound kick
+	}
+
+	activate allies
+	{
+		trigger egg_printer_sound kick
+	}
+}
+
+egg_printer_sound
+{
+	spawn
+	{
+	}
+
+	trigger kick
+	{
+		playsound sound/wf_falkenstein/take_bag.wav volume 100
+	}
+}
+
 egg_phone_sound
 {
 	spawn

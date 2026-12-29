@@ -17,7 +17,7 @@ terrain = Terrain()
 terrain.build(m, compound.HOLES)
 building.build(m)
 compound.build(m)
-for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "dctech", "spares", "rooms", "testers", "washroom", "vending", "eggs", "gallery", "floorplans", "sewer", "climate", "storm", "vis", "nature", "hut", "waysigns"):
+for name in ("props", "lighting", "gameplay", "dish", "truck", "cctv", "sounds", "racks", "dctech", "spares", "rooms", "testers", "washroom", "vending", "eggs", "eggs2", "gallery", "floorplans", "sewer", "climate", "storm", "vis", "nature", "hut", "waysigns"):
     if importlib.util.find_spec(name):
         importlib.import_module(name).build(m, terrain)
 importlib.import_module("truck").portal(m, terrain)

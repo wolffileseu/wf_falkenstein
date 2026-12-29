@@ -231,6 +231,15 @@ C = [f"{MODEL}crt_compile{q}.tga" for q in ("", "_2", "", "_2", "", "_2", "_3", 
 out.append(f"{MODEL}crt_compile\n{{\n\tqer_editorimage {C[0]}\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 1 {' '.join(C)}\n\t\trgbGen identity\n\t}}\n}}")
 for n in ("cobweb", "cobweb_r"):
     sh(n, f"qer_editorimage {B}{n}.tga", "surfaceparm nolightmap", "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks", *stage(n, "blendFunc blend", "rgbGen const ( 0.35 0.36 0.35 )"))
+for n in ("cat", "red_button", "lostfound"):
+    model(n)
+model("gnome", moving=True)                   # a game entity, it can be shot to pieces
+model("printer", glow="printer_glow")
+model("arcade", glow="arcade_glow", wave="noise 0.95 0.05 0 6")
+C = [f"{B}arcade_{q}.tga" for q in (1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8)]
+out.append(f"{MODEL}arcade_screen\n{{\n\tqer_editorimage {C[0]}\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 1.8 {' '.join(C)}\n\t\trgbGen identity\n\t}}\n}}")
+for n in ("half_rack", "button_plate"):
+    lit(n, "metalsteps")
 for n in ("skeleton_dev", "lancamp"):
     model(n)
 out.append(f"{MODEL}lancamp_glow\n{{\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}lancamp_glow.tga\n\t\trgbGen wave sin 0.85 0.15 0 0.7\n\t}}\n}}")

@@ -87,6 +87,9 @@ Abkürzungen nur für die Achse: der Warmgang hinter den Racks auf -1 und die Gi
 - **Kanal:** eine Gummiente und eine Nische, in der jemand mit einem alten PC eingezogen ist.
 - **WolfDOS-PC** in der Hall of Fame und der Autor als Figur, an mehr als einem Ort.
 - **Toiletten**, in denen alles funktioniert.
+- **Fundbüro** mit vergessenen Sachen aus den sechs Originalmaps, in der hinteren Halle.
+- **Fünf Gartenzwerge**, versteckt auf der ganzen Map. Wer den letzten zerschießt, löst eine Meldung für alle aus.
+- **Katze** auf dem warmen Rack im Kontrollraum, **roter Knopf**, den niemand drücken soll, **Spielautomat** mit eigenem Spiel und ein **Drucker** mit ewigem Papierstau.
 - **Hinweise auf Wolfsgrund:** Ortsschild, Tunnel, Schriftzug am Bach.
 
 ## 7. Technik

@@ -951,6 +951,50 @@ for _n in range(1, N_POSTERS + 1):
     REG[f"poster_{_n}"] = lambda n=_n: poster(n)
 
 
+@tex
+def half_rack():
+    """Front of the low rack in the control room, put together from the front plates on the sheet of the racks."""
+    q = Image.open(ROOT / "src/models/mapobjects/wf_falkenstein/rack_a.tga").convert("RGB")
+    im = Image.new("RGB", (512, 1024), "#15171a")
+    y = 40
+    for b in ((2, 803, 509, 846), (2, 849, 509, 893), (2, 897, 509, 940), (322, 609, 702, 749), (322, 753, 830, 795), (515, 803, 1021, 892), (2, 945, 509, 988), (2, 897, 509, 940)):
+        p = q.crop(b)
+        p = p.resize((448, round(p.height * 448 / p.width)), Image.LANCZOS)
+        im.paste(p, (32, y))
+        y += p.height + 4
+    d = ImageDraw.Draw(im)
+    while y < 960:                              # blind plates
+        d.rectangle((32, y, 479, min(y + 40, 980)), fill="#23262b", outline="#0c0d0f", width=2)
+        y += 44
+    for x in (8, 486):                          # rails with their holes
+        d.rectangle((x, 24, x + 18, 1000), fill="#34383e")
+        for k in range(36, 990, 14):
+            d.rectangle((x + 6, k, x + 12, k + 6), fill="#08090a")
+    d.rectangle((0, 0, 511, 1023), outline="#2b2e33", width=8)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+@tex
+def button_plate():
+    """Yellow plate of the red button; the button itself sits on the lower part."""
+    im = Image.new("RGB", (512, 768), "#c9a11d")
+    d = ImageDraw.Draw(im)
+    for k in range(-768, 1280, 96):
+        d.polygon([(k, 0), (k + 48, 0), (k + 48 - 768, 768), (k - 768, 768)], fill="#17171a")
+    d.rectangle((40, 40, 471, 727), fill="#d0cbbd")
+    d.rectangle((40, 40, 471, 727), outline="#17171a", width=4)
+    f = ImageFont.truetype("arialbd.ttf", 82)
+    d.text((256, 108), "DO NOT", font=f, fill="#a3201a", anchor="mm")
+    d.text((256, 200), "PRESS", font=f, fill="#a3201a", anchor="mm")
+    d.text((256, 270), "Really. - IT", font=ImageFont.truetype("segoepr.ttf", 38), fill="#20304e", anchor="mm")
+    for p in ((62, 62), (450, 62), (62, 705), (450, 705)):
+        d.ellipse((p[0] - 11, p[1] - 11, p[0] + 11, p[1] + 11), fill="#84878a", outline="#3a3c3f", width=2)
+    a = np.asarray(im).astype(np.float32) / 255
+    n = np.random.default_rng(9).normal(0, .018, (768, 512, 1)).astype(np.float32)
+    y = np.linspace(0, 1, 768)[:, None, None]
+    return np.clip(a * (1.02 - .14 * y) + n, 0, 1).astype(np.float32)
+
+
 def original_frame(name):
     """Frame and title for a map of the game itself; the picture is not ours and hangs in front of it (props.original)."""
     im = Image.new("RGB", (512, 512), "#0d0f12")

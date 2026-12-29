@@ -3765,6 +3765,356 @@ textures/wf_falkenstein/poster_9
 	}
 }
 
+textures/wf_falkenstein/poster_10
+{
+	qer_editorimage textures/wf_falkenstein/poster_10.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_10.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_11
+{
+	qer_editorimage textures/wf_falkenstein/poster_11.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_11.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_12
+{
+	qer_editorimage textures/wf_falkenstein/poster_12.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_12.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_13
+{
+	qer_editorimage textures/wf_falkenstein/poster_13.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_13.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_14
+{
+	qer_editorimage textures/wf_falkenstein/poster_14.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_14.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_15
+{
+	qer_editorimage textures/wf_falkenstein/poster_15.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_15.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_16
+{
+	qer_editorimage textures/wf_falkenstein/poster_16.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_16.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_17
+{
+	qer_editorimage textures/wf_falkenstein/poster_17.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_17.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_18
+{
+	qer_editorimage textures/wf_falkenstein/poster_18.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_18.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_19
+{
+	qer_editorimage textures/wf_falkenstein/poster_19.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_19.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_20
+{
+	qer_editorimage textures/wf_falkenstein/poster_20.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_20.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_21
+{
+	qer_editorimage textures/wf_falkenstein/poster_21.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_21.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_22
+{
+	qer_editorimage textures/wf_falkenstein/poster_22.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_22.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_23
+{
+	qer_editorimage textures/wf_falkenstein/poster_23.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_23.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_24
+{
+	qer_editorimage textures/wf_falkenstein/poster_24.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_24.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_25
+{
+	qer_editorimage textures/wf_falkenstein/poster_25.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_25.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_26
+{
+	qer_editorimage textures/wf_falkenstein/poster_26.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_26.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_27
+{
+	qer_editorimage textures/wf_falkenstein/poster_27.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_27.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_28
+{
+	qer_editorimage textures/wf_falkenstein/poster_28.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_28.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_29
+{
+	qer_editorimage textures/wf_falkenstein/poster_29.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_29.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_30
+{
+	qer_editorimage textures/wf_falkenstein/poster_30.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_30.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_31
+{
+	qer_editorimage textures/wf_falkenstein/poster_31.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_31.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_32
+{
+	qer_editorimage textures/wf_falkenstein/poster_32.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_32.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_33
+{
+	qer_editorimage textures/wf_falkenstein/poster_33.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_33.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/poster_34
+{
+	qer_editorimage textures/wf_falkenstein/poster_34.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/poster_34.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/frame_oasis
 {
 	qer_editorimage textures/wf_falkenstein/frame_oasis.tga
@@ -4571,6 +4921,123 @@ textures/wf_falkenstein/cobweb_r
 		map textures/wf_falkenstein/cobweb_r.tga
 		blendFunc blend
 		rgbGen const ( 0.35 0.36 0.35 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/cat
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/cat.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/cat.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/red_button
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/red_button.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/red_button.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/lostfound
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/lostfound.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/lostfound.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/gnome
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/gnome.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/gnome.tga
+		rgbGen lightingDiffuse
+	}
+}
+
+models/mapobjects/wf_falkenstein/printer
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/printer.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/printer.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/printer_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/arcade
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/arcade.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/arcade.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/arcade_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave noise 0.95 0.05 0 6
+	}
+}
+
+models/mapobjects/wf_falkenstein/arcade_screen
+{
+	qer_editorimage textures/wf_falkenstein/arcade_1.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 1.8 textures/wf_falkenstein/arcade_1.tga textures/wf_falkenstein/arcade_2.tga textures/wf_falkenstein/arcade_3.tga textures/wf_falkenstein/arcade_4.tga textures/wf_falkenstein/arcade_5.tga textures/wf_falkenstein/arcade_6.tga textures/wf_falkenstein/arcade_7.tga textures/wf_falkenstein/arcade_7.tga textures/wf_falkenstein/arcade_7.tga textures/wf_falkenstein/arcade_7.tga textures/wf_falkenstein/arcade_7.tga textures/wf_falkenstein/arcade_8.tga textures/wf_falkenstein/arcade_8.tga textures/wf_falkenstein/arcade_8.tga textures/wf_falkenstein/arcade_8.tga textures/wf_falkenstein/arcade_8.tga
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/half_rack
+{
+	qer_editorimage textures/wf_falkenstein/half_rack.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/half_rack.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/button_plate
+{
+	qer_editorimage textures/wf_falkenstein/button_plate.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/button_plate.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
 	}
 }
 
@@ -5496,6 +5963,96 @@ models/mapobjects/wf_falkenstein/retro_screen_inst
 	{
 		animMap 1.5 models/mapobjects/wf_falkenstein/retro_screen.tga models/mapobjects/wf_falkenstein/retro_screen.tga models/mapobjects/wf_falkenstein/retro_screen_2.tga models/mapobjects/wf_falkenstein/retro_screen_2.tga models/mapobjects/wf_falkenstein/retro_screen_3.tga models/mapobjects/wf_falkenstein/retro_screen_4.tga models/mapobjects/wf_falkenstein/retro_screen_3.tga models/mapobjects/wf_falkenstein/retro_screen_4.tga models/mapobjects/wf_falkenstein/retro_screen_3.tga models/mapobjects/wf_falkenstein/retro_screen_4.tga models/mapobjects/wf_falkenstein/retro_screen_5.tga models/mapobjects/wf_falkenstein/retro_screen_6.tga models/mapobjects/wf_falkenstein/retro_screen_5.tga models/mapobjects/wf_falkenstein/retro_screen_6.tga models/mapobjects/wf_falkenstein/retro_screen_5.tga models/mapobjects/wf_falkenstein/retro_screen_6.tga
 		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/cat_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/cat.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/cat.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/cat.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/red_button_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/red_button.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/red_button.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/red_button.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/lostfound_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/lostfound.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/lostfound.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/lostfound.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/printer_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/printer.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/printer.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/printer.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+	{
+		map models/mapobjects/wf_falkenstein/printer_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/arcade_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/arcade.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/arcade.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/arcade.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+	{
+		map models/mapobjects/wf_falkenstein/arcade_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave noise 0.95 0.05 0 6
 	}
 }
 

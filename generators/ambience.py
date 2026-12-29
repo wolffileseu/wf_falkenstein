@@ -3,6 +3,7 @@
 Speaker scripts cost no entities. The ranges are short on purpose: a machine is heard next to it, not through the building."""
 import math
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from common import lower_z
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP = ROOT / "src" / "maps" / "wf_falkenstein.map"
+RAW = ROOT / "build" / "raw" / "wf_falkenstein.bsp"
 OUT = ROOT / "src" / "sound" / "maps" / "wf_falkenstein.sps"
 REL = "sound/wf_falkenstein/ambience/"
 OUT_REL = "sound/wf_falkenstein/outside/"
@@ -33,6 +35,8 @@ RULES = [
     (r"siren_mast", "../outside/distant_speaker_hum_loop", 255, 420, 40, None),
     (r"power_panel", "electrical_atmos_loop", 220, 260, 40, "power_hum"),       # silenced by the script when it is blown up
     (r"crt_monitor|retro_pc|uplink_terminal", "computer_server_room_loop", 45, 170, 170, None),
+    (r"cat", "cat_purr_loop", 110, 150, 40, None),
+    (r"printer", "printer_jam_loop", 80, 230, 40, None),
     (r"vending_(cola|snack)", "air_conditioner_loop", 90, 170, 90, None),
 ]
 LIMIT = 250                       # the engine takes 256
@@ -104,10 +108,42 @@ def height(z):
     return z + 40 if round(z) in (-336, -120, 0, 96, 312, 528, 744) else z
 
 
+def solid_test():
+    """Is a point inside a wall? The engine never plays a loop from there. Asks the compiled map, tools/build.py calls again after the bsp stage."""
+    if not RAW.exists():
+        return lambda p: False
+    b = RAW.read_bytes()
+    lump = lambda i, fmt, size: [struct.unpack_from(fmt, b, o) for o0, n in [struct.unpack_from("<2i", b, 8 + 8 * i)] for o in range(o0, o0 + n, size)]
+    planes, nodes, leafs = lump(2, "<4f", 16), lump(3, "<3i", 36), lump(4, "<i", 48)
+
+    def inside(p):
+        n = 0
+        while n >= 0:
+            q = planes[nodes[n][0]]
+            n = nodes[n][1 if p[0] * q[0] + p[1] * q[1] + p[2] * q[2] >= q[3] else 2]
+        return leafs[-n - 1][0] < 0
+    return inside
+
+
+def free(p, inside, name):
+    """The same place, or the nearest one beside it outside all walls."""
+    if not inside(p):
+        return p
+    for r in range(4, 100, 4):
+        for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r)):
+            q = (p[0] + dx * (1 + 4 / r), p[1] + dy * (1 + 4 / r), p[2])
+            if not inside((p[0] + dx, p[1] + dy, p[2])) and not inside(q):
+                print("speaker out of the wall:", name.split("/")[-1], p, "->", q)
+                return q
+    raise SystemExit(f"speaker in solid: {name} {p}")
+
+
 def build():
     s = [((REL + q[0]).replace("ambience/../", ""), (*q[1][:2], height(q[1][2])), *q[2:]) for q in speakers()] + outside()
     s += radios()
     assert 0 < len(s) <= LIMIT, len(s)
+    walls = solid_test()
+    s = [(q[0], free(q[1], walls, q[0]), *q[2:]) for q in s]
     text = "speakerScript\n{\n"
     for loop, (x, y, z), volume, reach, name in s:
         text += f'\tspeakerDef {{\n\t\tnoise "{loop}.wav"\n\t\torigin {x:.2f} {y:.2f} {lower_z(z):.2f}\n'

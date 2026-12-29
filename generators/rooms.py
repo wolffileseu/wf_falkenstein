@@ -77,6 +77,11 @@ def build(m, terrain):
     c("carton_stack", 480, 300, 180)
     c("carton_stack", 480, 340, 200 - 20)
     c("crate_transport", 470, 420, 0)
+    # corridors left and right of the main entrance: a gallery of the maps the community plays (free walls: 88 wide, 56 deep)
+    for x, yaw, ys in ((904, 0, (1440, 1660, 1880)), (1048, 180, (1390,)), (744, 0, (1320, 1480, 1660)),
+                       (888, 0, (100, 250, 400, 550)), (728, 0, (220, 420, 620))):
+        for y in ys:
+            poster(m, x, y, z + EYE - 36, yaw)
     if EMPTY_ROOMS:
         empty_rooms(m, c)
 

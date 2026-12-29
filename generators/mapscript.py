@@ -160,6 +160,8 @@ for _i, (_kind, _x, _y) in enumerate(washroom.WATER):
 E.update(vending.script())
 # easter egg: the red telephone in the LAN party camp dials into the internet
 E["egg_phone"] = {f"activate {t}": ["trigger egg_phone_sound ring"] for t in ("axis", "allies")}
+import eggs2
+E.update(eggs2.script(say))
 E["egg_phone_sound"] = {"spawn": [], "trigger ring": ["playsound sound/wf_falkenstein/modem.wav volume 127"]}
 # the way in at the brook: dynamite only. The yard stays shut, this way ends at the power
 E["culvert_grate"] = {"spawn": ["wait 200", "constructible_class 3", "setstate culvert_broken invisible"],
