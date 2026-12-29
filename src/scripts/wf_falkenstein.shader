@@ -3765,6 +3765,174 @@ textures/wf_falkenstein/poster_9
 	}
 }
 
+textures/wf_falkenstein/frame_oasis
+{
+	qer_editorimage textures/wf_falkenstein/frame_oasis.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_oasis.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_oasis
+{
+	qer_editorimage levelshots/oasis.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/oasis.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_goldrush
+{
+	qer_editorimage textures/wf_falkenstein/frame_goldrush.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_goldrush.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_goldrush
+{
+	qer_editorimage levelshots/goldrush.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/goldrush.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_battery
+{
+	qer_editorimage textures/wf_falkenstein/frame_battery.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_battery.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_battery
+{
+	qer_editorimage levelshots/battery.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/battery.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_fueldump
+{
+	qer_editorimage textures/wf_falkenstein/frame_fueldump.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_fueldump.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_fueldump
+{
+	qer_editorimage levelshots/fueldump.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/fueldump.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_radar
+{
+	qer_editorimage textures/wf_falkenstein/frame_radar.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_radar.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_radar
+{
+	qer_editorimage levelshots/radar.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/radar.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/frame_railgun
+{
+	qer_editorimage textures/wf_falkenstein/frame_railgun.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/frame_railgun.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/original_railgun
+{
+	qer_editorimage levelshots/railgun.tga
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map levelshots/railgun.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/floorplan_0_n
 {
 	qer_editorimage textures/wf_falkenstein/floorplan_0_n.tga

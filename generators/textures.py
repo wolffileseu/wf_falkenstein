@@ -11,7 +11,7 @@ from scipy.ndimage import gaussian_filter
 
 import testers_tex
 from mapfmt import ROOT
-from pictures import MODS, N_POSTERS, POSTERS
+from pictures import MODS, N_POSTERS, ORIGINALS, POSTERS
 
 OUT = ROOT / "src" / "textures" / "wf_falkenstein"
 REG = {}
@@ -949,6 +949,20 @@ for _n in MODS:
 
 for _n in range(1, N_POSTERS + 1):
     REG[f"poster_{_n}"] = lambda n=_n: poster(n)
+
+
+def original_frame(name):
+    """Frame and title for a map of the game itself; the picture is not ours and hangs in front of it (props.original)."""
+    im = Image.new("RGB", (512, 512), "#0d0f12")
+    d = ImageDraw.Draw(im)
+    d.rectangle((17, 17, 494, 422), outline="#8d8f92", width=3)
+    d.text((256, 455), name.upper(), font=ImageFont.load_default(34), fill="#e8e4da", anchor="mm")
+    d.text((256, 488), "ORIGINAL MAP", font=ImageFont.load_default(20), fill="#c9a24a", anchor="mm")
+    return np.asarray(im).astype(np.float32) / 255
+
+
+for _n in ORIGINALS:
+    REG[f"frame_{_n}"] = lambda n=_n: original_frame(n)
 
 
 def _bolt(seed):

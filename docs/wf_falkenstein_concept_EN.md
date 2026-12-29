@@ -77,6 +77,7 @@ Shortcuts for the Axis only: the hot aisle behind the racks on -1, and the basem
 ## 6. Life and easter eggs
 
 - **Three plaques in the Hall of Fame:** modders, mappers and the people behind this map (`hall_of_fame.txt`).
+- **Posters** of real maps all over the building, the six original maps of the game beside the door of the Hall of Fame.
 - **Surveillance:** ten cameras, all live on the monitor in the Security Center, with two buttons to switch.
 - **Vending machines** in the break room sell cans and bags that heal.
 - **A guard** with a donut in the registration hut.

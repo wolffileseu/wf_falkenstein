@@ -25,6 +25,7 @@ Brook sound (`outside/brook_loop.wav`), rubber duck and the sewer are own work; 
 | `poster_*.tga`: Supply_Depot_2 (levelshot with frame and title) | author unknown | levelshot | https://wolffiles.eu/files/supply-depot-2 | selected by the operator of Wolffiles.eu; no restriction found in the package |
 | `poster_*.tga`: Tram_Siege_2 (levelshot with frame and title) | mp_tram conversion by lowlife, lefty and others | levelshot | https://wolffiles.eu/files/tram-siege-2 | selected by the operator of Wolffiles.eu; no restriction found in the package |
 | `poster_*.tga`: Tramfight (levelshot with frame and title) | author unknown | levelshot | https://wolffiles.eu/files/tramfight-b2 | selected by the operator of Wolffiles.eu; no restriction found in the package |
+| `original_*` (shader only, no file in this repository or in the pk3) | Splash Damage / id Software / Activision | levelshots of the six original maps | `pak0.pk3` of the installed game | shown from the player's own game files, nothing is copied |
 | `mod_vanguardmod.tga` (logo on a sign) | VanguardMod, mod of the map author | `images/brand/emblem-512.png` | https://vanguardmod.com/ | provided by the map author |
 | `mod_etlegacy.tga` (logo on a sign) | ET: Legacy team | ET: Legacy 2.86.2, legacy mod pk3, `ui/assets/etl_logo_huge.tga` | https://www.etlegacy.com/ | logo belongs to the mod team, shown as a tribute |
 | `mod_jaymod.tga` (logo on a sign) | Jaymod team | `ui/assets/jaymod.tga` | https://wolffiles.eu/files/jaymod-220 | logo belongs to the mod team, shown as a tribute |

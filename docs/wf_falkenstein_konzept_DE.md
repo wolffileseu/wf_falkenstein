@@ -77,6 +77,7 @@ Abkürzungen nur für die Achse: der Warmgang hinter den Racks auf -1 und die Gi
 ## 6. Leben und Easter Eggs
 
 - **Drei Tafeln in der Hall of Fame:** Modder, Mapper und die Leute hinter dieser Map (`hall_of_fame.txt`).
+- **Poster** echter Maps im ganzen Gebäude, die sechs Originalmaps des Spiels neben der Tür der Hall of Fame.
 - **Überwachung:** zehn Kameras, alle live auf dem Monitor im Security Center, mit zwei Knöpfen zum Umschalten.
 - **Automaten** im Pausenraum geben Dosen und Tüten aus, die heilen.
 - **Wachmann** mit Donut im Anmeldehäuschen.

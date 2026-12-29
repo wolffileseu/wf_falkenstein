@@ -7,7 +7,7 @@ import md3
 from itertools import count
 
 from building import HOF2
-from pictures import N_POSTERS
+from pictures import N_POSTERS, ORIGINALS
 from gameplay import CLIP, SCREENS, STATUS_ROWS, Z, at, lb
 from mapfmt import CAULK, ROOT, box
 from mats import *
@@ -58,15 +58,24 @@ def poster(m, x, y, zz, yaw):
     m.add(lb(x0, y - 36, zz, x1, y + 36, zz + 72, {"e" if s > 0 else "w": T(f"poster_{n}", fit=(1, 1)), "*": METAL}, True))
 
 
+def original(m, name, x, y, zz):
+    """Framed picture of one of the game's own maps, on a wall that faces yaw 0: our frame with the title,
+    the levelshot of the game on a panel of its own in front of it."""
+    m.add(lb(x, y - 36, zz, x + 3, y + 36, zz + 72, {"e": T(f"frame_{name}", fit=(1, 1)), "*": METAL}, True),
+          lb(x + 3, y - 33, zz + 13, x + 4, y + 33, zz + 69, {"e": T(f"original_{name}", fit=(1, 1)), "w": CAULK, "*": METAL}, True))
+
+
 def hall_of_fame(m):
     a, b, c, d = HOF2
     z = Z[2]
     rack_row(m, 580, b + 24, z, 90, ROW)
     rack_row(m, 580, d - 24, z, 270, ROW)
-    # carpet and framed levelshots of real maps, four beside the plaques, four beside the door
+    # carpet, framed levelshots of community maps beside the plaques, the original maps beside the door
     m.add(lb(a + 40, y0 := 990, z, c - 90, y0 + 128, z + 1, {"t": CARPET, "*": METAL_L}, True), lb(c - 110, 800, z, c - 70, 1300, z + 1, {"t": CARPET, "*": METAL_L}, True))
-    for i, (wall_x, y) in enumerate([(c - 24, 760), (c - 24, 955), (c - 24, 1145), (c - 24, 1340), (a + 24, 760), (a + 24, 900), (a + 24, 1200), (a + 24, 1340)]):
-        poster(m, wall_x, y, z + EYE - 36, 180 if i < 4 else 0)
+    for y in (760, 955, 1145, 1340):
+        poster(m, c - 24, y, z + EYE - 36, 180)
+    for name, y in zip(ORIGINALS, (740, 840, 940, 1168, 1268, 1368)):      # read from left to right, facing the door
+        original(m, name, a + 24, y, z + EYE - 36)
     for y in (860, 1050, 1240):                          # spotlights for the plaques
         m.add(lb(c - 108, y - 6, z + L.CLEAR - 14, c - 96, y + 6, z + L.CLEAR, METAL_L, True))
         m.ent("light", origin=at(c - 102, y, z + 130), light=170, spawnflags=3, _color="1 0.95 0.86")
