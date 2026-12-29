@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 import layout as L
+import sound_doors
 import md3
 import terrain as terr
 from building import HOF2
@@ -120,7 +121,7 @@ def hall(m):
     a, b, c, d = HOF2
     z = Z[2]
     v = Tex(P + "door_security", fit=(1, 1))
-    slide(m, "hof_door", [lb(a + 5, 1002, z, a + 15, 1106, z + D, {"e": v, "w": v, "*": METAL_L})], 90, axis_only=False, key=-1, wait=-1, speed=60)
+    slide(m, "hof_door", [lb(a + 5, 1002, z, a + 15, 1106, z + D, {"e": v, "w": v, "*": METAL_L})], 90, axis_only=False, key=-1, wait=-1, speed=44, type=sound_doors.VAULT)
     px = c - 46                               # items need 18 units of free space around them
     for i, y in enumerate((860, 1050, 1240)):
         m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))

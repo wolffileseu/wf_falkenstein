@@ -3,6 +3,7 @@ import math
 
 import layout as L
 import sewer
+import sound_doors
 import md3
 import washroom
 import building
@@ -71,7 +72,7 @@ def toi(m, name, target, brush, short, track, axis, allied, flags, **k):
 
 
 def slide(m, name, brushes, yaw, axis_only=True, **k):
-    keys = dict(targetname=name, scriptname=name, angle=yaw, speed=130, wait=2, lip=4, type=1)
+    keys = dict(targetname=name, scriptname=name, angle=yaw, speed=130, wait=2, lip=4, type=sound_doors.SECURITY)
     if axis_only:
         keys.update(AXD)
     keys.update(k)
@@ -171,7 +172,7 @@ def rotating(m, name, hx, hy, z, axis, length, team=None, kind="door_steel"):
     k = {"team": team} if team else {}
     if length < 0:
         k["spawnflags"] = 16                       # REVERSE: both leaves of a pair swing to the same side
-    m.ent("func_door_rotating", [leaf, lb(hx - 2, hy - 2, z + 40, hx + 2, hy + 2, z + 60, ORG)], type=4 if kind == "door_wood" else 1,
+    m.ent("func_door_rotating", [leaf, lb(hx - 2, hy - 2, z + 40, hx + 2, hy + 2, z + 60, ORG)], type=4 if kind == "door_wood" else sound_doors.STEEL,
           speed=100, **k)
 
 
@@ -217,7 +218,7 @@ def doors(m):
     slide(m, "tunnel_door", [lb(64, 12, z, 192, 20, z + 128, {"n": s, "s": s, "*": METAL_L})], 0, _cs=1)           # closed, it holds back the red light of the tunnel
     v = Tex(P + "door_security", fit=(1, 1))
     slide(m, "vault_door", [lb(1040, VAULT[1] + 3, Z[-1], 1136, VAULT[1] + 13, Z[-1] + D, {"n": v, "s": v, "*": METAL_L})], 0,
-          axis_only=False, key=-1, wait=-1, speed=40)
+          axis_only=False, key=-1, wait=-1, type=sound_doors.VAULT, speed=40)
     vault_locks(m)
 
 
