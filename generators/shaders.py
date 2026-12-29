@@ -191,7 +191,7 @@ out.append(f"{MODEL}foliage\n{{\n\tqer_editorimage {MODEL}foliage.tga\n\tq3map_b
 out.append(f"{MODEL}water_run\n{{\n\tcull disable\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}water_run.tga\n"
            f"\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t\ttcMod scroll 0.15 1.6\n\t}}\n}}\n")
 model("author")
-for n in ("author_hair", "tester_hair"):
+for n in ("author_hair", "tester_hair", "prisoner_hair"):
     out.append(f"{MODEL}{n}\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
                f"\t{{\n\t\tmap {MODEL}{n}.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
 for n in range(1, N_POSTERS + 1):
@@ -210,6 +210,14 @@ for n in "123":                               # the testers play the map
     pics = " ".join(f"{B}tester_play_{n}{k}.tga" for k in "1234")
     out.append(f"{B}tester_screen_{n}\n{{\n\tqer_editorimage {B}tester_play_{n}1.tga\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 0.{int(n) + 2} {pics}\n\t\trgbGen identity\n\t}}\n}}")
 model("tester")
+model("prisoner")
+model("guardroom")
+import guardroom_tex
+for n in guardroom_tex.SIGNS:
+    lit(n, "nomarks")
+lcd("booking", *guardroom_tex.BOOKING, fps=.7)
+model("slr")
+model("cat_ent", "cat", moving=True)
 model("tester_office")
 out.append(f"{MODEL}tester_smoke\n{{\n\tcull none\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n"
            f"\tdeformVertexes autosprite2\n\t{{\n\t\tclampmap {MODEL}tester_smoke.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen wave sin 0.8 0.15 0 0.3\n\t\ttcMod turb 0 0.05 0 0.22\n\t}}\n}}")

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy.ndimage import gaussian_filter
 
+import guardroom_tex
 import testers_tex
 from mapfmt import ROOT
 from pictures import MODS, N_POSTERS, ORIGINALS, POSTERS
@@ -1120,6 +1121,9 @@ REG["tester_board"], REG["tester_sign"] = testers_tex.board, testers_tex.sign
 for _i in range(3):
     for _k in range(testers_tex.FRAMES):
         REG[f"tester_play_{_i + 1}{_k + 1}"] = lambda i=_i, k=_k: testers_tex.screen(i, k)
+
+
+REG.update(guardroom_tex.REG)
 
 
 def save(name, arr):

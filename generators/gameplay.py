@@ -55,7 +55,7 @@ def spawns(m, t):
     for (cx, cy), desc, name, dx, yaw in ((L.OUTPOST_NW, OUT_N, "outpost_n", 1, 315), (L.OUTPOST_SE, OUT_S, "outpost_s", -1, 135)):
         pts = [(cx + dx * (170 + 64 * (i % 4)), cy + (-32 if i < 4 else 32), 0, yaw) for i in range(8)]
         spawn_group(m, 1, desc, name, pts)
-    pts = [(*at(560 + 80 * i, 430 + 80 * j, 0)[:2], Z[-2], 270) for j in range(4) for i in range(4)]
+    pts = [(*at(536 + 68 * i, 430 + 80 * j, 0)[:2], Z[-2], 270) for j in range(4) for i in range(4)]
     spawn_group(m, 1, BASE, "base", pts, flag_z=24)
     pts = []
     for x, y in SPAWN_P2:

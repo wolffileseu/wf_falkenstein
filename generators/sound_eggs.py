@@ -37,6 +37,17 @@ def pad(x, n):
 def main():
     save("ambience/cat_purr_loop.wav", recording("cat_purrsleepy_loop"))
     save("cat_meow_1.wav", recording("cat_softmew")); save("cat_meow_2.wav", recording("cat_mewpurr2"))
+    # hiss of the startled cat: her own cry pitched up, over breath noise with a sharp start
+    n = int(.9 * R)
+    t = np.arange(n) / R
+    rng = np.random.default_rng(9)
+    f = np.fft.rfft(rng.standard_normal(n))
+    q = np.fft.rfftfreq(n, 1 / R)
+    breath = np.fft.irfft(f * np.exp(-((q - 5200) / 2300) ** 2) + .5 * f * np.exp(-((q - 2600) / 700) ** 2), n)
+    breath *= np.minimum(t / .03, 1) * np.exp(-t * 3.2) * (1 + .3 * np.sin(2 * np.pi * 27 * t))
+    cry = recording("cat_mewfood")
+    cry = np.interp(np.arange(0, len(cry), 1.45), np.arange(len(cry)), cry)
+    save("cat_hiss.wav", pad(breath / np.abs(breath).max() * .7, int(1.6 * R)) + .8 * pad(np.concatenate([np.zeros(int(.08 * R)), cry]), int(1.6 * R)))
     # red button: click, then a siren that goes up and down
     n = int(3.2 * R); t = np.arange(n) / R
     f = 620 + 260 * np.sin(2 * np.pi * (t - .25) / .9 - np.pi / 2)

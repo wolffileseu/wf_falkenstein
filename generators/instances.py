@@ -11,7 +11,7 @@ from collections import Counter
 from mapfmt import ROOT
 
 REL = "models/mapobjects/wf_falkenstein/"
-LIMIT = 960                             # MAX_STATIC_GAMEMODELS is 1024
+LIMIT = 900                             # MAX_STATIC_GAMEMODELS is 1024
 MIN_COUNT, MIN_VERTS = 4, 300           # below that the baked copy is cheaper than its place in the limit
 # large things in the open keep their baked copy: they would vanish with their middle behind a hill
 KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk|way_|cctv_")

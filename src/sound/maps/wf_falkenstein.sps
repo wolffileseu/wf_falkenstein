@@ -200,7 +200,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1001.00 493.02 -204.00
+		origin -1024.00 392.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -209,7 +209,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -314.98 887.00 -204.00
+		origin -320.00 887.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -218,7 +218,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin 12.00 502.00 -208.00
+		origin 12.00 534.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -227,7 +227,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1104.00 37.00 -208.00
+		origin -713.00 488.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -236,7 +236,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin 14.98 950.00 -204.00
+		origin -1104.00 5.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -245,7 +245,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -672.00 392.00 -208.00
+		origin 12.00 950.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -254,7 +254,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -314.98 151.00 -204.00
+		origin -320.00 183.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -263,7 +263,16 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
-		origin -1189.02 280.00 -204.00
+		origin 40.00 1168.00 -208.00
+		looped "on"
+		broadcast "no"
+		volume 80
+		range 240
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/rack_fans_02_loop.wav"
+		origin -952.00 647.00 -208.00
 		looped "on"
 		broadcast "no"
 		volume 80
@@ -939,34 +948,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -416.00 1439.00 224.00
-		looped "on"
-		broadcast "no"
-		volume 45
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
 		origin -626.00 429.00 224.00
-		looped "on"
-		broadcast "no"
-		volume 45
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -104.00 999.00 8.00
-		looped "on"
-		broadcast "no"
-		volume 45
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -24.00 1439.00 224.00
 		looped "on"
 		broadcast "no"
 		volume 45
@@ -984,15 +966,6 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -514.00 -370.00 224.00
-		looped "on"
-		broadcast "no"
-		volume 45
-		range 170
-	}
-
-	speakerDef {
-		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
 		origin -480.00 634.00 431.00
 		looped "on"
 		broadcast "no"
@@ -1002,7 +975,16 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -576.00 493.00 656.00
+		origin -104.00 999.00 8.00
+		looped "on"
+		broadcast "no"
+		volume 45
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
+		origin -416.00 1439.00 224.00
 		looped "on"
 		broadcast "no"
 		volume 45
@@ -1012,6 +994,24 @@ speakerScript
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
 		origin 6.00 -370.00 8.00
+		looped "on"
+		broadcast "no"
+		volume 45
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
+		origin -69.00 130.00 -424.00
+		looped "on"
+		broadcast "no"
+		volume 45
+		range 170
+	}
+
+	speakerDef {
+		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
+		origin -130.00 496.00 -424.00
 		looped "on"
 		broadcast "no"
 		volume 45
@@ -1047,7 +1047,8 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/cat_purr_loop.wav"
-		origin -783.00 934.00 229.00
+		origin -783.00 934.00 236.00
+		targetname "cat_purr"
 		looped "on"
 		broadcast "no"
 		volume 110

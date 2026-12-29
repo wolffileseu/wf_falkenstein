@@ -3639,6 +3639,23 @@ models/mapobjects/wf_falkenstein/tester_hair
 }
 
 
+models/mapobjects/wf_falkenstein/prisoner_hair
+{
+	q3map_bounceScale 0
+	cull disable
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/prisoner_hair.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen vertex
+	}
+}
+
+
 textures/wf_falkenstein/poster_1
 {
 	qer_editorimage textures/wf_falkenstein/poster_1.tga
@@ -4540,6 +4557,181 @@ models/mapobjects/wf_falkenstein/tester
 	{
 		map models/mapobjects/wf_falkenstein/tester.tga
 		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/prisoner
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/prisoner.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/prisoner.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/guardroom
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/guardroom.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/guardroom.tga
+		rgbGen vertex
+	}
+}
+
+textures/wf_falkenstein/sign_armoury
+{
+	qer_editorimage textures/wf_falkenstein/sign_armoury.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sign_armoury.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sign_evidence
+{
+	qer_editorimage textures/wf_falkenstein/sign_evidence.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sign_evidence.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sign_office
+{
+	qer_editorimage textures/wf_falkenstein/sign_office.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sign_office.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/sign_custody
+{
+	qer_editorimage textures/wf_falkenstein/sign_custody.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/sign_custody.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/calendar_beach
+{
+	qer_editorimage textures/wf_falkenstein/calendar_beach.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/calendar_beach.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/calendar_server
+{
+	qer_editorimage textures/wf_falkenstein/calendar_server.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/calendar_server.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/height_chart
+{
+	qer_editorimage textures/wf_falkenstein/height_chart.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/height_chart.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/weapon_board
+{
+	qer_editorimage textures/wf_falkenstein/weapon_board.tga
+	surfaceparm nomarks
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/weapon_board.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/booking
+{
+	qer_editorimage textures/wf_falkenstein/booking.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		animMap 0.7 textures/wf_falkenstein/booking.tga textures/wf_falkenstein/booking_01.tga textures/wf_falkenstein/booking_02.tga textures/wf_falkenstein/booking_10.tga textures/wf_falkenstein/booking_11.tga textures/wf_falkenstein/booking_12.tga textures/wf_falkenstein/booking_20.tga textures/wf_falkenstein/booking_21.tga textures/wf_falkenstein/booking_22.tga
+		rgbGen identity
+	}
+}
+
+models/mapobjects/wf_falkenstein/slr
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/slr.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/slr.tga
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/cat_ent
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/cat.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/cat.tga
+		rgbGen lightingDiffuse
 	}
 }
 
@@ -5923,6 +6115,23 @@ models/mapobjects/wf_falkenstein/tester_hair_inst
 }
 
 
+models/mapobjects/wf_falkenstein/prisoner_hair_inst
+{
+	q3map_bounceScale 0
+	cull disable
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/prisoner_hair.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen lightingDiffuse
+	}
+}
+
+
 models/mapobjects/wf_falkenstein/tester_inst
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/tester.tga
@@ -5934,6 +6143,54 @@ models/mapobjects/wf_falkenstein/tester_inst
 	}
 	{
 		map models/mapobjects/wf_falkenstein/tester.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/prisoner_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/prisoner.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/prisoner.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/prisoner.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/guardroom_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/guardroom.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/guardroom.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/guardroom.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/slr_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/slr.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/slr.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/slr.tga
 		blendFunc GL_ONE GL_ONE
 		rgbGen const ( 0.3 0.3 0.3 )
 	}

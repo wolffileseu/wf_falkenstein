@@ -34,17 +34,23 @@ RULES = [
     (r"transformer|solar_inverter", "../outside/electrical_hum_loop", 255, 380, 40, None),
     (r"siren_mast", "../outside/distant_speaker_hum_loop", 255, 420, 40, None),
     (r"power_panel", "electrical_atmos_loop", 220, 260, 40, "power_hum"),       # silenced by the script when it is blown up
-    (r"crt_monitor|retro_pc|uplink_terminal", "computer_server_room_loop", 45, 170, 170, None),
-    (r"cat", "cat_purr_loop", 110, 150, 40, None),
+    (r"crt_monitor|retro_pc|uplink_terminal", "computer_server_room_loop", 45, 170, 260, None),
+    (r"cat", "cat_purr_loop", 110, 150, 40, "cat_purr"),
     (r"printer", "printer_jam_loop", 80, 230, 40, None),
     (r"vending_(cola|snack)", "air_conditioner_loop", 90, 170, 90, None),
 ]
 LIMIT = 250                       # the engine takes 256
 
 
+import layout as L
+
+
 def models():
     for block in re.split(r"(?m)^// entity \d+\s*$|^\}\s*$\n(?=\{|//)", MAP.read_text()):
         k = dict(re.findall(r'(?m)^"([^"]+)" "([^"]*)"$', block))
+        if k.get("targetname") == "egg_cat_1":                  # the cat is a mover, its place follows from its brushes
+            import eggs2
+            yield "cat", (L.BX + eggs2.CAT[0], L.BY + eggs2.CAT[1], L.Z[1] + eggs2.CAT[2] + 8)
         if k.get("model", "").endswith(".md3") and "origin" in k:
             yield Path(k["model"]).stem, tuple(map(float, k["origin"].split()))
 

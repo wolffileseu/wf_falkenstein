@@ -72,10 +72,13 @@ Brook sound (`outside/brook_loop.wav`), rubber duck and the sewer are own work; 
 | `outside/rooftop_hvac_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | Ligidium | Air Conditioning Unit 2.wav | https://freesound.org/people/Ligidium/sounds/192240/ | CC0 |
 | `outside/electrical_hum_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | zazz.sound.design | ELECBuzz_Electric Hum Buzz 50Hz 01_FC_HOME_C411.wav | https://freesound.org/people/zazz.sound.design/sounds/613566/ | CC0 |
 | `outside/distant_speaker_hum_loop.wav` (excerpts, EQ, layered, mono, resampled, crossfaded) | RealSquink | Speaker Hum (looping) | https://freesound.org/people/RealSquink/sounds/851296/ | CC0 |
+| Weapons and equipment in the armoury on -2 (paths in the map only, no file in this repository or in the pk3) | Splash Damage / id Software / Activision | original models of Wolfenstein: Enemy Territory | `pak0.pk3` of the installed game | shown from the player's own game files, nothing is copied |
+| `calendar_beach.tga` (picture on a wall calendar) | Annette Kellerman, May 1920; photographer unknown | Annette_Kellerman_-_May_1920_EH.jpg | https://commons.wikimedia.org/wiki/File:Annette_Kellerman_-_May_1920_EH.jpg | public domain (published before 1931) |
+| `calendar_server.tga`, `slr.md3`, `slr.tga`, `guardroom.tga`, `prisoner*.md3`, `prisoner*.tga` | own work | Blender | - | made for this map; the reflex camera follows a reference picture supplied by the map author, without its brand |
 
 ## Photographs for surfaces and plants
 
 Source: Poly Haven, https://polyhaven.com, licence CC0 1.0 (public domain, no conditions). Fetched by `tools/fetch_photos.py`, coloured and put together by `generators/photo.py`.
 
-- Surfaces: green_metal_rust, blue_metal_plate, concrete_wall_006, concrete_wall_007, concrete_wall_008, dirty_concrete, painted_plaster_wall, white_plaster_02, brushed_concrete, concrete_pavement, granular_concrete, concrete_floor_worn_001, leather_white, garage_floor, poly_wool_herringbone, hessian_230, ceiling_interior, tarred_gravel, asphalt_04, forrest_ground_01, leafy_grass, brown_mud_03, rocks_ground_02, rock_face_03, mossy_rock, corrugated_iron, rusty_metal_02, oak_veneer_01, old_planks_02
+- Surfaces: green_metal_rust, blue_metal_plate, concrete_wall_006, concrete_wall_007, concrete_wall_008, dirty_concrete, painted_plaster_wall, white_plaster_02, brushed_concrete, concrete_pavement, granular_concrete, concrete_floor_worn_001, leather_white, garage_floor, poly_wool_herringbone, hessian_230, ceiling_interior, tarred_gravel, asphalt_04, forrest_ground_01, leafy_grass, brown_mud_03, rocks_ground_02, rock_face_03, mossy_rock, corrugated_iron, rusty_metal_02, oak_veneer_01, old_planks_02, terlenka, brown_leather
 - Leaves, twigs, bark (made for wf_wolfsgrund): fir_tree_01, shrub_01, grass_bermuda_01, island_tree_02, pine_bark, rock_face_03, mossy_rock

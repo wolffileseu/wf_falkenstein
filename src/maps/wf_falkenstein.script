@@ -2410,6 +2410,85 @@ egg_cat_sound
 		accum 0 set 0
 		playsound sound/wf_falkenstein/cat_meow_2.wav volume 127
 	}
+
+	trigger shot
+	{
+		disablespeaker cat_purr
+		playsound sound/wf_falkenstein/cat_hiss.wav volume 127
+	}
+
+	trigger back
+	{
+		enablespeaker cat_purr
+		playsound sound/wf_falkenstein/cat_meow_2.wav volume 127
+	}
+}
+
+egg_cat_1
+{
+	spawn
+	{
+	}
+
+	death
+	{
+		setstate egg_cat_1 invisible
+		setstate egg_cat invisible
+		wm_announce "Somebody shot at the server cat! Animal killer!"
+		trigger egg_cat_sound shot
+		trigger egg_cat_2 next
+	}
+}
+
+egg_cat_2
+{
+	spawn
+	{
+		wait 500
+		setstate egg_cat_2 invisible
+	}
+
+	death
+	{
+		setstate egg_cat_2 invisible
+		setstate egg_cat invisible
+		wm_announce "Shot at the cat AGAIN! She has one life left."
+		trigger egg_cat_sound shot
+		trigger egg_cat_3 next
+	}
+
+	trigger next
+	{
+		wait 40000
+		setstate egg_cat_2 default
+		setstate egg_cat default
+		trigger egg_cat_sound back
+	}
+}
+
+egg_cat_3
+{
+	spawn
+	{
+		wait 500
+		setstate egg_cat_3 invisible
+	}
+
+	death
+	{
+		setstate egg_cat_3 invisible
+		setstate egg_cat invisible
+		wm_announce "The server cat has had enough and moved out. Shame on you!"
+		trigger egg_cat_sound shot
+	}
+
+	trigger next
+	{
+		wait 40000
+		setstate egg_cat_3 default
+		setstate egg_cat default
+		trigger egg_cat_sound back
+	}
 }
 
 egg_button

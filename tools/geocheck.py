@@ -439,7 +439,7 @@ def overlap(ents):
     for (n, a, b), (q, c, d) in combinations(items, 2):
         if n.startswith("cable_tray") and q.startswith("cable_tray"):       # joined pieces
             continue
-        if any(k.startswith(("shelf_", "workbench")) for k in (n, q)) and any(k.startswith(("part_", "carton_", "bench_lamp", "multimeter")) for k in (n, q)):
+        if any(k.startswith(("shelf_", "workbench")) for k in (n, q)) and any(k.startswith(("part_", "carton_", "evidence_row", "bench_lamp", "multimeter")) for k in (n, q)):
             continue
         if (np.minimum(b, d) - np.maximum(a, c) > 2.5).all():
             out.append(f"{n} in {q} at {tuple(int(v) for v in np.maximum(a, c))}")

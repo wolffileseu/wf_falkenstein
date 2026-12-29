@@ -264,6 +264,16 @@ Auf Wunsch des Autors liegen die eigenen Modelle als 17 `.blend`-Dateien in `ble
 ## Weg zu 1.0 (Entscheidung des Autors, 26.12.2026)
 Nach dem Test der a08 mit Mitspielern folgt das Release 1.0, nicht wie geplant eine b1. Offen bis dahin: Funde aus dem Spielertest, Inhalt der drei Hall-of-Fame-Tafeln, die elf leeren Räume, FPS draußen und im Kontrollraum, Final-Compile, Test auf W:ET 2.60b, `.blend`-Dateien und Klon-Test für GitHub.
 
+## Security Center auf -2 (29.12.2026, nach der rc3)
+Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/guardroom.py`:
+- **Büro** vor der Kamerawand, **Waffenkammer** mit 20 beschrifteten Waffen und Geräten, **Asservatenkammer**, **Gewahrsam** mit zwei Festgenommenen, dritte Person am **Erfassungstisch** mit Terminal, Messlatte und Spiegelreflexkamera, **Spinde** mit Uniformen (einer gehört RendeL), Donuts, zwei Wandkalender.
+- **Originalwaffen:** Die Map nennt nur die Pfade der Modelle in `pak0.pk3` (`misc_gamemodel` ohne Name). Es wird nichts kopiert, und sie belegen keinen Entity-Platz.
+- **Kalender:** Eine Playboy-Seite oder Nacktbilder kommen nicht in die Map. Stattdessen "PLAYBYTE" mit einem offenen Server und ein gemeinfreies Strandfoto von 1920.
+- **Katze** auf +1: Wer auf sie schießt, löst eine Meldung an alle aus. Sie faucht, verschwindet und kommt nach 40 Sekunden zurück, insgesamt drei Mal beschießbar. Sie wird nicht verletzt gezeigt.
+- **Name des Schützen:** Ein Map-Skript kennt keine Spielernamen. Dafür gibt es das freiwillige Serverskript `server/falkenstein_cat.lua` für ET: Legacy. Test: `tools/cattest.py`.
+- **Kein Blut an der Katze:** Ein `script_mover` mit `health` wird beim Tod gelöscht; der Einschlag zählt dann für Spieler 0 und blutet. Spawnflag 8 behält die Entity, das Skript macht sie unsichtbar.
+- **Prüfungen (30.12.2026):** alle Spieltests bestanden, 10 von 10 Bot-Matches gewinnen die Alliierten (9:04 bis 14:01), die Map startet in 2.60b mit 128 MB. Die Katze selbst ist nur in ET: Legacy getestet.
+
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
 2. Ideen für die Räume, die noch leer sind.
