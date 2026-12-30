@@ -2,7 +2,7 @@
 
 ![Falkenstein – Operation: Uplink](docs/images/levelshot.jpg)
 
-**Operation: Uplink** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.9. On the original 2.60b start the game with `+set com_hunkMegs 128`; if the frame rate is very low on a new NVIDIA driver, use `/r_primitives 2`.
+**Operation: Uplink** is an objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy, made for the [Wolffiles.eu](https://wolffiles.eu) community. Current version: 1.0.10. On the original 2.60b start the game with `+set com_hunkMegs 128`; if the frame rate is very low on a new NVIDIA driver, use `/r_primitives 2`.
 
 A datacenter in the hills, at night, in the rain. The Allies raid the compound to save the archive of "Project Wolffiles". The Axis defend their workplace.
 
