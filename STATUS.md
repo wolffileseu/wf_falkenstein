@@ -270,9 +270,9 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Originalwaffen:** Die Map nennt nur die Pfade der Modelle in `pak0.pk3` (`misc_gamemodel` ohne Name). Es wird nichts kopiert, und sie belegen keinen Entity-Platz.
 - **Kalender:** Eine Playboy-Seite oder Nacktbilder kommen nicht in die Map. Stattdessen "PLAYBYTE" mit einem offenen Server und ein gemeinfreies Strandfoto von 1920.
 - **Katze** auf +1: Wer auf sie schießt, löst eine Meldung an alle aus. Sie faucht, verschwindet und kommt nach 40 Sekunden zurück, insgesamt drei Mal beschießbar. Sie wird nicht verletzt gezeigt.
-- **Name des Schützen:** Ein Map-Skript kennt keine Spielernamen. Dafür gibt es das freiwillige Serverskript `server/falkenstein_cat.lua` für ET: Legacy. Test: `tools/cattest.py`.
-- **Kein Blut an der Katze:** Ein `script_mover` mit `health` wird beim Tod gelöscht; der Einschlag zählt dann für Spieler 0 und blutet. Spawnflag 8 behält die Entity, das Skript macht sie unsichtbar.
-- **Prüfungen (30.12.2026):** alle Spieltests bestanden, 10 von 10 Bot-Matches gewinnen die Alliierten (9:04 bis 14:01), die Map startet in 2.60b mit 128 MB. Die Katze selbst ist nur in ET: Legacy getestet.
+- **Rache der Katze** (nach der rc4, Wunsch: Map drauf, zocken, fertig): Ein Map-Skript kennt keine Spielernamen, aber jeder Mod nennt allen den Namen eines Toten. Wer die Katze trifft, liest "YOU are an animal killer!" und stirbt 0,8 Sekunden später durch `target_kill`; daneben steht die Meldung der Map. Das Lua-Skript aus der rc4 entfällt. Test: `tools/cattest.py`.
+- **Katze als `func_explosive`:** Als `script_mover` mit `health` hatte sie einen Lebensbalken und blutete, außerdem kennt sein Skript den Schützen nicht. Die zweite und dritte Katze starten versteckt und werden mit `alertentity` eingeschaltet.
+- **Prüfungen (30.12.2026):** alle Spieltests bestanden, 10 von 10 Bot-Matches gewinnen die Alliierten (9:04 bis 14:01), die Map startet in 2.60b mit 128 MB. Die Rache der Katze ist in ET: Legacy und im originalen 2.60b getestet, in Jaymod noch nicht.
 - **Spawn auf -2** (Frage des Autors): `tools/spawntest.py` lässt 8, 12 und 16 Spieler der Achse dreimal gleichzeitig dort erscheinen. Jeder bekommt einen eigenen Punkt, alle kommen heraus, niemand bleibt hängen.
 - Veröffentlicht als **1.0.9-rc4** (30.12.2026).
 

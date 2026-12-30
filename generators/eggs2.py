@@ -64,9 +64,15 @@ def cat(m):
     md3.reskin("cat", "cat_ent", {"cat": "cat_ent"})
     md3.moved("cat_ent", "cat_ent", (0, 0, 0), 10)
     c = z + h + 1
-    for i in range(1, CATS + 1):                              # one mover per life, only one of them is there at a time
-        m.ent("script_mover", [lb(x - 11, y - 9, c, x + 11, y + 9, c + 9, "common/clipweap"), lb(x - 1, y - 1, c - 1, x + 1, y + 1, c + 1, "common/origin")],
-              targetname=f"egg_cat_{i}", scriptname=f"egg_cat_{i}", model2=f"{REL}cat_ent.md3", health=5, spawnflags=10)          # solid, otherwise shots pass; 8 keeps the entity after its "death", a freed one makes client 0 bleed
+    for i in range(1, CATS + 1):                              # one body per life, the later ones start hidden (spawnflag 1) and are switched on by the script
+        m.ent("func_explosive", [lb(x - 11, y - 9, c, x + 11, y + 9, c + 9, "common/clipweap"), lb(x - 1, y - 1, c - 1, x + 1, y + 1, c + 1, "common/origin")],
+              targetname=f"egg_cat_{i}", model2=f"{REL}cat_ent.md3", type="fabric", health=5, mass=1, target="egg_cat_hit", spawnflags=int(i > 1))
+    # Revenge: whoever hit her dies a moment later. No map can write a name, but every mod names the dead to everybody.
+    p = at(x, y, c + 40)
+    m.ent("target_script_trigger", origin=p, targetname="egg_cat_hit", scriptname="egg_cat_hit", target="run")
+    m.ent("target_print", origin=p, targetname="egg_cat_hit", message="^1YOU ^7are an animal killer!", spawnflags=4)      # only for the culprit
+    m.ent("target_delay", origin=p, targetname="egg_cat_hit", target="egg_cat_revenge", wait=0.8)
+    m.ent("target_kill", origin=p, targetname="egg_cat_revenge", target="egg_cat_nobody", spawnflags=1)
     use(m, "egg_cat", (482, y - 12, z + h + 1, 512, y + 12, z + h + 14))
     light(m, x + 36, y, z + 92, 42, "1 0.94 0.85")
 
@@ -121,13 +127,12 @@ def script(say):
     e["egg_cat"] = both("trigger egg_cat_sound meow")
     e["egg_cat_sound"] = {"spawn": ["accum 0 set 0"], "trigger meow": ["accum 0 inc 1", "accum 0 trigger_if_equal 1 egg_cat_sound one", "accum 0 trigger_if_equal 2 egg_cat_sound two"],
                           "trigger one": [play("cat_meow_1")], "trigger two": ["accum 0 set 0", play("cat_meow_2")]}
-    # a server script can name the culprit, see server/falkenstein_cat.lua; the game itself tells a map no names
-    e["egg_cat_sound"].update({"trigger shot": ["disablespeaker cat_purr", play("cat_hiss")], "trigger back": ["enablespeaker cat_purr", play("cat_meow_2")]})
-    text = ("Somebody shot at the server cat! Animal killer!", "Shot at the cat AGAIN! She has one life left.", "The server cat has had enough and moved out. Shame on you!")
+    text = ("The server cat takes revenge on an animal killer!", "The server cat strikes again! She has one life left.", "The server cat has had enough and moved out. Shame on you!")
+    e["egg_cat_hit"] = {"trigger run": ["trigger egg_cat_sound shot"]}
+    e["egg_cat_sound"]["spawn"].append("accum 1 set 0")
+    e["egg_cat_sound"]["trigger shot"] = ["accum 1 inc 1", "disablespeaker cat_purr", "setstate egg_cat invisible", play("cat_hiss"), *[f"accum 1 trigger_if_equal {i} egg_cat_sound shot{i}" for i in range(1, CATS + 1)]]
     for i in range(1, CATS + 1):
-        e[f"egg_cat_{i}"] = {"spawn": ["wait 500", "setstate egg_cat_%d invisible" % i] if i > 1 else [], "death": [f"setstate egg_cat_{i} invisible", "setstate egg_cat invisible", say(text[i - 1]), "trigger egg_cat_sound shot"] + ([f"trigger egg_cat_{i + 1} next"] if i < CATS else [])}
-        if i > 1:
-            e[f"egg_cat_{i}"]["trigger next"] = [f"wait {HIDDEN}", f"setstate egg_cat_{i} default", "setstate egg_cat default", "trigger egg_cat_sound back"]
+        e["egg_cat_sound"][f"trigger shot{i}"] = [say(text[i - 1])] + ([f"wait {HIDDEN}", f"alertentity egg_cat_{i + 1}", "setstate egg_cat default", "enablespeaker cat_purr", play("cat_meow_2")] if i < CATS else [])
     e["egg_button"] = both("trigger egg_button_sound push")
     e["egg_button_sound"] = {"spawn": ["accum 0 set 0"],
                              "trigger push": ["accum 0 abort_if_equal 1", "accum 0 set 1", play("egg_alarm"), "alertentity egg_flash", "wait 3300", say("All backups deleted. Just kidding!"), f"wait {QUIET}", "accum 0 set 0"]}

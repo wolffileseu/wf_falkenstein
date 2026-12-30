@@ -41,6 +41,9 @@ if os.environ.get("MAPS"):                   # MAPS=r or b (team): compass and b
         x, y, z, pitch, yaw = c["view"]
         z += SHIFT
         lines += [f"setviewpos {x} {y} {z} {yaw}", "wait 30", "+mapexpand", "wait 60", f"screenshotJPEG {c['name']}", "wait 10", "-mapexpand", "wait 10"]
+if os.environ.get("CFG"):                    # CFG=file with own console commands; "pictures" are then what it takes
+    lines = Path(os.environ["CFG"]).read_text().splitlines()
+    cams = [dict(name=n) for n in re.findall(r"screenshotJPEG (\S+)", "\n".join(lines))]
 if stock:
     mapname, cams = stock, [dict(name=f"stock_{i}") for i in range(3)]
     lines = ["wait 200", "team s"] + [x for c in cams for x in ("wait 40", f"screenshotJPEG {c['name']}")]
