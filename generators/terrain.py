@@ -15,7 +15,8 @@ HALF = L.PLAY + L.RIM                       # 6144
 N = 2 * HALF // L.GRID                      # 192 cells
 XS = np.arange(N + 1) * L.GRID - HALF
 TILE = 32
-GRASS, ROAD, ROCK, DIRT, PATH = 0, 1, 2, 3, 4
+GRASS, ROAD, ROCK, DIRT, PATH, ROCK_Y, ROCK_T = range(7)  # rock is textured from the side it looks to: from the east, from the north, or from above
+LAYERS = 7
 
 
 def smoothstep(t):
@@ -96,6 +97,7 @@ class Terrain:
         X, Y = np.meshgrid(XS, XS, indexing="ij")
         self.h, self.layer = self.field(X, Y)
         self.h, self.solid = np.rint(self.h).astype(int), np.rint(self.solid).astype(int)
+        self._ground = self._tris = None
 
     def field(self, X, Y):
         q = np.stack([X.ravel(), Y.ravel()], 1)
@@ -141,7 +143,12 @@ class Terrain:
         h = h + smoothstep((e - L.PLAY - 80) / 1300) * (650 + 420 * peaks)
         # Gorge in front of the tunnel.
         gx0, gy0 = L.SPAWN["SE"]
-        h = h + 340 * smoothstep((X - gx0 - 130) / 160) * smoothstep((np.abs(Y - gy0) - 290) / 170) * (np.abs(Y - gy0) < 1400)
+        h = h + 340 * smoothstep((X - gx0 - 130) / 160) * smoothstep((np.abs(Y - gy0) - 290) / 170) * (1 - smoothstep((np.abs(Y - gy0) - 600) / 1100))      # runs out gently
+        # Round off the ridges where two slopes meet; roads, paths, camps and the cliff at the edge keep their shape.
+        m = smoothstep((d - L.ROAD_HALF - 60) / 260) * smoothstep((dp - 110) / 200) * smoothstep((dc - L.STRIP - 20) / 250) * smoothstep((L.PLAY - 330 - e) / 200)
+        for sx, sy in L.SPAWN.values():
+            m = m * smoothstep((np.hypot(X - sx, Y - sy) - 480) / 250)
+        h = h * (1 - m) + gaussian_filter(h, 2.0) * m
         # Cutting for the road tunnel to the next village.
         sx, sy = L.SPAWN["SE"]
         cut = (X >= sx) & (X <= L.PORTAL_X + L.PORTAL_LEN + 40) & (np.abs(Y - sy) <= 230)
@@ -157,6 +164,8 @@ class Terrain:
         edge = np.clip((dy - half) / bank, 0, 1) ** 1.25
         verge = (60 * smoothstep((dy - 150) / 260) + 45 * noise * smoothstep((dy - 150) / 120)) * (1 - edge)
         h = np.where(self.exit, floor * (1 - edge) + verge + h * edge + 170 * noise * np.sin(np.pi * edge), h)
+        # The picture of the village (truck.py: beyond) ends above the ground. A crest in front of it hides its lower edge, also from high up in the tunnel.
+        h = np.where((X >= L.PORTAL_X + 2060) & (np.abs(Y - sy) < 1200), np.maximum(h, self.spawn_z["SE"] - 276), h)
         h, stream = sewer.carve(X, Y, h)
         # the knoll between the path and the brook would break off steeply: some of its triangles got no light
         w = smoothstep(1.5 - np.hypot(X + 2430, Y + 640) / 260)
@@ -181,6 +190,9 @@ class Terrain:
         layer[(slope > 0.7) & (layer != ROCK) & ((layer == ROAD) | (slope > 0.85)) & ~cut & ~(self.exit & (dy < 125)) & (dc > 0)] = ROCK
         foot = (np.hypot(X - L.SPAWN["NW"][0], Y - L.SPAWN["NW"][1]) < 1500) & (maximum_filter(slope, 3) > 1.2)
         layer[foot & ((layer == GRASS) | (layer == DIRT))] = ROCK           # one material on the rock face behind the camp
+        # rock: the texture comes from the side the face looks to, the two directions blend into each other like any other layer
+        sx, sy = gaussian_filter(np.abs(gx), 1.5), gaussian_filter(np.abs(gy), 1.5)
+        layer[(layer == ROCK) & (sy > sx)] = ROCK_Y
         self.slope = slope
         return h, layer
 
@@ -188,13 +200,26 @@ class Terrain:
         """Terrain height at a world position (bilinear on the fine grid)."""
         if L.C[0] <= x <= L.C[2] and L.C[1] <= y <= L.C[3]:
             return 0.0
-        return float(map_coordinates(self.h.astype(float), [[(x + HALF) / L.GRID], [(y + HALF) / L.GRID]], order=1)[0])
+        return float(map_coordinates(self.ground(), [[(x + HALF) / L.GRID], [(y + HALF) / L.GRID]], order=1)[0])
+
+    def ground(self):
+        """Heights to stand on: the simplified mesh as it is built, not the fine grid it was made from."""
+        if self.h is self.solid:                                         # nature.py looks for places on the closed mountain
+            return self.h.astype(float)
+        if self._ground is None:
+            self._ground = self.mesh_heights()
+        return self._ground
 
     def road_z(self, x, y):
         return float(self.z[self.tree.query([x, y])[1]])
 
     # --- mesh -------------------------------------------------------------------
     def triangles(self):
+        if self._tris is None:
+            self._tris = self.simplify()
+        return self._tris
+
+    def simplify(self):
         h, lay = self.h, self.layer
         c0, c1 = (L.C[0] + HALF) // L.GRID, (L.C[1] + HALF) // L.GRID
         c2, c3 = (L.C[2] + HALF) // L.GRID, (L.C[3] + HALF) // L.GRID
@@ -224,7 +249,7 @@ class Terrain:
                 m = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
                 e = abs(h[m] - (h[a] + h[b]) / 2)
                 r = max(abs(XS[m[0]]), abs(XS[m[1]]))
-                e *= 1.2 if self.brook[m] else 0.8 if self.exit[m] else 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.3)
+                e *= 1.2 if self.brook[m] else 0.8 if self.exit[m] else 0.05 if r > L.PLAY + 160 else 0.07 if r > L.PLAY - 290 else (0.9 if droad[m] < 380 else 0.45)
                 xs, ys = (a[0], b[0], c[0]), (a[1], b[1], c[1])
                 x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
                 # Never straddle the compound outline.
@@ -262,6 +287,19 @@ class Terrain:
         """The engine blends two layers per triangle; a third one shows up as a hard corner. Give one of the three grid points
         the layer of a neighbour, the one that leaves the fewest such triangles around it."""
         tris = self.triangles()                 # the mesh itself stays, otherwise the repair would never settle
+        # the foot of a rock face also belongs to the level ground in front of it, seen from the side that would be streaks
+        level, faces = set(), {}
+        for q in tris:
+            p = [np.array([XS[v[0]], XS[v[1]], self.h[v]], float) for v in q]
+            n = np.cross(p[1] - p[0], p[2] - p[0])
+            if abs(n[2]) > 0.8 * np.linalg.norm(n):
+                level.update(q)
+            else:
+                for v in q:
+                    faces.setdefault(v, []).append(np.mean([k[2] for k in p]))
+        foot = {v for v in level if self.layer[v] in (ROCK, ROCK_Y) and self.h[v] <= np.mean(faces.get(v, [1e9]))}
+        for v in foot:
+            self.layer[v] = ROCK_T
         around = {}
         for q in tris:
             for v in q:
@@ -278,7 +316,7 @@ class Terrain:
                 old = self.layer[v]
                 for new in sorted({int(self.layer[w]) for w in q} - {int(old)}):
                     self.layer[v] = new
-                    score = (rng.random() if free else sum(map(three, around[v])), old == ROAD,
+                    score = ((rng.random() if free else sum(map(three, around[v]))) + 3 * (v in foot and new in (ROCK, ROCK_Y)), (old == ROAD) + 2 * (v not in level and new in (ROAD, PATH)),
                              sum(int(self.layer[w]) != new for r in around[v] for w in r), rng.random())
                     if best is None or score < best[0]:
                         best = (score, v, new)
@@ -294,22 +332,13 @@ class Terrain:
     def build(self, m, holes):
         tris = self.two_layers()
         P = lambda q: (int(XS[q[0]]), int(XS[q[1]]), int(self.h[q]))
-        # Flat ground is textured from above, steep faces from the side they look to: seen from above the rock would be stretched.
-        groups = {k: Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=5,
-                            _shader=f"wf_falkenstein/terrain{k}", _lightmapscale=4) for k in ("", "x", "y")}
+        g = Entity("func_group", _indexmap="maps/wf_falkenstein_index.tga", _layers=LAYERS, _shader="wf_falkenstein/terrain", _lightmapscale=4)
         for a, b, c in tris:
             pa, pb, pc = P(a), P(b), P(c)
             if (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]) < 0:
                 pb, pc = pc, pb
-            ux, uy, uz = (np.cross(np.subtract(pb, pa), np.subtract(pc, pa)))
-            k = "" if uz > 0.72 * np.sqrt(float(ux) ** 2 + float(uy) ** 2 + float(uz) ** 2) else "x" if abs(ux) > abs(uy) else "y"
-            groups[k].brushes.append(terrain_prism(pa, pb, pc, 16, f"wf_falkenstein/terrain{k}"))
-        for k, g in groups.items():
-            # the index map is spread over the bounds of the entity: all three need the same
-            for u, v in ((-HALF, -HALF), (HALF - 8, HALF - 8)):
-                g.brushes.append(box(u, v, L.Z_BOTTOM + 8, u + 8, v + 8, L.Z_BOTTOM + 16, CAULK, True))
-            m.ents.append(g)
-        print("terrain faces textured from above, x, y:", [len(g.brushes) for g in groups.values()])
+            g.brushes.append(terrain_prism(pa, pb, pc, 16, "wf_falkenstein/terrain"))
+        m.ents.append(g)                                                 # the index map is spread over its bounds: the whole terrain
         self.write_index()
         cols = self.columns(m, holes)
         print(f"terrain: {len(tris)} triangles, {cols} hull columns, height {self.h.min()}..{self.h.max()}")
@@ -327,7 +356,7 @@ class Terrain:
         # s runs west->east, t north->south; vertices on the far edge clamp.
         row = np.clip(np.rint((1 - np.arange(n) / n) * N).astype(int), 0, N)
         img = self.layer[np.ix_(gi_edge, row)].T
-        rgb = (img * 51 + 25).astype(np.uint8)
+        rgb = ((img + 0.5) * 256 / LAYERS).astype(np.uint8)
         Image.fromarray(np.stack([rgb] * 3, -1)).save(ROOT / "src/maps/wf_falkenstein_index.tga")
 
     def mesh_heights(self):
@@ -407,7 +436,8 @@ if __name__ == "__main__":
     s = np.clip((t.h - t.h.min()) / (t.h.max() - t.h.min()), 0, 1)
     img = np.stack([s * 255] * 3, -1).astype(np.uint8)
     img[t.layer == ROAD] = (190, 140, 100)
-    img[t.layer == ROCK] = img[t.layer == ROCK] // 2 + np.array([60, 0, 0], np.uint8)
+    rock = np.isin(t.layer, (ROCK, ROCK_Y, ROCK_T))
+    img[rock] = img[rock] // 2 + np.array([60, 0, 0], np.uint8)
     im = Image.fromarray(img.transpose(1, 0, 2)[::-1]).resize((960, 960), 0)
     from PIL import ImageDraw
     d = ImageDraw.Draw(im)

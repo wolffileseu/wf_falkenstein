@@ -277,6 +277,17 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - Veröffentlicht als **1.0.9-rc4** (30.12.2026). Mit der Rache der Katze als **1.0.9-rc5** (30.12.2026).
 - Endgültig veröffentlicht als **1.0.9** (30.12.2026, auf Wort des Autors). Gegenüber der rc5 neu: RendeL auf dem Whiteboard der Tester, Readme ergänzt. Eine ganze Runde mit echten Spielern und Jaymod sind noch nicht geprüft.
 
+## Version 1.0.10 (nach den Rückmeldungen der Spieler zur 1.0.9, 30.12.2026)
+- **Gelände:** Höhen geglättet, der scharfe Felskeil im Südosten läuft sanft aus. Fels wird je nach Lage von Osten, Norden oder oben projiziert (sieben Schichten), das nahm Nähte, Dreiecke und Streifen weg.
+- **Pflanzen** stehen auf dem vereinfachten Netz, das auch gezeichnet wird. Vorher galten die feinen Höhen, deshalb schwebten Bäume. Mehr Büsche, Gras und Steine.
+- **Wasser im Kanal** fließt aus der Halle zum Bach, je Abschnitt ein eigener Shader. Richtung im Spiel gemessen.
+- **Licht:** Straßentunnel schwächer, Gang zum Schuppen warm mit einer schwachen roten Lampe, draußen etwas mehr Himmelslicht.
+- **Treppenhaus EG nach -1:** Stahlwinkel zwischen hellem und dunklem Beton.
+- **Stadt am Tunnelende:** Unter dem Bild schaute der Himmel durch, sichtbar für schwebende Zuschauer. Eine Geländekuppe verdeckt die Unterkante.
+- **Weiche Schatten in Ecken** (`tools/build.py --dirty`): noch nicht in der Map, der Durchgang dauert sehr lange, weil auch jeder Punkt der Modelle schattiert wird.
+- **Tests rc1:** acht Spieltests, Paket, Texturen, Wege, Easter Eggs, Automaten, Monitor, Katze und Laden in 2.60b bestanden. Drei Bot-Runden (9:02 bis 15:04), die Alliierten gewannen alle. Bildrate noch nicht neu gemessen. Jaymod: `target_kill` arbeitet laut Quellcode wie benutzt, im Spiel nicht getestet.
+- Veröffentlicht als **1.0.10-rc1** (30.12.2026, auf Wort des Autors).
+
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
 2. Ideen für die Räume, die noch leer sind.

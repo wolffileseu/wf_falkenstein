@@ -1156,7 +1156,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -3843.17 4172.64 375.26
+		origin -3843.17 4172.64 374.92
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1165,7 +1165,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -3385.74 3511.00 355.86
+		origin -3385.74 3511.00 355.80
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1174,7 +1174,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -3510.86 2731.93 342.10
+		origin -3510.86 2731.93 342.37
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1192,7 +1192,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -4238.70 1424.41 335.00
+		origin -4238.70 1424.41 334.96
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1219,7 +1219,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -3189.66 -572.06 279.59
+		origin -3189.66 -572.06 279.88
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1228,7 +1228,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -2652.69 -1152.00 229.90
+		origin -2652.69 -1152.00 230.17
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1237,7 +1237,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -2222.34 -1780.59 177.06
+		origin -2222.34 -1780.59 175.90
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1246,7 +1246,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -3314.46 1981.07 282.88
+		origin -3314.46 1981.07 283.67
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1255,7 +1255,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -2705.76 2455.44 262.91
+		origin -2705.76 2455.44 262.96
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1264,7 +1264,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -1940.28 2720.88 248.52
+		origin -1940.28 2720.88 246.41
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1273,7 +1273,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -1156.42 2841.85 250.00
+		origin -1156.42 2841.85 249.97
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1282,7 +1282,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -389.02 2918.59 261.89
+		origin -389.02 2918.59 261.81
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1291,7 +1291,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 370.90 2987.89 276.80
+		origin 370.90 2987.89 276.83
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1300,7 +1300,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 1158.05 3035.97 300.28
+		origin 1158.05 3035.97 299.95
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1309,7 +1309,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 1948.03 3044.32 323.44
+		origin 1948.03 3044.32 324.16
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1327,7 +1327,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 3805.78 4445.39 435.39
+		origin 3805.78 4445.39 435.12
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1336,7 +1336,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 3198.63 3978.38 399.10
+		origin 3198.63 3978.38 399.19
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1345,7 +1345,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2632.67 3403.75 359.82
+		origin 2632.67 3403.75 359.80
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1363,7 +1363,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2271.74 1562.31 257.06
+		origin 2271.74 1562.31 256.80
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1372,7 +1372,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2251.26 776.59 201.27
+		origin 2251.26 776.59 200.53
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1381,7 +1381,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2199.18 -18.43 151.85
+		origin 2199.18 -18.43 152.17
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1390,7 +1390,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2106.01 -816.06 89.53
+		origin 2106.01 -816.06 87.36
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1417,7 +1417,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 85.33 -1584.16 32.75
+		origin 85.33 -1584.16 34.63
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1426,7 +1426,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4480.21 3785.40 486.26
+		origin 4480.21 3785.40 486.69
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1435,7 +1435,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4447.85 3005.15 584.22
+		origin 4447.85 3005.15 583.97
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1444,7 +1444,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4424.52 2212.56 636.72
+		origin 4424.52 2212.56 637.00
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1453,7 +1453,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4403.75 1430.61 682.65
+		origin 4403.75 1430.61 682.76
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1462,7 +1462,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4380.72 625.19 708.13
+		origin 4380.72 625.19 707.79
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1480,7 +1480,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4336.07 -922.98 688.01
+		origin 4336.07 -922.98 687.37
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1489,7 +1489,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4310.07 -1703.14 661.17
+		origin 4310.07 -1703.14 660.47
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1498,7 +1498,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4276.39 -2481.36 603.91
+		origin 4276.39 -2481.36 604.44
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1507,7 +1507,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4227.95 -3269.08 627.61
+		origin 4227.95 -3269.08 579.23
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1516,7 +1516,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 4155.15 -4067.93 454.68
+		origin 4155.15 -4067.93 454.76
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1534,7 +1534,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -4511.55 -3933.44 139.54
+		origin -4511.55 -3933.44 139.56
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1543,7 +1543,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -4125.80 -3237.40 158.42
+		origin -4125.80 -3237.40 158.47
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1561,7 +1561,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -2813.48 -2337.03 162.96
+		origin -2813.48 -2337.03 162.98
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1570,7 +1570,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -1471.85 -1955.68 121.55
+		origin -1471.85 -1955.68 121.27
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1579,7 +1579,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin -725.89 -1794.27 62.10
+		origin -725.89 -1794.27 61.76
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1588,7 +1588,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 3539.70 -4560.00 447.77
+		origin 3539.70 -4560.00 444.51
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1597,7 +1597,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2857.37 -4208.26 350.09
+		origin 2857.37 -4208.26 350.33
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1606,7 +1606,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 2329.03 -3634.60 268.52
+		origin 2329.03 -3634.60 268.28
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1615,7 +1615,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 1872.21 -2991.41 192.46
+		origin 1872.21 -2991.41 192.14
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1624,7 +1624,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/world/rain_hard.wav"
-		origin 1325.70 -2453.88 120.78
+		origin 1325.70 -2453.88 121.00
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1687,7 +1687,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin -3276.69 -527.00 284.31
+		origin -3276.69 -527.00 284.49
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1696,7 +1696,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin -2556.95 -1280.13 221.90
+		origin -2556.95 -1280.13 221.76
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1705,7 +1705,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin -3210.20 2090.09 278.50
+		origin -3210.20 2090.09 278.88
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1714,7 +1714,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin -2311.34 2616.02 255.11
+		origin -2311.34 2616.02 255.06
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1741,7 +1741,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin 710.76 3013.27 286.03
+		origin 710.76 3013.27 285.66
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1750,7 +1750,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin 2013.99 -1076.72 62.30
+		origin 2013.99 -1076.72 62.16
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1768,7 +1768,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin 85.33 -1584.16 32.75
+		origin 85.33 -1584.16 34.63
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1777,7 +1777,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_approach_loop.wav"
-		origin -1868.34 -2035.68 147.23
+		origin -1868.34 -2035.68 145.83
 		looped "on"
 		broadcast "no"
 		volume 255
@@ -1795,7 +1795,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -3570.76 3909.19 463.08
+		origin -3570.76 3909.19 463.20
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1804,7 +1804,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -3484.69 2767.57 442.66
+		origin -3484.69 2767.57 442.82
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1813,7 +1813,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -4183.02 1900.42 437.00
+		origin -4183.02 1900.42 437.11
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1822,7 +1822,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -4179.20 774.76 429.00
+		origin -4179.20 774.76 428.70
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1840,7 +1840,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 1578.40 3042.66 415.32
+		origin 1578.40 3042.66 414.99
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1858,7 +1858,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 3471.39 4216.57 518.49
+		origin 3471.39 4216.57 518.32
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1867,7 +1867,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 2663.47 3441.71 462.56
+		origin 2663.47 3441.71 462.48
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1876,7 +1876,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 2279.50 2157.75 391.46
+		origin 2279.50 2157.75 391.38
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1885,7 +1885,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 2260.68 1029.82 315.27
+		origin 2260.68 1029.82 315.03
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1894,7 +1894,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 2190.24 -118.13 246.27
+		origin 2190.24 -118.13 246.42
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1903,7 +1903,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4463.50 3416.93 632.49
+		origin 4463.50 3416.93 632.44
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1912,7 +1912,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4427.09 2308.64 730.87
+		origin 4427.09 2308.64 731.67
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1921,7 +1921,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4397.43 1204.31 794.55
+		origin 4397.43 1204.31 793.96
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1930,7 +1930,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4365.08 71.36 809.11
+		origin 4365.08 71.36 809.33
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1948,7 +1948,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4288.99 -2215.88 725.26
+		origin 4288.99 -2215.88 724.48
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1957,7 +1957,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 4221.84 -3352.08 707.36
+		origin 4221.84 -3352.08 674.81
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -1984,7 +1984,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -4305.77 -3472.42 253.47
+		origin -4305.77 -3472.42 253.10
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -2002,7 +2002,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin -2446.30 -2200.53 260.00
+		origin -2446.30 -2200.53 260.04
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -2011,7 +2011,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 3011.40 -4321.56 471.36
+		origin 3011.40 -4321.56 470.89
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -2020,7 +2020,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 2239.14 -3514.70 353.63
+		origin 2239.14 -3514.70 353.50
 		looped "on"
 		broadcast "no"
 		volume 220
@@ -2029,7 +2029,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/outside/forest_dark_loop.wav"
-		origin 1552.17 -2634.99 246.74
+		origin 1552.17 -2634.99 246.82
 		looped "on"
 		broadcast "no"
 		volume 220

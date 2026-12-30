@@ -146,6 +146,10 @@ def level_eg():
     o.append(box(272, 940, z, 336, 1052, t, WALL_W))
     # walled stairwell to -1, open to the east only
     o += [box(X0, DOWN[1] - 16, z, DOWN[2], DOWN[1], t, WALL), box(X0, DOWN[1], z, DOWN[0], BY1, t, WALL)]
+    # steel angle where the painted walls of the hall end and the bare concrete of the shaft begins, and around the edge of the floor
+    zt0, zt1 = z - 18, z + 3
+    o += [box(DOWN[0], BY1 - 2, zt0, DOWN[2] - 20, BY1, zt1, METAL, True), box(DOWN[0], DOWN[1], zt0, DOWN[2] - 20, DOWN[1] + 2, zt1, METAL, True),
+          box(DOWN[0], DOWN[1] + 2, zt0, DOWN[0] + 2, BY1 - 2, zt1, METAL, True)]
     DOORS.extend([("mantrap_a", L.CORE_X + 4, 888, z, L.CORE_X + 12, 952, z + D, "glass_n"),
               ("mantrap_b", L.CORE_X + 4, 1152, z, L.CORE_X + 12, 1216, z + D, "glass_s"),
               ("sec_n", L.CORE_X + 4, 1800, z, L.CORE_X + 12, 1928, z + D, "metal_s"),

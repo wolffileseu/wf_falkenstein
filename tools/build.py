@@ -12,6 +12,7 @@ from common import *
 ap = argparse.ArgumentParser()
 ap.add_argument("map", nargs="?", default=MAPNAME)
 ap.add_argument("--final", action="store_true")
+ap.add_argument("--dirty", action="store_true", help="soft shading in corners; takes about half an hour longer, every vertex of the models is shaded too")
 ap.add_argument("--bounce", default="2", help="light bounces of the preview; 0 is much faster")
 ap.add_argument("--fullvis", action="store_true", help="complete visibility also in the preview")
 ap.add_argument("--only", default="gen,bsp,vis,light")
@@ -36,7 +37,7 @@ stages = {
     # no -patchmeta: it lost part of the round sewer vault
     "bsp": ["-bsp", "-meta", "-samplesize", "16"],
     "vis": ["-vis", "-saveprt"] + ([] if a.final or a.fullvis else ["-fast"]),
-    "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]),
+    "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]) + (["-dirty", "-dirtscale", "0.8", "-dirtdepth", "72"] if a.dirty else []),
 }
 bsp = GAME / "maps" / f"{a.map}.bsp"
 own = a.map == MAPNAME and set(steps) & set(stages)

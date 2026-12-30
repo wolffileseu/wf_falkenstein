@@ -174,8 +174,8 @@ def portal(m, t):
     m.add(hull([(a, b, c) for a, b, c in [(x, cy - 420, z + 350), (x, cy + 420, z + 350), (e, cy - 420, z + 350), (e, cy + 420, z + 350),
                                           (e, cy - 420, up), (e, cy + 420, up)]], T("rock", 1.5), True))
     for dx in (120, 330):
-        m.add(box(x + dx - 30, cy - 8, z + h - 6, x + dx + 30, cy + 8, z + h, {"b": T("light_yellow", fit=(1, 1)), "*": METAL_L}, True))
-        m.ent("light", origin=(x + dx, cy, z + h - 30), light=300 if dx < 200 else 150, spawnflags=3, _color="1 0.78 0.42")
+        m.add(box(x + dx - 30, cy - 8, z + h - 6, x + dx + 30, cy + 8, z + h, {"b": T("light_tunnel", fit=(1, 1)), "*": METAL_L}, True))
+        m.ent("light", origin=(x + dx, cy, z + h - 30), light=150 if dx < 200 else 100, spawnflags=3, _color="1 0.84 0.58")
     beyond(m, t, e, cy, z)
     for n, dx, dy, k in (("bush_a", -84, -232, 1.2), ("bush_b", -150, -262, 1.1), ("bush_a", -236, -300, 1.0), ("grass_tuft", -118, -226, 1.1), ("bush_b", -60, 262, 1.0)):
         bx, by = x + dx, cy + dy                                # soften the edges of the rock beside the mouth

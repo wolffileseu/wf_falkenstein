@@ -7,7 +7,7 @@ from geom import offset
 from mapfmt import box, prism
 from mats import *
 
-RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1 0.42 0.18", "light_red": "1 0.12 0.06", "light_yellow": "1 0.78 0.42", "light_warm": "1 0.9 0.74"}
+RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1 0.42 0.18", "light_red": "1 0.12 0.06", "light_emergency": "1 0.2 0.12", "light_yellow": "1 0.78 0.42", "light_warm": "1 0.9 0.74"}
 
 # level: list of (x0, y0, x1, y1, spacing, colour, intensity, long axis)
 ROOMS = {
@@ -114,9 +114,9 @@ def build(m, terrain):
     for x in (s[0] + 120, s[0] + 384, s[2] - 120):
         lamp(m, x, s[3] - 90, 176, "light_yellow", 190, "x")
     for i, x in enumerate((STAIRS[0] + 60, STAIRS[0] + 224, STAIRS[2] - 60)):
-        m.ent("light", origin=(x, STAIRS[1] + 64, L.Z[-2] + 130 + i * 110), light=150, spawnflags=3, _color=RGB["light_red" if i == 0 else "light_yellow"])
-    for y in range(TUNNEL[1] + 60, TUNNEL[3], 150):
-        lamp(m, (TUNNEL[0] + TUNNEL[2]) // 2, y, L.Z[-2] + 128, "light_red", 150, "x")
+        m.ent("light", origin=(x, STAIRS[1] + 64, L.Z[-2] + 130 + i * 110), light=130 if i == 0 else 150, spawnflags=3, _color=RGB["light_warm" if i == 0 else "light_yellow"])
+    for i, y in enumerate(range(TUNNEL[1] + 60, TUNNEL[3], 150)):                       # work light, only one weak red lamp between them
+        lamp(m, (TUNNEL[0] + TUNNEL[2]) // 2, y, L.Z[-2] + 128, *(("light_emergency", 22) if i == 1 else ("light_warm", 120)), "x")
     lamp(m, (PIT[0] + PIT[0] + 160) // 2, PIT[1] + 80, -16, "light_yellow", 160, "y")
     # canopy, fire exit, tower, roof
     for y in (980, 1116):

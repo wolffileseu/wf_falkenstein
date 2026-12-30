@@ -46,11 +46,12 @@ lit("sewer_rust_open", "nonsolid", img="sewer_rust")
 lit("sewer_vault", img="sewer_wall")
 for n in ("sewer_wall", "sewer_floor", "sewer_ceil", "black"):
     lit(n)
-for n, parms, alpha, flow in (("water", ("water",), "", "0.01 -0.07"), ("sewer_water", ("nonsolid",), "", "0.0 -0.12")):
+# The picture moves against its scroll. The brook runs south, the sewer from the server hall out to the brook: west, north, west.
+for n, parms, flow, glint in (("water", ("water",), "0.01 -0.07", "-0.02 -0.11"), ("sewer_water_w", ("nonsolid",), "0.12 0", "0.16 0.02"), ("sewer_water_n", ("nonsolid",), "0 0.12", "0.02 0.16")):
     sh(n, f"qer_editorimage {B}water.tga", "qer_trans 0.6", "cull disable", *[f"surfaceparm {p}" for p in parms], "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks",
        *(["q3map_globaltexture", "tesssize 256"] if n == "water" else []),
        *stage("water", "blendFunc blend", "rgbGen identity", "tcMod scale 0.6 0.6", f"tcMod scroll {flow}"),
-       *stage("water", "blendFunc GL_ONE GL_ONE", "rgbGen const ( 0.22 0.22 0.22 )", "tcMod scale 1.1 0.9", "tcMod scroll -0.02 -0.11"),
+       *stage("water", "blendFunc GL_ONE GL_ONE", "rgbGen const ( 0.22 0.22 0.22 )", "tcMod scale 1.1 0.9", f"tcMod scroll {glint}"),
        "{", "\tmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
 for n in ("txt_wolfsgrund", "txt_hall", "txt_brook", "txt_nook"):
     sh(n, f"qer_editorimage {B}{n}.tga", "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset", *stage(n, "alphaFunc GE128", "depthWrite", "rgbGen identity"),
@@ -98,27 +99,32 @@ sh("wc_mirror", f"qer_editorimage {B}wc_mirror.tga", "portal", "surfaceparm noli
    *stage("wc_mirror_far", "blendFunc blend", "alphaGen portal 520", "rgbGen identity"))
 # lamps
 for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 900), ("light_hot", "1 0.5 0.25", 700),
-                  ("light_red", "1 0.12 0.08", 500), ("light_yellow", "1 0.8 0.45", 1200), ("light_warm", "1 0.9 0.74", 1200)):
-    sh(n, f"qer_editorimage {B}{n}.tga", "surfaceparm nomarks", f"q3map_lightRGB {col}", f"q3map_surfacelight {v}", *LM,
-       *stage(n, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *stage(n, "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
+                  ("light_red", "1 0.12 0.08", 500), ("light_emergency", "1 0.2 0.12", 30), ("light_tunnel", "1 0.84 0.58", 350), ("light_yellow", "1 0.8 0.45", 1200), ("light_warm", "1 0.9 0.74", 1200)):
+    img = {"light_emergency": "light_red", "light_tunnel": "light_yellow"}.get(n, n)
+    sh(n, f"qer_editorimage {B}{img}.tga", "surfaceparm nomarks", f"q3map_lightRGB {col}", f"q3map_surfacelight {v}", *LM,
+       *stage(img, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *stage(img, "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
 
-# terrain (index map layers: 0 grass, 1 road, 2 rock, 3 dirt), same scheme as Radar
-IMG = ("grass", "asphalt", "rock", "dirt", "path")
-STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps", "gravelsteps")
-for k, vec in (("", "( 384 0 0 ) ( 0 384 0 )"), ("x", "( 0 384 0 ) ( 0 0 384 )"), ("y", "( 384 0 0 ) ( 0 0 384 )")):      # seen from above, from the east, from the north
-  sh(f"terrain{k}", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
-  base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48", f"q3map_tcGen ivector {vec}", "q3map_shadeAngle 70"]
-  for i in range(5):
-    sh(f"terrain{k}_{i}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
+# terrain (index map layers, see terrain.py), same scheme as Radar. Every layer brings its own projection (ground from above, rock from
+# the side), so that the change of direction is blended as softly as the change of material.
+IMG = ("grass", "asphalt", "rock", "dirt", "path", "rock", "rock")
+STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps", "gravelsteps", "gravelsteps", "gravelsteps")
+U = "0.0026041667"                                                         # 1 / 384
+TOP = f"( {U} 0 0 ) ( 0 -{U} 0 )"
+GEN = (TOP, TOP, f"( 0 {U} 0 ) ( 0 0 -{U} )", TOP, TOP, f"( {U} 0 0 ) ( 0 0 -{U} )", TOP)
+layer = lambda i, *extra: stage(IMG[i], *extra, f"tcGen vector {GEN[i]}")
+sh("terrain", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
+base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48", "q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )", "q3map_shadeAngle 70"]
+for i in range(7):
+    sh(f"terrain_{i}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *layer(i, "rgbGen identity"),
        "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
-    for j in range(i + 1, 5):
-        sh(f"terrain{k}_{i}to{j}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *stage(IMG[i], "rgbGen identity"),
-           *stage(IMG[j], "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen identity", "alphaGen vertex"),
+    for j in range(i + 1, 7):
+        sh(f"terrain_{i}to{j}", *base, f"surfaceparm {STEP[i]}", "surfaceparm landmine", *layer(i, "rgbGen identity"),
+           *layer(j, "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen identity", "alphaGen vertex"),
            "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
 
 # night sky with moonlight from the south-west, two cloud layers
 sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm noimpact", "surfaceparm nolightmap", "surfaceparm nodlight",
-   "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 15 3", "skyparms - 512 -",
+   "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 20 3", "skyparms - 512 -",
    "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
    "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
 for n in range(1, 4):

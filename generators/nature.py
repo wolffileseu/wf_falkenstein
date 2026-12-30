@@ -90,8 +90,8 @@ def build(m, t):
     hearts = rng.uniform(-HALF + 300, HALF - 300, (110, 2))
     lim = HALF - 260
     # first the verges: trees along both sides of every road, then the slopes
-    for want, names, road, gap, steep in ((160, TREES[:-1], 185, 150, 0.9), (700, TREES, 235, 140, 1.05), (200, ("bush_a", "bush_b"), 185, 95, 0.95),
-                                          (170, ("grass_tuft",), 150, 70, 0.8), (48, ("rock_a", "rock_b"), 230, 220, 0.7), (10, ("log",), 260, 260, 0.3)):
+    for want, names, road, gap, steep in ((160, TREES[:-1], 185, 150, 0.9), (700, TREES, 235, 140, 1.05), (250, ("bush_a", "bush_b"), 185, 95, 0.95),
+                                          (320, ("grass_tuft",), 150, 60, 0.8), (70, ("rock_a", "rock_b"), 230, 220, 0.7), (10, ("log",), 260, 260, 0.3)):
         n = tries = 0
         while n < want and tries < 40000:
             tries += 1

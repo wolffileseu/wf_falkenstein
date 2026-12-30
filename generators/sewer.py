@@ -35,7 +35,9 @@ def bed(y):
 def carve(X, Y, h):
     """Bed and banks: steep towards the fence, easy to climb on the other side, a ramp where the path comes down."""
     d, near = X - middle(Y), np.clip((np.abs(Y - 64) - 90) / 200, 0, 1)
-    west, east = np.maximum(-d - 44, 0) * (.5 + .34 * near), np.maximum(d - 44, 0) * 1.1
+    end = np.clip(1.5 - np.minimum(np.abs(Y - Y0), np.abs(Y - Y1)) / 170, 0, 1)            # in front of the masonry the bed is wide: no corner of the bank in the opening
+    half = 44 + 58 * end
+    west, east = np.maximum(-d - half, 0) * (.5 + .34 * near + .35 * end), np.maximum(d - half, 0) * (1.1 + .5 * end)
     west = west + np.maximum(-d - 330, 0) * (1.1 - .34 * near)                           # the bank ends at the hill instead of cutting through it
     q = bed(Y) + west + east
     q = np.where((Y >= 0) & (Y <= 128) & (X > CX) & (X <= CUT[0]), bed(Y), q)
@@ -69,7 +71,7 @@ SC = Tex(P + "sewer_ceil", 0.125)          # the same concrete without the water
 RIM = Tex(P + "sewer_rim", 0.125)         # lip of the ribs, see tunnel()
 RUST = Tex(P + "sewer_rust", 0.125)
 RUST_OPEN = Tex(P + "sewer_rust_open", 0.125)     # the same without collision, for what is left of a grate
-WATER, FLOW = P + "water", P + "sewer_water"
+WATER, FLOW = P + "water", P + "sewer_water_"       # + direction of the current: w or n
 HW, SPRING = 63, 32                        # half width of the vault, height where it starts to curve
 # cross section as control points of a quadratic surface: offset from the middle, height, texture t
 K = math.tan(math.pi / 8)
@@ -203,9 +205,8 @@ def tunnel(m):
     for a, b, c, d in ((x0, 0, C1[0], 48), (x0, 80, C1[0], 128), (c0, C2[1], gx[0], C1[1]), (gx[1], C2[1], c1, C1[1]),
                        (C2[0], Y2[0], drain, gy[0]), (C2[0], gy[1], drain, Y2[1]), (drain, Y2[0], L.BX, Y2[1]), (NOOK[0], NOOK[1], c0, NOOK[3])):
         o.append(box(a, b, G, c, d, F, SF, True))
-    f = {"t": FLOW, "*": "common/nodrawnonsolid"}
-    for a, b, c, d in ((x0, 48, C1[0], 80), (C1[0], C1[1], gx[1], 80), (gx[0], C2[1], gx[1], C1[1]), (gx[0], gy[0], C2[0], C2[1]), (C2[0], gy[0], drain, gy[1])):
-        o.append(box(a, b, G + 1, c, d, F - 3, f, True))
+    for a, b, c, d, way in ((x0, 48, C1[0], 80, "w"), (C1[0], C1[1], gx[1], 80, "w"), (gx[0], C2[1], gx[1], C1[1], "n"), (gx[0], gy[0], C2[0], C2[1], "n"), (C2[0], gy[0], drain, gy[1], "w")):
+        o.append(box(a, b, G + 1, c, d, F - 3, {"t": FLOW + way, "*": "common/nodrawnonsolid"}, True))
     o.append(box(drain - 20, gy[0], F - 2, drain, gy[1], F, GRATE, True))                  # floor drain of the server hall
     # chamber: rungs under the manhole
     for z in range(F + 14, CEILING - 4, 14):
