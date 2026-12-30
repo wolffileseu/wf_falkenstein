@@ -41,7 +41,11 @@ New       1.0.9: the grate at the brook is blown up with dynamite, wider
           vending machines sell three times in a row,
           finger posts at every fork, a registration hut with a guard at
           the main gate, new surveillance cameras, all ten live on the
-          monitor in the Security Center (two buttons on the desk).
+          monitor in the Security Center (two buttons on the desk),
+          the Security Center is furnished (armoury, evidence room, custody),
+          34 posters of community maps, plaques in the Hall of Fame,
+          sounds for the heavy doors, new easter eggs. Do not shoot at the
+          server cat.
           1.0.8: a brook and a sewer lead to the Power Distribution, the
           Tape Vault needs a key card from the office on the first floor,
           map and compass switch to the floor you are on, new icons, and
@@ -64,7 +68,7 @@ New       1.0.9: the grate at the brook is blown up with dynamite, wider
           stretched, only one flag in the Control Room, cables and glowing
           lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
-Tested by =WF= Dennis, La-Co@sT
+Tested by =WF= Dennis, La-Co@sT, RendeL
 License   CC BY-NC-SA 4.0: own versions are welcome, name the author, no
           commercial use, same license. Works of others keep their terms.
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
@@ -112,7 +116,11 @@ Neu           1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               hintereinander etwas aus, Wegweiser an jeder Abzweigung,
               Anmeldehaeuschen mit Wachmann am Haupttor, neue
               Ueberwachungskameras, alle zehn live auf dem Monitor im
-              Security Center (zwei Knoepfe auf dem Tisch).
+              Security Center (zwei Knoepfe auf dem Tisch), das Security
+              Center ist eingerichtet (Waffenkammer, Asservatenkammer,
+              Gewahrsam), 34 Poster von Community-Maps, Tafeln in der Hall
+              of Fame, Klang fuer die schweren Tueren, neue Easter Eggs.
+              Nicht auf die Server-Katze schiessen.
               1.0.8: Bach und Kanalisation fuehren zur Stromverteilung,
               der Bandtresor braucht eine Schluesselkarte aus dem Buero im
               ersten Stock, Karte und Kompass wechseln auf die Etage, auf der
@@ -136,7 +144,7 @@ Neu           1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               verzerrt, nur noch eine Flagge im Kontrollraum, Kabel und
               leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu
-Getestet von  =WF= Dennis, La-Co@sT
+Getestet von  =WF= Dennis, La-Co@sT, RendeL
 Lizenz        CC BY-NC-SA 4.0: Eigene Versionen sind willkommen, mit
               Namensnennung, nicht kommerziell, unter gleicher Lizenz.
               Werke anderer behalten ihre Bedingungen.

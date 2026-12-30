@@ -48,7 +48,7 @@ def board():
     n = len(TESTERS)
     cols = 1 if n <= 4 else 2
     rows = max(3, math.ceil(n / cols))
-    step = min(250, 640 // rows)
+    step = min(250 if n < 3 else 195, 640 // rows)
     size = min(118, round(step * .5))
     for i, (name, note) in enumerate(TESTERS):
         x, y = 110 + (i // rows) * 960, 390 + (i % rows) * step
