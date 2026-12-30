@@ -106,7 +106,7 @@ def build(m, t):
             name = names[rng.integers(len(names))]
             s = rng.uniform(0.85, 1.25)
             # beyond the reach of the players nobody can tell the simple model from the detailed one
-            if name.startswith("tree_spruce") and t.tree.query([x, y])[0] > 900 and max(abs(x - (L.C[0] + L.C[2]) / 2), abs(y - (L.C[1] + L.C[3]) / 2)) > 2400:
+            if name.startswith("tree_spruce") and t.tree.query([x, y])[0] > 700 and max(abs(x - (L.C[0] + L.C[2]) / 2), abs(y - (L.C[1] + L.C[3]) / 2)) > 2400:
                 name = ("tree_far_a", "tree_far_b")[n % 2]
             z = put(name, x, y, 6 if solid else 4, s)
             t.h = t.solid

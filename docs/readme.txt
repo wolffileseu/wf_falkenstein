@@ -38,7 +38,8 @@ New       1.0.10: after the feedback of the players: round hills instead of
           sharp edges, soft transitions between grass, earth and rock, no
           floating trees, more bushes and stones, the water in the sewer
           runs out to the brook, less glaring light in the road tunnel and
-          in the corridor to the shed, steel edges in the stairwell to -1.
+          in the corridor to the shed, steel edges in the stairwell to -1,
+          higher frame rate: distant models are drawn in a simpler form.
           1.0.9: the grate at the brook is blown up with dynamite, wider
           way through the second grate, your own dot is back on the map of
           every floor, the gap in the western hills is closed, trees no
@@ -118,7 +119,8 @@ Neu           1.0.10: Nach Rueckmeldungen der Spieler: runde Huegel statt
               Fels, keine schwebenden Baeume, mehr Buesche und Steine, das
               Wasser im Kanal fliesst hinaus zum Bach, weniger grelles Licht
               im Strassentunnel und im Gang zum Schuppen, Stahlkanten im
-              Treppenhaus zu -1.
+              Treppenhaus zu -1, hoehere Bildrate: ferne Modelle werden
+              einfacher gezeichnet.
               1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               zweite Gitter hat einen breiteren Durchgang, der eigene Punkt
               ist auf der Karte jeder Etage da, die Schneise im Westhang

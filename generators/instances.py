@@ -8,10 +8,13 @@ import re
 import struct
 from collections import Counter
 
+import lod
 from mapfmt import ROOT
 
 REL = "models/mapobjects/wf_falkenstein/"
 LIMIT = 900                             # MAX_STATIC_GAMEMODELS is 1024
+LODS = 0.4, 0.25                        # share of the triangles in the middle distance and far away
+WIRE = 0.4, 0.14                        # barbed wire: by far the most pieces, never close
 MIN_COUNT, MIN_VERTS = 4, 300           # below that the baked copy is cheaper than its place in the limit
 # large things in the open keep their baked copy: they would vanish with their middle behind a hill
 KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk|way_|cctv_")
@@ -51,6 +54,8 @@ def centred(path, mid):
         struct.pack_into("<10f", d, of + 56 * f, *(b[i] - mid[i % 3] for i in range(6)), 0, 0, 0, r)
     out = path.replace(".md3", "_inst.md3")
     (ROOT / "src" / out).write_bytes(d)
+    for i, share in enumerate(WIRE if "nato_coil" in path else LODS, 1) if "cable_tray" not in path else ():      # a grid turns into a plate
+        (ROOT / "src" / out.replace(".md3", f"_{i}.md3")).write_bytes(lod.simpler(d, share))
     return out
 
 
@@ -58,7 +63,7 @@ def build(m):
     ents = [e for e in m.ents if e.keys["classname"] == "misc_model" and e.keys["model"].startswith(REL)]
     count = Counter(e.keys["model"] for e in ents)
     data = {p: info(p) for p in count}
-    for old in (ROOT / "src" / REL).glob("*_inst.md3"):
+    for old in (ROOT / "src" / REL).glob("*_inst*.md3"):
         old.unlink()
     chosen, total = {}, 0
     for p in sorted(count, key=lambda q: -data[q][0]):

@@ -21632,48 +21632,48 @@
 }
 // brush 2402
 {
-( -984 464 728 ) ( -976 594 728 ) ( -976 464 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 594 528 ) ( -976 464 528 ) ( -976 594 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 464 528 ) ( -976 464 728 ) ( -976 464 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 464 528 ) ( -976 594 728 ) ( -976 594 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 594 528 ) ( -984 594 728 ) ( -984 594 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 594 528 ) ( -984 464 728 ) ( -984 464 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
+( -984 464 728 ) ( -976 594 728 ) ( -976 464 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 594 528 ) ( -976 464 528 ) ( -976 594 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 464 528 ) ( -976 464 728 ) ( -976 464 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 464 528 ) ( -976 594 728 ) ( -976 594 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 594 528 ) ( -984 594 728 ) ( -984 594 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 594 528 ) ( -984 464 728 ) ( -984 464 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
 }
 // brush 2403
 {
-( -984 682 728 ) ( -976 816 728 ) ( -976 682 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 816 528 ) ( -976 682 528 ) ( -976 816 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 682 528 ) ( -976 682 728 ) ( -976 682 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 682 528 ) ( -976 816 728 ) ( -976 816 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 816 528 ) ( -984 816 728 ) ( -984 816 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 816 528 ) ( -984 682 728 ) ( -984 682 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
+( -984 682 728 ) ( -976 816 728 ) ( -976 682 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 816 528 ) ( -976 682 528 ) ( -976 816 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 682 528 ) ( -976 682 728 ) ( -976 682 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 682 528 ) ( -976 816 728 ) ( -976 816 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 816 528 ) ( -984 816 728 ) ( -984 816 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 816 528 ) ( -984 682 728 ) ( -984 682 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
 }
 // brush 2404
 {
-( -984 594 728 ) ( -976 682 728 ) ( -976 594 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 682 640 ) ( -976 594 640 ) ( -976 682 640 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -984 594 640 ) ( -976 594 728 ) ( -976 594 640 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 594 640 ) ( -976 682 728 ) ( -976 682 640 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -976 682 640 ) ( -984 682 728 ) ( -984 682 640 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 682 640 ) ( -984 594 728 ) ( -984 594 640 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
+( -984 594 728 ) ( -976 682 728 ) ( -976 594 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 682 640 ) ( -976 594 640 ) ( -976 682 640 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 0 0 0
+( -984 594 640 ) ( -976 594 728 ) ( -976 594 640 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 594 640 ) ( -976 682 728 ) ( -976 682 640 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -976 682 640 ) ( -984 682 728 ) ( -984 682 640 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 682 640 ) ( -984 594 728 ) ( -984 594 640 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
 }
 // brush 2405
 {
-( -1248 464 728 ) ( -984 472 728 ) ( -984 464 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 472 528 ) ( -984 464 528 ) ( -984 472 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 464 528 ) ( -984 464 728 ) ( -984 464 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 464 528 ) ( -984 472 728 ) ( -984 472 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 472 528 ) ( -1248 472 728 ) ( -1248 472 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 472 528 ) ( -1248 464 728 ) ( -1248 464 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
+( -1248 464 728 ) ( -984 472 728 ) ( -984 464 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 0 0 0
+( -1248 472 528 ) ( -984 464 528 ) ( -984 472 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 0 0 0
+( -1248 464 528 ) ( -984 464 728 ) ( -984 464 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 464 528 ) ( -984 472 728 ) ( -984 472 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 472 528 ) ( -1248 472 728 ) ( -1248 472 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -1248 472 528 ) ( -1248 464 728 ) ( -1248 464 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
 }
 // brush 2406
 {
-( -1248 808 728 ) ( -984 816 728 ) ( -984 808 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 816 528 ) ( -984 808 528 ) ( -984 816 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 808 528 ) ( -984 808 728 ) ( -984 808 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 808 528 ) ( -984 816 728 ) ( -984 816 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -984 816 528 ) ( -1248 816 728 ) ( -1248 816 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
-( -1248 816 528 ) ( -1248 808 728 ) ( -1248 808 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 134217728 0 0
+( -1248 808 728 ) ( -984 816 728 ) ( -984 808 728 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5 0 0 0
+( -1248 816 528 ) ( -984 808 528 ) ( -984 816 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 1 0 0 ] 0 0.5 0.5 0 0 0
+( -1248 808 528 ) ( -984 808 728 ) ( -984 808 528 ) wf_falkenstein/int_white [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 808 528 ) ( -984 816 728 ) ( -984 816 528 ) wf_falkenstein/int_white [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -984 816 528 ) ( -1248 816 728 ) ( -1248 816 528 ) wf_falkenstein/int_white [ -1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
+( -1248 816 528 ) ( -1248 808 728 ) ( -1248 808 528 ) wf_falkenstein/int_white [ 0 -1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5 0 0 0
 }
 // brush 2407
 {
@@ -130762,7 +130762,7 @@ wf_falkenstein/sewer_vault
 "origin" "-3903 -1890 849"
 "angle" "173"
 "modelscale" "1"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3047
@@ -130843,7 +130843,7 @@ wf_falkenstein/sewer_vault
 "origin" "-3152 -1674 526"
 "angle" "146"
 "modelscale" "0.88"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3056
@@ -131059,7 +131059,7 @@ wf_falkenstein/sewer_vault
 "origin" "-2589 3798 782"
 "angle" "256"
 "modelscale" "1.09"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3080
@@ -131104,7 +131104,7 @@ wf_falkenstein/sewer_vault
 "origin" "3580 -2080 882"
 "angle" "153"
 "modelscale" "1.1"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3085
@@ -132022,7 +132022,7 @@ wf_falkenstein/sewer_vault
 "origin" "1572 -3985 556"
 "angle" "280"
 "modelscale" "1.14"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3187
@@ -132193,7 +132193,7 @@ wf_falkenstein/sewer_vault
 "origin" "2077 3966 875"
 "angle" "254"
 "modelscale" "1"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3206
@@ -132337,7 +132337,7 @@ wf_falkenstein/sewer_vault
 "origin" "3669 3345 817"
 "angle" "48"
 "modelscale" "1.17"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3222
@@ -132715,7 +132715,7 @@ wf_falkenstein/sewer_vault
 "origin" "3549 -2836 876"
 "angle" "196"
 "modelscale" "1.19"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3264
@@ -132751,7 +132751,7 @@ wf_falkenstein/sewer_vault
 "origin" "441 -2921 463"
 "angle" "225"
 "modelscale" "0.93"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3268
@@ -132913,7 +132913,7 @@ wf_falkenstein/sewer_vault
 "origin" "1082 -3178 457"
 "angle" "225"
 "modelscale" "0.87"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3286
@@ -133093,7 +133093,7 @@ wf_falkenstein/sewer_vault
 "origin" "1871 -4256 520"
 "angle" "204"
 "modelscale" "0.94"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3306
@@ -133129,7 +133129,7 @@ wf_falkenstein/sewer_vault
 "origin" "2666 -2830 602"
 "angle" "235"
 "modelscale" "1.09"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3310
@@ -133165,7 +133165,7 @@ wf_falkenstein/sewer_vault
 "origin" "3465 -3228 912"
 "angle" "262"
 "modelscale" "1.17"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3314
@@ -133300,7 +133300,7 @@ wf_falkenstein/sewer_vault
 "origin" "-3568 -1694 789"
 "angle" "325"
 "modelscale" "1.1"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3329
@@ -133552,7 +133552,7 @@ wf_falkenstein/sewer_vault
 "origin" "-4215 -809 827"
 "angle" "271"
 "modelscale" "0.97"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3357
@@ -133795,7 +133795,7 @@ wf_falkenstein/sewer_vault
 "origin" "-3339 -4385 243"
 "angle" "70"
 "modelscale" "1.01"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3384
@@ -134677,7 +134677,7 @@ wf_falkenstein/sewer_vault
 "origin" "-2776 1527 505"
 "angle" "73"
 "modelscale" "0.99"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_b.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3482
@@ -134713,7 +134713,7 @@ wf_falkenstein/sewer_vault
 "origin" "3628 -672 932"
 "angle" "143"
 "modelscale" "1"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3486
@@ -134992,7 +134992,7 @@ wf_falkenstein/sewer_vault
 "origin" "-4096 -928 809"
 "angle" "37"
 "modelscale" "0.88"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3517
@@ -135064,7 +135064,7 @@ wf_falkenstein/sewer_vault
 "origin" "3576 -1284 921"
 "angle" "112"
 "modelscale" "0.98"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3525
@@ -135262,7 +135262,7 @@ wf_falkenstein/sewer_vault
 "origin" "3180 -3313 846"
 "angle" "135"
 "modelscale" "0.98"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_a.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_b.md3"
 "_cs" "0"
 }
 // entity 3547
@@ -135280,7 +135280,7 @@ wf_falkenstein/sewer_vault
 "origin" "-2918 -3305 546"
 "angle" "130"
 "modelscale" "1.14"
-"model" "models/mapobjects/wf_falkenstein/tree_spruce_c.md3"
+"model" "models/mapobjects/wf_falkenstein/tree_far_a.md3"
 "_cs" "0"
 }
 // entity 3549

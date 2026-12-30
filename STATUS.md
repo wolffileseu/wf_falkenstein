@@ -287,6 +287,13 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Weiche Schatten in Ecken** (`tools/build.py --dirty`): noch nicht in der Map, der Durchgang dauert sehr lange, weil auch jeder Punkt der Modelle schattiert wird.
 - **Tests rc1:** acht Spieltests, Paket, Texturen, Wege, Easter Eggs, Automaten, Monitor, Katze und Laden in 2.60b bestanden. Drei Bot-Runden (9:02 bis 15:04), die Alliierten gewannen alle. Bildrate noch nicht neu gemessen. Jaymod: `target_kill` arbeitet laut Quellcode wie benutzt, im Spiel nicht getestet.
 - Veröffentlicht als **1.0.10-rc1** (30.12.2026, auf Wort des Autors).
+- **Bildrate (rc2, Rückmeldung von papywolf91):** `tools/fps.py` misst echte Bilder pro Sekunde und schaltet auf Wunsch einzelne Teile ab. Gebremst hat der Prozessor. Größter Posten waren die rund 900 `misc_gamemodel`, immer in voller Qualität, davon allein 170 Drahtrollen.
+  - `generators/lod.py` erzeugt je Modell zwei einfachere Stufen (`_inst_1`, `_inst_2`), die Engine nimmt sie von selbst in der Ferne, auch 2.60b. Ein Versatz der Textur zählt als Kosten, Kabelbahnen bleiben ausgenommen.
+  - Die Wände des Büros der Tester waren `detail` und hielten keine Sicht auf, der Raum wurde auf dem Hof mitgezeichnet. Ferne Fichten ab 700 statt 900 Units vom Weg als einfaches Modell.
+  - Ergebnis an neun Stellen (GTX 1080, 1600 x 900, ohne Mitspieler): 13 bis 26 % mehr, 111 bis 175 statt 88 bis 144 fps.
+  - Der Nebel kostet weitere 13 bis 35 %. Er bleibt: Der Nebel der Grafikkarte würde auch die Räume vernebeln.
+- **Tests rc2:** wie rc1, alle bestanden. Drei Bot-Runden (8:23 bis 17:52), die Alliierten gewannen alle.
+- Veröffentlicht als **1.0.10-rc2** (30.12.2026, auf Wort des Autors).
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

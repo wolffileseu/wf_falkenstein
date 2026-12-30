@@ -51,8 +51,8 @@ def build(m, terrain):
     from props import SOLID, lb, put
     z, t = L.Z[2], L.Z[2] + L.CLEAR
     x0, y0, x1, y1 = ROOM
-    o = wall("y", x1, 8, y0 - 8, y1 + 8, z, t, WALL_W, [(*DOOR, z, z + L.DOOR_H)], detail=True)
-    o += wall("x", y0 - 8, 8, x0, x1, z, t, WALL_W, detail=True) + wall("x", y1, 8, x0, x1, z, t, WALL_W, detail=True)
+    o = wall("y", x1, 8, y0 - 8, y1 + 8, z, t, WALL_W, [(*DOOR, z, z + L.DOOR_H)])
+    o += wall("x", y0 - 8, 8, x0, x1, z, t, WALL_W) + wall("x", y1, 8, x0, x1, z, t, WALL_W)
     m.add(offset(o, L.BX, L.BY, 0))
     # sign above the door, whiteboard opposite of it
     m.add(lb(x1 + 8, 1006, z + L.DOOR_H + 10, x1 + 10, 1102, z + L.DOOR_H + 34, {"e": T("tester_sign", fit=(1, 1)), "*": METAL}, True))

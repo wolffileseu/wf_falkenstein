@@ -13,5 +13,5 @@ desktop.ini
 
 # finished maps are attached to GitHub releases
 dist/*.pk3
-src/models/mapobjects/wf_falkenstein/*_inst.md3
+src/models/mapobjects/wf_falkenstein/*_inst*.md3
 src/models/mapobjects/wf_falkenstein/*_x[0-9]*.md3
