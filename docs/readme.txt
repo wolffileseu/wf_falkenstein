@@ -44,7 +44,8 @@ New       1.0.10: after the feedback of the players: round hills instead of
           hard triangles in the terrain, even light in the rooms, skirting
           boards and door frames, a handrail at the central stairs, birches
           with real leaves, the generator house is furnished, the logo hangs
-          above the main gate.
+          above the main gate, ceiling lamps in even rows, the uplink turns
+          red on the status board once the data is out.
           1.0.9: the grate at the brook is blown up with dynamite, wider
           way through the second grate, your own dot is back on the map of
           every floor, the gap in the western hills is closed, trees no
@@ -130,7 +131,9 @@ Neu           1.0.10: Nach Rueckmeldungen der Spieler: runde Huegel statt
               gleichmaessiges Licht in den Raeumen, Sockelleisten und
               Tuerzargen, Handlauf an der mittleren Treppe, Birken mit
               echtem Laub, das Generatorhaus ist eingerichtet, das Logo
-              haengt ueber dem Haupttor.
+              haengt ueber dem Haupttor, Deckenlampen in gleichmaessigen
+              Reihen, der Uplink wird auf der Statustafel rot, sobald die
+              Daten gesendet sind.
               1.0.9: Das Gitter am Bach wird mit Dynamit gesprengt, das
               zweite Gitter hat einen breiteren Durchgang, der eigene Punkt
               ist auf der Karte jeder Etage da, die Schneise im Westhang
