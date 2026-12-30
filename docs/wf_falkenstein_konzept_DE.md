@@ -3,7 +3,7 @@
 **Operation: Uplink** · Objective-Map für Wolfenstein: Enemy Territory 2.60b und ET: Legacy
 Von **wahke** für die Community von [Wolffiles.eu](https://wolffiles.eu)
 
-Dieses Dokument beschreibt die Map, wie sie heute gebaut ist (Stand 1.0.9, Dezember 2026). Maße und Räume stehen in [LAYOUT.md](LAYOUT.md), der Verlauf in [STATUS.md](../STATUS.md). Der ursprüngliche Plan von vor dem Bau liegt in der Git-Historie.
+Dieses Dokument beschreibt die Map, wie sie heute gebaut ist (Stand 1.0.10, Dezember 2026). Maße und Räume stehen in [LAYOUT.md](LAYOUT.md), der Verlauf in [STATUS.md](../STATUS.md). Der ursprüngliche Plan von vor dem Bau liegt in der Git-Historie.
 
 ## 1. Idee
 

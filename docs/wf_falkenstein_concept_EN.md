@@ -3,7 +3,7 @@
 **Operation: Uplink** · objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
 By **wahke** for the community of [Wolffiles.eu](https://wolffiles.eu)
 
-This document describes the map as it is built today (1.0.9, December 2026). Measures and rooms are in [LAYOUT.md](LAYOUT.md), the history in [STATUS.md](../STATUS.md) (both German). The original plan from before the first build is in the Git history.
+This document describes the map as it is built today (1.0.10, December 2026). Measures and rooms are in [LAYOUT.md](LAYOUT.md), the history in [STATUS.md](../STATUS.md) (both German). The original plan from before the first build is in the Git history.
 
 ## 1. Idea
 
