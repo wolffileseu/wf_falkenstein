@@ -307,7 +307,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
   - Bewusst so gelassen: leere Räume auf +2 (Ideen des Autors), fensterlose Seiten (Skizzen), Command Post und Führerhaus des Trucks (Originalmodelle).
 - **Tests rc3:** acht Spieltests, Paket, Easter Eggs, Automaten, Monitor, Katze und Laden in 2.60b bestanden. Drei Bot-Runden (10:25, 15:05, 20:56), die Alliierten gewannen alle. Bildrate im direkten Wechsel mit rc2 gleichauf (+0,7 %, je drei Läufe).
 - Bekannt: Die schmalen Stirnseiten zweier Wände im EG (lokal x = 400) bleiben fast schwarz, kleinere Lichtpunkte halfen nicht.
-- **1.0.10-rc3** ist gebaut und getestet, noch nicht veröffentlicht (wartet auf das Wort des Autors).
+- Veröffentlicht als **1.0.10-rc3** (30.12.2026, auf Wort des Autors).
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
