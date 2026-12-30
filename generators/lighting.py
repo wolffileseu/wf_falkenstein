@@ -12,21 +12,19 @@ RGB = {"light_white": "1 0.97 0.9", "light_cold": "0.62 0.85 1", "light_hot": "1
 # level: list of (x0, y0, x1, y1, spacing, colour, intensity, long axis)
 ROOMS = {
     0: [(1064, 875, 1376, 1230, 180, "light_white", 260, "y"), (655, 875, 728, 1230, 200, "light_white", 200, "y"),
-        (330, 875, 639, 1230, 180, "light_white", 230, "y"), (1016, 875, 1048, 972, 178, "light_white", 150, "y"), (1016, 1132, 1048, 1230, 178, "light_white", 150, "y"),
+        (330, 875, 639, 1230, 180, "light_white", 230, "y"), (1000, 875, 1048, 972, 178, "light_white", 150, "y"), (1000, 1132, 1048, 1230, 178, "light_white", 150, "y"),
         (1064, 1246, 1376, 2016, 260, "light_white", 230, "y"), (904, 1246, 1048, 2016, 300, "light_white", 190, "y"),
         (742, 1246, 888, 2016, 300, "light_yellow", 170, "y"), (521, 1246, 726, 2016, 300, "light_white", 190, "y"),
-        (32, 1246, 505, 1532, 240, "light_white", 210, "x"), (280, 1548, 505, 1784, 240, "light_white", 190, "x"),
+        (32, 1246, 505, 1532, 240, "light_white", 210, "x"), (32, 1548, 505, 1784, 240, "light_white", 190, "x"),
         (1064, 32, 1376, 859, 260, "light_white", 230, "y"), (888, 32, 1048, 859, 300, "light_white", 190, "y"),
         (726, 157, 872, 859, 300, "light_yellow", 170, "y"), (521, 157, 710, 859, 300, "light_white", 190, "y"), (521, 32, 872, 157, 175, "light_white", 150, "x"),
-        (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x"),
+        (32, 476, 505, 859, 240, "light_white", 210, "x"), (32, 264, 505, 460, 240, "light_white", 190, "x"),
+        (32, 875, 330, 1130, 300, "light_white", 200, "y"),
         (60, 1144, 336, 1230, 300, "light_white", 180, "x")],          # head of the stairs to -1
     1: [(480, 1262, 1376, 2016, 250, "light_cold", 125, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
         (32, 284, 464, 1120, 215, "light_white", 150, "y"), (288, 1120, 464, 1764, 200, "light_white", 145, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
         (880, 480, 1376, 859, 240, "light_warm", 220, "x"), (880, 32, 1376, 464, 240, "light_warm", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
-    2: [(290, 32, 1376, 618, 240, "light_white", 200, "x"), (290, 1481, 1376, 1930, 240, "light_white", 200, "x"),
-        (32, 270, 470, 1770, 240, "light_white", 190, "y"), (1100, 618, 1376, 1481, 230, "light_white", 190, "y"),
-        (517, 642, 1066, 1457, 200, "light_white", 150, "x")],
     -2: [(480, 344, 1280, 976, 215, "light_white", 190, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
          (32, 32, 464, 560, 240, "light_yellow", 190, "x"), (32, 576, 464, 976, 200, "light_white", 220, "x"), (480, 32, 1104, 184, 260, "light_white", 190, "x"),
          ],
@@ -71,6 +69,40 @@ def grid(m, x0, y0, x1, y1, step, col, power, along, zc, skip=(), drop=28):
             lamp(m, L.BX + x, L.BY + y, zc, col, power, along, drop)
 
 
+TILE = 64                                   # a panel of the ceiling; the lamp is as long as one
+centre = lambda c, off, unit=TILE: round((c - off) / unit) * unit + off      # local coordinate of the nearest panel: off is 32 for x, 0 for y
+
+
+def row(lo, hi, step, off):
+    """Positions between two walls: evenly spaced, each in the middle of a panel or on a joint, the row as close to the middle of the room as that allows."""
+    n = max(1, round((hi - lo) / step))
+    s = min((k * TILE for k in range(1, 9)), key=lambda q: abs(q - (hi - lo) / n))
+    a = centre((lo + hi - (n - 1) * s) / 2, off, TILE // 2)
+    return [a + s * i for i in range(n)]
+
+
+def panels(m, x0, y0, x1, y1, step, col, power, along, zc):
+    for x in row(x0, x1, step, 32):
+        for y in row(y0, y1, step, 0):
+            lamp(m, L.BX + x, L.BY + y, zc, col, power, along, DROP)
+
+
+def upper_floor(m):
+    """+2 is one open floor around the Hall of Fame: one field of lamps for all of it, symmetric, all in the same direction."""
+    zc = L.Z[2] + L.CLEAR
+    for x in (160, 416, 608, 800, 992, 1248):
+        for y in (192, 448, 640, 832, 1024, 1216, 1408, 1600, 1856):
+            band = y < 618 or y > 1481
+            if not band and 480 < x < 1100 or x == 160 and y in (192, 1024, 1216, 1856):       # Hall of Fame, wall of the testers' office, stairs
+                continue
+            lamp(m, L.BX + x, L.BY + y, zc, "light_white", 140 if band else 118, "x", DROP)
+    for y in (960, 1152):                                                             # testers' office
+        lamp(m, L.BX + 160, L.BY + y, zc, "light_warm", 105, "x", DROP)
+    for x in (608, 800, 992):
+        for y in (768, 960, 1152, 1344):
+            lamp(m, L.BX + x, L.BY + y, zc, "light_white", 112, "x", DROP)
+
+
 MASTS = []            # (x, y, dx, dy) of every lamp post, for tools/geocheck.py
 
 
@@ -100,7 +132,11 @@ def build(m, terrain):
     for lvl, rooms in ROOMS.items():
         zc = L.Z[lvl] + L.CLEAR
         for x0, y0, x1, y1, step, col, power, along in rooms:
-            grid(m, x0, y0, x1, y1, step, col, round(power * DIM), along, zc, drop=DROP)
+            if lvl < 0:                                       # plain concrete
+                grid(m, x0, y0, x1, y1, step, col, round(power * DIM), along, zc, drop=DROP)
+            else:
+                panels(m, x0, y0, x1, y1, step, col, round(power * DIM), along, zc)
+    upper_floor(m)
     zc = L.Z[-1] + L.CLEAR
     for x0, y0, x1, y1, col in AISLES:
         along = "x" if x1 - x0 > y1 - y0 else "y"
@@ -109,7 +145,7 @@ def build(m, terrain):
     for y in (L.BL - 140, 140):
         for lvl in (0, 1):
             lamp(m, L.BX + 80, L.BY + y, L.Z[lvl] + 308, "light_white", 170, "y") if lvl == 0 else None
-        lamp(m, L.BX + 160, L.BY + y, L.Z[2] + L.CLEAR, "light_white", 200, "x")
+        lamp(m, L.BX + 160, L.BY + centre(y, 0), L.Z[2] + L.CLEAR, "light_white", 200, "x")
         for lane in (84, 196):                                    # one per flight; in line with the divider it would throw a wedge of shadow
             for lvl in (0, 1):
                 m.ent("light", origin=(L.BX + 300, L.BY + (L.BL - lane if y > 400 else lane), L.Z[lvl] + 150), light=95, spawnflags=3, _color=RGB["light_white"])
@@ -133,9 +169,6 @@ def build(m, terrain):
         lamp(m, L.BX + L.BW + 72, L.BY + y, L.Z[0] + 152, "light_white", 260, "y")
     m.add(box(L.BX - 12, L.BY + 1032, L.Z[1] + 128, L.BX, L.BY + 1064, L.Z[1] + 144, {"b": T("light_red", fit=(1, 1)), "*": METAL}, True))
     m.ent("light", origin=(L.BX - 40, L.BY + 1048, L.Z[1] + 120), light=200, spawnflags=3, _color=RGB["light_red"])
-    # testers' office on +2 and the corridor in front of it
-    lamp(m, L.BX + 110, L.BY + 1020, L.Z[2] + L.CLEAR, "light_warm", 170, "y")
-    lamp(m, L.BX + 398, L.BY + 1054, L.Z[2] + L.CLEAR, "light_white", 170, "y")
     lamp(m, L.TOWER[0], L.TOWER[1], TOWER_Z + 120, "light_yellow", 150, "x")
     for cx, cy in (L.OUTPOST_NW, L.OUTPOST_SE):
         lamp(m, cx, cy, 128, "light_white", 170, "x")

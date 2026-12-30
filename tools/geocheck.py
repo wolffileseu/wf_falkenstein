@@ -13,6 +13,7 @@ or play wrong. Usage: geocheck.py [map file]
   overlap   furniture and props stuck in each other or in a cabinet
   in walls  models that stick in a wall, a floor or a ceiling
   cameras   surveillance cameras beside their mount or stuck in a wall
+  detectors smoke detectors at an edge or inside something
   leaves    slits between the two leaves of a double door
   lamps     posts on the carriageway or not facing their road / spawn"""
 import math
@@ -363,6 +364,12 @@ def ceiling(ents):
                 below |= bool(ok[0] and za[0] < z - 20 < zb[0])
         if not above or below:
             out.append(f"lamp at {loc(x, y)} z {z}: " + ("hangs in the air" if not above else "stuck in something"))
+    for i, (x, y, z) in enumerate(lighting.LAMPS):
+        near = [q for q in lighting.LAMPS[:i] if q[2] == z and math.hypot(q[0] - x, q[1] - y) < 120]
+        if near:
+            out.append(f"lamp at {loc(x, y)} z {z}: another one right beside it at {loc(*near[0][:2])}")
+        if z in (L.Z[0] + L.CLEAR, L.Z[1] + L.CLEAR, L.Z[2] + L.CLEAR) and ((x - 32) % 32 or (y - 32) % 32):
+            out.append(f"lamp at {loc(x, y)} z {z}: not in line with the panels of the ceiling")
     print(f"{len(lighting.LAMPS)} ceiling lamps")
     return out
 
@@ -636,6 +643,22 @@ def cameras(ents):
     return out
 
 
+def detectors(ents, r=7):
+    """Smoke detectors: the whole base on the ceiling, nothing else in the same place."""
+    parts, out = prepare(ents), []
+    for k, _ in ents:
+        if "smoke_detector" not in k.get("model", ""):
+            continue
+        x, y, z = (float(v) for v in k["origin"].split())
+        inside = lambda q: any(all(np.dot(n, q) < d - .2 for n, d, _ in b) for _, b, e, lo, hi, _ in parts if e[0] < q[0] < e[1] and e[2] < q[1] < e[3])
+        ring = [(x + a + .3, y + b + .3) for a in (-r, 0, r) for b in (-r, 0, r)]
+        if not all(inside((a, b, z + 1)) for a, b in ring):
+            out.append(f"smoke detector at ({x:.0f} {y:.0f} {z:.0f}) hangs over an edge of the ceiling")
+        elif any(inside((a, b, z - 2)) for a, b in ring):
+            out.append(f"smoke detector at ({x:.0f} {y:.0f} {z:.0f}) is stuck in something solid")
+    return out
+
+
 def main():
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/maps/wf_falkenstein.map"
     ents = parse(p)
@@ -644,7 +667,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents)), ("cameras", cameras(ents))):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents)), ("cameras", cameras(ents)), ("detectors", detectors(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)

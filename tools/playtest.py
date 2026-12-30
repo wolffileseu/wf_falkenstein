@@ -197,6 +197,7 @@ elif run == "truck":
     go(lb(1000, 1300, 1), 180); walk(lb(930, 1440, 1), 90); sleep(2.5)
     go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
     go(lb(704, 950, 3), 270); sleep(95)                # spare time: game time lags behind on a busy machine
+    go(lb(890, 1880, 1), 90, -10); shot("board")        # site status in the control room: UPLINK and MAIN GATE have to be red by now
     go(lb(900, 1050, 2), 0); shot("hall")
     x0, y0 = mid[0]
     for i, y in enumerate((860, 1050, 1240)):

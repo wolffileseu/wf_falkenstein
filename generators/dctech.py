@@ -167,7 +167,10 @@ def build(m, terrain):
         if any(q == zc and abs(a - bx) < 300 and abs(b - by) < 200 for a, b, q in done):       # one is enough for a small room
             continue
         done.append((bx, by, zc))
-        s = -60 if (round(bx) + 60, round(by)) == (696, 108) or (round(bx) + 60, round(by)) == (700, 264) else 60     # there is a cable tray on the other side
-        model(m, "smoke_detector", *((bx + s, by) if lighting.ALONG[i] == "x" else (bx, by + s)), zc)
+        s = -60 if (round(bx) + 60, round(by)) == (696, 108) or (round(bx) + 60, round(by)) == (700, 264) else 64 if zc >= Z[0] + L.CLEAR else 60     # in the middle of the next panel; there is a cable tray on the other side
+        at = (bx + s, by) if lighting.ALONG[i] == "x" else (bx, by + s)
+        if (round(bx), round(by)) == (72, 1084):                                     # lower landing of the stairs to -1: beside the lamp, away from the edge of the opening
+            at = (bx + 60, by)
+        model(m, "smoke_detector", *at, zc)
         n += 1
     print(n, "smoke detectors")

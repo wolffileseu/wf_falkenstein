@@ -99,7 +99,7 @@ def build(m, terrain):
         m.add(lb(X0, y0, z + CEILING, X1, y1, z + CEILING + 4, {"b": CEIL, "*": METAL_L}, True))
         m.add(lb(X0, y0, z + 1, BACK, y1, z + CEILING, TILE, True))                 # pre-wall with the cisterns
         for y in ((y0 + y1) / 2 - 80, (y0 + y1) / 2 + 80):
-            lighting.lamp(m, L.BX + 176, L.BY + round(y), z + CEILING, "light_white", 105, "y")
+            lighting.lamp(m, L.BX + 160, L.BY + lighting.centre(y, 0), z + CEILING, "light_white", 105, "y")
     m.add(lb(BACK, MEN[1] - 4, z + 1, X1, MEN[1], z + CEILING, TILE, True))
     for y in DOORS.values():
         m.add(lb(X1, y, z, X1 + 8, y + 64, z + 1, METAL_L, True))                    # threshold

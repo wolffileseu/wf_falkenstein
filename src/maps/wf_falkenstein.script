@@ -236,6 +236,7 @@ game_manager
 		accum 4 abort_if_equal 0
 		accum 6 abort_if_equal 1
 		accum 6 set 1
+		setstate st_uplink default
 		wm_objective_status 5 1 1
 		wm_objective_status 5 0 2
 		wm_announce "Transmission complete! Project Wolffiles is safe."
@@ -273,6 +274,7 @@ game_manager
 		accum 8 abort_if_equal 1
 		accum 8 set 1
 		setstate main_gate invisible
+		setstate st_gate default
 		trigger main_gate_toi done
 	}
 

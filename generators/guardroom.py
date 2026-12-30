@@ -133,11 +133,15 @@ def booking(m):
 
 
 def office(m):
-    # glazed front, open doorway beside it
-    for x0, x1 in ((1236, 1292),):
-        m.add(lb(x0, 704, F, x1, 712, F + 40, {"*": METAL_L}, True), lb(x0, 707, F + 40, x1, 709, F + 112, {"n": T(GLASS, 0.5), "s": T(GLASS, 0.5), "*": METAL}, True))
-    m.add(lb(1232, 704, F, 1236, 712, F + 112, METAL, True), lb(1136, 704, F + 112, 1292, 712, F + 116, METAL, True))
-    board(m, "sign_office", 1140, 701, 116, 1236, 705, 140, "s")
+    # glazed front from the wall of the armoury to the back of the stairs, open doorway beside it
+    x0, x1 = 1236, 1288
+    m.add(lb(1292, 688, F, 1376, 712, F + L.CLEAR, CONC, True),                                              # closes the slot behind the stairs
+          lb(1136, 704, F + 116, 1292, 712, F + L.CLEAR, CONC, True), lb(1136, 703, F + 112, 1292, 713, F + 116, METAL, True))
+    for x in (1136, 1232, x1):
+        m.add(lb(x, 703, F, x + 4, 713, F + 112, METAL, True))
+    m.add(lb(x0, 704, F, x1, 712, F + 38, METAL_L, True), lb(x0, 702, F + 38, x1, 714, F + 41, METAL, True),       # parapet and sill
+          lb(x0, 707, F + 41, x1, 709, F + 112, {"n": T(GLASS, 0.5), "s": T(GLASS, 0.5), "*": METAL}, True))
+    board(m, "sign_office", 1140, 702, 120, 1236, 704, 144, "s")
     put(m, "desk", 1154, 892, F, 0)
     put(m, "crt_monitor", 1150, 912, F + 30, 0)
     model(m, "donut_box", 1156, 880, F + 30, 12)
