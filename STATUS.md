@@ -275,6 +275,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Prüfungen (30.12.2026):** alle Spieltests bestanden, 10 von 10 Bot-Matches gewinnen die Alliierten (9:04 bis 14:01), die Map startet in 2.60b mit 128 MB. Die Rache der Katze ist in ET: Legacy und im originalen 2.60b getestet, in Jaymod noch nicht.
 - **Spawn auf -2** (Frage des Autors): `tools/spawntest.py` lässt 8, 12 und 16 Spieler der Achse dreimal gleichzeitig dort erscheinen. Jeder bekommt einen eigenen Punkt, alle kommen heraus, niemand bleibt hängen.
 - Veröffentlicht als **1.0.9-rc4** (30.12.2026). Mit der Rache der Katze als **1.0.9-rc5** (30.12.2026).
+- Endgültig veröffentlicht als **1.0.9** (30.12.2026, auf Wort des Autors). Gegenüber der rc5 neu: RendeL auf dem Whiteboard der Tester, Readme ergänzt. Eine ganze Runde mit echten Spielern und Jaymod sind noch nicht geprüft.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
