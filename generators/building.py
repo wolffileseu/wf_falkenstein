@@ -55,6 +55,15 @@ def shell():
         out.append(box(x, y, Z[0] - 90, x + 8, y + 8, hi - 10, METAL_L, True))
         for z in (Z[0] + 40, Z[1] + 40, Z[2] + 40):
             out.append(box(x - 1, y - 1, z, x + 9, y + 9, z + 4, METAL, True))
+    # north and west face have no windows: posts and bands of sheet metal part the large surface
+    trim = T("metal_soft", 0.25)
+    for u in range(340, H - 100, 340):
+        if not 900 < u < 1150:
+            out.append(box(-2, u, Z[0] - 16, 0, u + 8, Z[3] - 16, trim, True))
+    for u in range(330, W - 100, 330):
+        out.append(box(u, H, Z[0] - 16, u + 8, H + 2, Z[3] - 16, trim, True))
+    for z in (Z[1] - 20, Z[2] - 20):
+        out += [box(-3, 60, z, 0, 920, z + 8, trim, True), box(-3, 1132, z, 0, H - 60, z + 8, trim, True), box(60, H, z, W - 70, H + 3, z + 8, trim, True)]
     # the pipe by the turnstile can be climbed; "pipe_block" (gameplay.py) keeps it closed until the mantrap is open
     out.append(box(W - 58, H, 0, W - 30, H + 12, hi + 8, "common/ladder", True))
     return out
@@ -112,11 +121,41 @@ def rail(x0, y0, x1, y1, z, h=40):
     return [box(x0, y0, z, x1, y1, z + h - 6, GRATE, True), box(x0, y0, z + h - 6, x1, y1, z + h, YELLOW, True)]
 
 
+def skirt(axis, at, thick, u0, u1, z, ops=(), holes=(), sides=(0, 1), tex=T("skirting", 0.25)):
+    """Skirting board on the given sides of a wall, left out at its openings and above holes in the floor."""
+    o = []
+    for s in sides:
+        c0, c1 = (at - 1, at) if s == 0 else (at + thick, at + thick + 1)
+        strip = (u0, c0, u1, c1) if axis == "x" else (c0, u0, c1, u1)
+        cut = [(a - 1, c0, b + 1, c1) if axis == "x" else (c0, a - 1, c1, b + 1) for a, b in ops] + list(holes)
+        o += [box(a, b, z, c, d, z + 6, tex, True) for a, b, c, d in subtract(strip, cut) if c - a >= 1 and d - b >= 1]
+    return o
+
+
+def shell_skirt(z, holes=(), west=(), east=()):
+    return skirt("x", Y0, 0, X0, X1, z, (), holes, (1,)) + skirt("x", Y1, 0, X0, X1, z, (), holes, (0,)) \
+        + skirt("y", X0, 0, Y0, Y1, z, west, holes, (1,)) + skirt("y", X1, 0, Y0, Y1, z, east, holes, (0,))
+
+
+def lining(axis, at, thick, a, b, z):
+    """Steel lining of an opening without a door: two posts and the lintel, one unit in front of the wall on both sides."""
+    t, c0, c1, o = T("lining", 0.25), at - 1, at + thick + 1, []
+    for u0, u1, z0, z1 in ((a, a + 2, z, z + D), (b - 2, b, z, z + D), (a + 2, b - 2, z + D - 2, z + D)):
+        o.append(box(u0, c0, z0, u1, c1, z1, t, True) if axis == "x" else box(c0, u0, z0, c1, u1, z1, t, True))
+    return o
+
+
 def level_eg():
+    END = T("int_wall_fine")                                   # walls with a free end: small luxels, or the narrow end is lit from inside the wall and turns black
     z, t = Z[0], Z[0] + L.CLEAR
     o = []
     o += slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_T, "b": CEIL_C, "*": CONC}, [DOWN])
-    w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
+    def w(ax, at, u0, u1, ops=(), tex=WALL):
+        o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]) + skirt(ax, at, I, u0, u1, z, ops, [DOWN]))
+        if at != L.CORE_X:                                     # the openings in the core are doors
+            for a, b in ops:
+                o.extend(lining(ax, at, I, a, b, z))
+    o += shell_skirt(z, [DOWN], east=[(920, 1176)])
     # core band
     # the stairs to -1 fill the north-west corner of the hall, so the passage to the
     # north rooms sits next to the stairwell instead of at the outer wall
@@ -126,18 +165,18 @@ def level_eg():
     w("y", L.HALL_X, BY0, BY1, [(988, 1116)])
     # north wing
     w("y", WING := L.WING_X, BY1 + I, Y1, [(1292, 1386)])
-    w("y", 726, BY1 + I, 1824)
+    w("y", 726, BY1 + I, 1824, tex=END)
     w("y", 888, BY1 + I, Y1, [(1271, 1367)])
     w("y", L.CORE_X, BY1 + I, Y1, [(1800, 1928)])
     w("x", 1532, X0, WING, [(82, 169)])
-    w("x", STAIR_N[1] - I, X0, 400)
+    w("x", STAIR_N[1] - I, X0, 400, tex=END)
     # south wing
     w("y", WING, Y0, BY0 - I, [(562, 757)])
-    w("y", 710, 157, BY0 - I)
+    w("y", 710, 157, BY0 - I, tex=END)
     w("y", 872, Y0, BY0 - I, [(648, 781)])
     w("y", L.CORE_X, Y0, BY0 - I, [(64, 192)])
     w("x", 460, X0, WING, [(111, 220)])
-    w("x", STAIR_S[3], X0, 400)
+    w("x", STAIR_S[3], X0, 400, tex=END)
     # central stairs
     o += flight(CENTRAL[0], CENTRAL[2], CENTRAL[1], CENTRAL[3], z, L.STEPS, STEP, CONC, solid_to=z)
     # massive core behind the top step, no slit towards the mantrap wall
@@ -148,8 +187,19 @@ def level_eg():
     o += [box(X0, DOWN[1] - 16, z, DOWN[2], DOWN[1], t, WALL), box(X0, DOWN[1], z, DOWN[0], BY1, t, WALL)]
     # steel angle where the painted walls of the hall end and the bare concrete of the shaft begins, and around the edge of the floor
     zt0, zt1 = z - 18, z + 3
-    o += [box(DOWN[0], BY1 - 2, zt0, DOWN[2] - 20, BY1, zt1, METAL, True), box(DOWN[0], DOWN[1], zt0, DOWN[2] - 20, DOWN[1] + 2, zt1, METAL, True),
-          box(DOWN[0], DOWN[1] + 2, zt0, DOWN[0] + 2, BY1 - 2, zt1, METAL, True)]
+    o += [box(DOWN[0], BY1 - 2, zt0, DOWN[2], BY1, zt1, METAL, True), box(DOWN[0], DOWN[1], zt0, DOWN[2], DOWN[1] + 2, zt1, METAL, True),
+          box(DOWN[0], DOWN[1] + 2, zt0, DOWN[0] + 2, BY1 - 2, zt1, METAL, True), box(DOWN[2], DOWN[1], z, DOWN[2] + 4, BY1, z + 1, HAZARD, True)]
+    # central stairs: steel stringers over the ends of the steps and a handrail that meets the railing on +1
+    soft = T("metal_soft", 0.25)
+    c0, c1 = CENTRAL[0], CENTRAL[2]
+    at = lambda u: z + (u - c0) * 3 // 4
+    for y0, y1, r0, r1 in ((CENTRAL[1] - 3, CENTRAL[1], CENTRAL[1] + 1, CENTRAL[1] + 4), (CENTRAL[3], CENTRAL[3] + 3, CENTRAL[3] - 4, CENTRAL[3] - 1)):
+        top = c0 + 240                                         # from here on the stringer ends at the ceiling
+        o.append(hull([(u, y, at(u) + q) for u in (c0 + 8, top) for y in (y0, y1) for q in (-6, 16)], soft, True))
+        o.append(hull([(u, y, q) for u in (top, c1) for y in (y0, y1) for q in (min(at(u) - 6, z + L.CLEAR - 2), z + L.CLEAR)], soft, True))
+        o.append(hull([(u, y, at(u) + q) for u in (c0 + 8, c1) for y in (r0, r1) for q in (46, 50)], soft, True))      # on the steps, clear of the edge of the floor above
+        for u in range(c0 + 20, c1, 56):
+            o.append(box(u, r0, at(u) + 1, u + 3, r1, at(u) + 47, soft, True))
     DOORS.extend([("mantrap_a", L.CORE_X + 4, 888, z, L.CORE_X + 12, 952, z + D, "glass_n"),
               ("mantrap_b", L.CORE_X + 4, 1152, z, L.CORE_X + 12, 1216, z + D, "glass_s"),
               ("sec_n", L.CORE_X + 4, 1800, z, L.CORE_X + 12, 1928, z + D, "metal_s"),
@@ -162,7 +212,7 @@ def entrance():
     z = Z[0]
     o = [box(W, 904, 0, W + 96, 1192, z, {"t": YARD, "*": PLINTH})]
     for i in range(7):
-        o.append(box(W + 96 + i * 16, 920, 0, W + 112 + i * 16, 1176, z - 12 * (i + 1), {"t": STEP, "*": PLINTH}, True))
+        o.append(box(W + 96 + i * 16, 920, 0, W + 112 + i * 16, 1176, z - 12 * (i + 1), {"t": STEP, "*": CONC}, True))
     for y in (904, 1176):
         o.append(hull([(W + 96, y, 0), (W + 96, y + 16, 0), (W + 224, y, 0), (W + 224, y + 16, 0),
                        (W + 96, y, z + 32), (W + 96, y + 16, z + 32), (W + 224, y, 32), (W + 224, y + 16, 32)], PLINTH, True))
@@ -176,8 +226,10 @@ def entrance():
 
 def level_p1():
     z, t = Z[1], Z[1] + L.CLEAR
-    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": CONC}, [STAIR_N, STAIR_S, CENTRAL])
-    w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]))
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": WALL}, [STAIR_N, STAIR_S, CENTRAL])
+    holes = [STAIR_N, STAIR_S, CENTRAL]
+    w = lambda ax, at, u0, u1, ops=(), tex=WALL: o.extend(wall(ax, at, I, u0, u1, z, t, tex, [(a, b, z, z + D) for a, b in ops]) + skirt(ax, at, I, u0, u1, z, ops, holes))
+    o += shell_skirt(z, holes, west=[(1000, 1096)])
     # NOC takes the whole north half (sketch: not drawn, build brief allows +1)
     w("x", BY1, 480, X1, [(1100, 1228), (560, 656)])
     w("y", 464, BY1, Y1, [(1400, 1528), (1840, 1936)])
@@ -237,11 +289,13 @@ SPAWN_P2 = [(588, 1562), (640, 540), (678, 1562), (747, 540), (777, 1562), (877,
 
 def level_p2():
     z, t = Z[2], Z[2] + L.CLEAR
-    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": CONC}, [STAIR_N, STAIR_S])
+    o = slab(X0, Y0, X1, Y1, z - 16, z, {"t": FLOOR_L, "b": CEIL, "*": WALL}, [STAIR_N, STAIR_S])
+    o += shell_skirt(z, [STAIR_N, STAIR_S])
     a, b, c, d = HOF2
     ops = [(1002, 1106, z, z + D)]
     o += wall("y", a, 24, b, d, z, t, WALL_W, ops) + wall("y", c - 24, 24, b, d, z, t, WALL_W)
     o += wall("x", b, 24, a + 24, c - 24, z, t, WALL_W) + wall("x", d - 24, 24, a + 24, c - 24, z, t, WALL_W)
+    o += skirt("y", a, 24, b, d, z, [(1002, 1106)]) + skirt("y", c - 24, 24, b, d, z) + skirt("x", b, 24, a, c, z) + skirt("x", d - 24, 24, a, c, z)
     # stair enclosures: walls towards the room, open to the east (sketch 05)
     o += wall("x", STAIR_N[1] - 8, 8, X0, 272, z, z + 48, WALL, detail=True) + wall("x", STAIR_S[3], 8, X0, 272, z, z + 48, WALL, detail=True)
     o += rail(272, Y1 - 104, 280, Y1, z) + rail(272, Y0, 280, Y0 + 104, z)
@@ -296,7 +350,7 @@ GATE_B = (1136, 936, 1248, 952)               # right aisle half way (sketch 03)
 GATE_C = (176, 248, 296, 264)                 # keeps those who come out of the sewer in the south aisle
 
 
-RACK_H = 92                    # the racks are 88 high (2.2 m), panels above
+RACK_H = 88                    # height of the racks (2.2 m), panels above
 RACK_D = 44                    # real depth of a rack (1.1 m)
 RACK_FACES = []                # (side, x or y of the face, from, to, front or rear) for racks.py
 
@@ -353,6 +407,8 @@ def level_m1():
     o.append(box(32, 88, sewer.CEILING, 176, 216, t, BULK))                    # above the way out of the sewer
     for q in (("n", 88, 32, 176, "front"), ("s", 216, 32, 176, "rear")):
         RACK_FACES.remove(q)                                                   # no racks in the passage
+    for (a, c), s in (((176, 177), "e"), ((295, 296), "w")):                   # beside gate C there is no room for a rack
+        o.append(box(a, 216 if s == "e" else 208, z, c, 248, z + RACK_H, {s: Tex(P + "rack_side", fit=(1, 1)), "*": METAL}, True))
     # stair shaft from EG: dog-leg, arrives heading east (sketch 03 arrow)
     o += wall("x", 1016, 16, X0, 336, z, t, CONC) + wall("x", 1232, 8, X0, 256, z, t, CONC)
     n = L.STEPS // 2

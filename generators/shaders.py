@@ -32,6 +32,13 @@ for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "i
 lit("floor_carpet", "carpetsteps")
 sh("int_wall_fine", f"qer_editorimage {B}int_wall.tga", "q3map_lightmapSampleSize 4", *LM, *stage("int_wall", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
 sh("sewer_rim", f"qer_editorimage {B}sewer_ceil.tga", "surfaceparm nolightmap", *stage("sewer_ceil", "rgbGen const ( 0.66 0.60 0.50 )"))
+# housings of the lamps: their own light sits below them, with a lightmap their sides would be black beside the white lens
+sh("lamp_housing", f"qer_editorimage {B}metal_light.tga", "surfaceparm nolightmap", "surfaceparm nomarks", *stage("metal_light", "rgbGen const ( 0.55 0.55 0.55 )"))
+sh("lamp_housing_dim", f"qer_editorimage {B}metal_light.tga", "surfaceparm nolightmap", "surfaceparm nomarks", *stage("metal_light", "rgbGen const ( 0.24 0.23 0.21 )"))
+lit("skirting", "nonsolid", img="metal_dark")                              # skirting boards and door linings: nobody gets caught on them
+lit("lining", "nonsolid", img="metal_light")
+sh("metal_red_dark", f"qer_editorimage {B}metal_red.tga", "surfaceparm metalsteps", *LM, *stage("metal_red", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen const ( 0.6 0.6 0.6 )"))
+lit("grate_lock", "metalsteps")
 lit("roof_felt", "roofsteps")
 lit("rock", "gravelsteps")
 for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "metal_red", "frame_white", "wc_tile", "wc_floor", "hpl_blue", "hpl_wood", "hpl_blue_door", "hpl_blue_door_busy", "hpl_wood_door", "panel_red", "panel_blue", "panel_cream", "hazard", "door_metal", "door_steel", "door_steel_win", "door_fire", "door_fire_mirror", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
@@ -75,9 +82,9 @@ for n in ("village_night_1", "village_night_2"):
     sh(n, f"qer_editorimage {B}{n}.tga", "nofog", "nopicmip", "surfaceparm nolightmap", "surfaceparm alphashadow", "surfaceparm trans", "surfaceparm nonsolid", "surfaceparm nomarks",
        *[l.replace("map ", "clampMap ", 1) for l in stage(n, "alphaFunc GE128", "depthWrite", "rgbGen identity")])
 # glass
-for n in ("glass", "door_glass"):
+for n in ("glass", "door_glass"):                                            # no light of its own at night: a clear pane, not a grey board
     sh(n, f"qer_editorimage {B}{n}.tga", "qer_trans 0.5", "cull disable", "surfaceparm trans", "surfaceparm glass", "surfaceparm nomarks",
-       "surfaceparm nolightmap", *stage(n, "blendFunc blend", "rgbGen identityLighting"))
+       "surfaceparm nolightmap", *stage(n, "blendFunc blend", "rgbGen const ( 0.35 0.35 0.35 )" if n == "glass" else "rgbGen identityLighting"))
 # screens: self-lit, animated
 def lcd(name, *frames, fps=2):
     sh(name, f"qer_editorimage {B}{name}.tga", "surfaceparm nolightmap", "surfaceparm nomarks", "{",
@@ -110,7 +117,8 @@ IMG = ("grass", "asphalt", "dirt", "path", "rock", "rock", "rock")
 STEP = ("grasssteps", "gravelsteps", "grasssteps", "gravelsteps", "gravelsteps", "gravelsteps", "gravelsteps")
 U = "0.0026041667"                                                         # 1 / 384
 TOP = f"( {U} 0 0 ) ( 0 -{U} 0 )"
-GEN = (TOP, TOP, TOP, TOP, f"( 0 {U} 0 ) ( 0 0 -{U} )", f"( {U} 0 0 ) ( 0 0 -{U} )", TOP)
+V = "0.0015625"                                                             # 1 / 640: rock is larger, its cracks come back less often
+GEN = (TOP, TOP, TOP, TOP, f"( 0 {V} 0 ) ( 0 0 -{V} )", f"( {V} 0 0 ) ( 0 0 -{V} )", f"( {V} 0 0 ) ( 0 -{V} 0 )")
 layer = lambda i, *extra: stage(IMG[i], *extra, f"tcGen vector {GEN[i]}")
 sh("terrain", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
 base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48", "q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )", "q3map_shadeAngle 70"]
@@ -130,7 +138,7 @@ sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm 
 for n in range(1, 4):
     sh(f"bolt_{n}", f"qer_editorimage {B}bolt_{n}.tga", "surfaceparm nolightmap", "surfaceparm nomarks", "surfaceparm nonsolid", "surfaceparm noimpact", "surfaceparm trans", "cull none", "nocompress",
        *stage(f"bolt_{n}", "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
-sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.13 0.15 0.18 ) 4400")
+sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.11 0.13 0.165 ) 5000")
 
 # models baked into the map are lit per vertex, moving ones by the light grid
 MODEL = "models/mapobjects/wf_falkenstein/"
@@ -211,7 +219,7 @@ for n in floorplans.SIGNS:
 lit("keyboard")
 lit("tester_board")
 lit("tester_sign")
-lit("hut_sign")
+lit("hut_sign", extra=stage("hut_sign", "blendFunc GL_ONE GL_ONE", "rgbGen const ( 0.4 0.4 0.4 )"))
 for n in "123":                               # the testers play the map
     pics = " ".join(f"{B}tester_play_{n}{k}.tga" for k in "1234")
     out.append(f"{B}tester_screen_{n}\n{{\n\tqer_editorimage {B}tester_play_{n}1.tga\n\tsurfaceparm nolightmap\n\tsurfaceparm nomarks\n\t{{\n\t\tanimMap 0.{int(n) + 2} {pics}\n\t\trgbGen identity\n\t}}\n}}")
@@ -278,7 +286,7 @@ for block in [b for b in out if b.startswith(MODEL) and "rgbGen vertex" in b or 
         # the light grid gives much less than the baked light of a room: a second pass of the same picture lifts the dark sides
         img = body.split("\tmap ")[1].split("\n")[0]
         end = body.index("}", body.index("lightingDiffuse")) + 1
-        k = 0.42 if "/rack_" in name else 0.3
+        k = 0.42 if "/rack_" in name else 0.12 if "/retro_pc" in name else 0.3
         body = body[:end] + f"\n\t{{\n\t\tmap {img}\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen const ( {k} {k} {k} )\n\t}}" + body[end:]
     out.append(f"{name}_inst\n" + body)
 

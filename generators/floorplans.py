@@ -2,6 +2,7 @@
 from PIL import Image, ImageDraw, ImageFont
 
 import building as B
+import testers
 import layout as L
 from gameplay import at, lb
 from layout import Z
@@ -13,11 +14,11 @@ NAMES = {-2: "-2", -1: "-1", 0: "0", 1: "+1", 2: "+2", 3: "ROOF"}
 mid = lambda r: ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)
 # room names: (text, x, y) in building coordinates; the ones in KEY also stand on the big map
 ROOMS = {
-    -2: [("SECURITY\nCENTER", 930, 640), ("BATTERIES", 248, 770), ("PLANT\nROOM", 248, 300), ("STORE", 790, 108)],
+    -2: [("SECURITY\nCENTER", 930, 640), ("BATTE-\nRIES", 248, 770), ("PLANT\nROOM", 248, 300), ("STORE", 790, 108), ("ROCK\nFELS", 704, 1500)],
     -1: [("TAPE\nVAULT", *mid(B.VAULT)), ("POWER", *mid(B.OBJ2)), ("MOD\nGALLERY", *mid(B.HOF1)), ("AXIS ROOM", *mid(B.AXIS_ROOM))],
     0: [("ENTRY", 1212, 1052), ("COMMAND\nPOST", 268, 660), ("NORTH WING", 960, 1700), ("SOUTH WING", 960, 420)],
     1: [("CONTROL ROOM", 925, 1640), ("CANTEEN", 1125, 660), ("BREAK\nROOM", 1125, 250), ("OFFICES", 670, 560), ("WC", 150, 1400)],
-    2: [("HALL OF\nFAME", *mid(B.HOF2))],
+    2: [("HALL OF\nFAME", *mid(B.HOF2)), ("TES-\nTERS", 172, 1056)],
 }
 GOLD, RED, BLUE, GREEN = "#8f6b1c", "#7c2019", "#2f5273", "#41603a"
 # big map: text, place of the text, room, colour
@@ -42,6 +43,7 @@ def brushes():
     if not _map:
         m = Map()
         B.build(m)
+        m.add(testers.walls())
         _map.extend(b for b in m.world.brushes if isinstance(b, Brush) and not all("caulk" in f[2].name or f[2].name.startswith("common/") for f in b.faces))
     return _map
 
@@ -54,7 +56,12 @@ def plan(k, w, rooms, size, floor="#ece6d8", wall="#35322e", ink="#1f3a5c"):
     d = ImageDraw.Draw(im)
     box = lambda x0, y0, x1, y1: (x0 * s, h - y1 * s, x1 * s, h - y0 * s)
     if k == -2:
-        d.rectangle(box(0, 992, L.BW, L.BL), fill=wall)                              # solid ground
+        r = box(0, 992, L.BW, L.BL)                                                  # solid ground: hatched
+        g = Image.new("RGB", (round(r[2]), round(r[3])), "#b7ad97")
+        e = ImageDraw.Draw(g)
+        for k in range(-g.height, g.width, max(6, w // 24)):
+            e.line([(k, g.height), (k + g.height, 0)], fill="#a2977f", width=max(1, w // 200))
+        im.paste(g, (0, 0))
     cut, low = [], []
     for b in brushes():
         lo, hi = b.bounds()
@@ -142,7 +149,7 @@ def build(m, terrain):
         dx, dy = {"e": (1, 0), "w": (-1, 0), "n": (0, 1), "s": (0, -1)}[side]
         a, b = W // 2 * abs(dy), W // 2 * abs(dx)
         x0, x1, y0, y1 = min(x, x + 2 * dx) - a, max(x, x + 2 * dx) + a, min(y, y + 2 * dy) - b, max(y, y + 2 * dy) + b
-        m.add(lb(x0, y0, z, x1, y1, z + H, {side: T(f"floorplan_{n}", fit=(1, 1)), "*": T(f"floorplan_{n}", .02)}, True))      # not solid: nobody gets caught on it
+        m.add(lb(x0, y0, z, x1, y1, z + H, {side: T(f"floorplan_{n}", fit=(1, 1)), "*": T("metal_soft", 0.25)}, True))      # not solid: nobody gets caught on it
         m.ent("light", origin=at(x + 46 * dx, y + 46 * dy, z + H + 18), light=55, spawnflags=3, _color="1 0.97 0.9")
 
 

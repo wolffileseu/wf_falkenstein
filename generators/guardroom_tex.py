@@ -12,7 +12,7 @@ INK = (38, 34, 30)
 BOARD_W, BOARD_H = 352, 88                           # units of the weapon board
 # name, x of the middle, height of the hook above the lower edge; the models hang there, see guardroom.py
 ROWS = [(68, ("K43", "M1 GARAND", "FG42", "MG42", "THOMPSON", "MP40")), (40, ("STEN", "PANZERFAUST", "COLT", "LUGER", "KNIFE", "FLAMETHROWER")),
-        (12, ("STICK GRENADE", "FRAG GRENADE", "SMOKE", "DYNAMITE", "LANDMINE", "SYRINGE", "PLIERS", "BINOCULARS"))]
+        (15, ("STICK GRENADE", "FRAG GRENADE", "SMOKE", "DYNAMITE", "LANDMINE", "SYRINGE", "PLIERS", "BINOCULARS"))]
 
 
 def slots():

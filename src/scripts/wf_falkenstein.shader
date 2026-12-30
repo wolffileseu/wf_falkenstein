@@ -264,6 +264,88 @@ textures/wf_falkenstein/sewer_rim
 	}
 }
 
+textures/wf_falkenstein/lamp_housing
+{
+	qer_editorimage textures/wf_falkenstein/metal_light.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/metal_light_p.tga
+		rgbGen const ( 0.55 0.55 0.55 )
+	}
+}
+
+textures/wf_falkenstein/lamp_housing_dim
+{
+	qer_editorimage textures/wf_falkenstein/metal_light.tga
+	surfaceparm nolightmap
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/metal_light_p.tga
+		rgbGen const ( 0.24 0.23 0.21 )
+	}
+}
+
+textures/wf_falkenstein/skirting
+{
+	qer_editorimage textures/wf_falkenstein/metal_dark.tga
+	surfaceparm nonsolid
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/metal_dark_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/lining
+{
+	qer_editorimage textures/wf_falkenstein/metal_light.tga
+	surfaceparm nonsolid
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/metal_light_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/metal_red_dark
+{
+	qer_editorimage textures/wf_falkenstein/metal_red.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/metal_red_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen const ( 0.6 0.6 0.6 )
+	}
+}
+
+textures/wf_falkenstein/grate_lock
+{
+	qer_editorimage textures/wf_falkenstein/grate_lock.tga
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/grate_lock.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/roof_felt
 {
 	qer_editorimage textures/wf_falkenstein/roof_felt.tga
@@ -1209,7 +1291,7 @@ textures/wf_falkenstein/glass
 	{
 		map textures/wf_falkenstein/glass.tga
 		blendFunc blend
-		rgbGen identityLighting
+		rgbGen const ( 0.35 0.35 0.35 )
 	}
 }
 
@@ -1898,7 +1980,7 @@ textures/wf_falkenstein/terrain_0to4
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -1926,7 +2008,7 @@ textures/wf_falkenstein/terrain_0to5
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -1954,7 +2036,7 @@ textures/wf_falkenstein/terrain_0to6
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2059,7 +2141,7 @@ textures/wf_falkenstein/terrain_1to4
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2087,7 +2169,7 @@ textures/wf_falkenstein/terrain_1to5
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2115,7 +2197,7 @@ textures/wf_falkenstein/terrain_1to6
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2192,7 +2274,7 @@ textures/wf_falkenstein/terrain_2to4
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2220,7 +2302,7 @@ textures/wf_falkenstein/terrain_2to5
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2248,7 +2330,7 @@ textures/wf_falkenstein/terrain_2to6
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2297,7 +2379,7 @@ textures/wf_falkenstein/terrain_3to4
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2325,7 +2407,7 @@ textures/wf_falkenstein/terrain_3to5
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2353,7 +2435,7 @@ textures/wf_falkenstein/terrain_3to6
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2374,7 +2456,7 @@ textures/wf_falkenstein/terrain_4
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2395,14 +2477,14 @@ textures/wf_falkenstein/terrain_4to5
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2423,14 +2505,14 @@ textures/wf_falkenstein/terrain_4to6
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0 0.0015625 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2451,7 +2533,7 @@ textures/wf_falkenstein/terrain_5
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		lightmap $lightmap
@@ -2472,14 +2554,14 @@ textures/wf_falkenstein/terrain_5to6
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 0 -0.0015625 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2500,7 +2582,7 @@ textures/wf_falkenstein/terrain_6
 	{
 		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0.0015625 0 0 ) ( 0 -0.0015625 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2593,7 +2675,7 @@ textures/wf_falkenstein/fog
 	surfaceparm nonsolid
 	surfaceparm trans
 	surfaceparm fog
-	fogparms ( 0.13 0.15 0.18 ) 4400
+	fogparms ( 0.11 0.13 0.165 ) 5000
 }
 
 models/mapobjects/wf_falkenstein/vending_drop
@@ -4225,6 +4307,11 @@ textures/wf_falkenstein/hut_sign
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
+	{
+		map textures/wf_falkenstein/hut_sign.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.4 0.4 0.4 )
+	}
 }
 
 textures/wf_falkenstein/tester_screen_1
@@ -5455,7 +5542,7 @@ models/mapobjects/wf_falkenstein/retro_pc_inst
 	{
 		map models/mapobjects/wf_falkenstein/retro_pc.tga
 		blendFunc GL_ONE GL_ONE
-		rgbGen const ( 0.3 0.3 0.3 )
+		rgbGen const ( 0.12 0.12 0.12 )
 	}
 }
 

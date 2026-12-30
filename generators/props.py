@@ -37,11 +37,10 @@ def rack_row(m, x0, y_wall, z, yaw, kinds):
         mdl(m, f"rack_{k}", x0 + 16 + 32 * i, y, z, yaw)
     x1 = x0 + 32 * len(kinds)
     m.add(lb(x0, min(y_wall, y + s * 22), z, x1, max(y_wall, y + s * 22), z + 88, SOLID, True))
-    # cable tray above
-    m.add(lb(x0 - 8, y - 10, z + 112, x1 + 8, y + 10, z + 116, METAL_L, True), lb(x0 - 8, y - 12, z + 112, x1 + 8, y - 10, z + 122, METAL_L, True),
-          lb(x0 - 8, y + 10, z + 112, x1 + 8, y + 12, z + 122, METAL_L, True))
-    for x in range(x0 + 16, x1, 96):
-        m.add(lb(x - 2, y - 2, z + 116, x + 2, y + 2, z + L.CLEAR, METAL, True))
+    # wire tray above
+    n = (x1 - x0) / 3
+    for k in range(3):
+        m.ent("misc_model", origin=at(round(x0 + n * (k + .5)), y, z + L.CLEAR), angle=90, model=f"{REL}cable_tray.md3", modelscale_vec=f"1 {n / 128:.4f} 1", _cs=0)
 
 
 EYE = 64                  # eye height of a standing player: middle of everything that hangs on a wall to be read
@@ -77,7 +76,7 @@ def hall_of_fame(m):
     for name, y in zip(ORIGINALS, (740, 840, 940, 1168, 1268, 1368)):      # read from left to right, facing the door
         original(m, name, a + 24, y, z + EYE - 36)
     for y in (860, 1050, 1240):                          # spotlights for the plaques
-        m.add(lb(c - 108, y - 6, z + L.CLEAR - 14, c - 96, y + 6, z + L.CLEAR, METAL_L, True))
+        m.add(lb(c - 108, y - 6, z + L.CLEAR - 14, c - 96, y + 6, z + L.CLEAR, {"b": T("light_warm", fit=(1, 1)), "*": T("lamp_housing", 0.25)}, True))
         m.ent("light", origin=at(c - 102, y, z + 130), light=170, spawnflags=3, _color="1 0.95 0.86")
     # the old terminal in the middle, screen towards the door
     x, y = 800, 1050
@@ -205,7 +204,7 @@ def vault(m):
         mdl(m, "crate_wf", x, y, z + zz, yaw)
         m.add(lb(x - 24, y - 24, z + zz, x + 24, y + 24, z + zz + 40, SOLID, True))
     for dx in (-50, 50):
-        m.add(lb(1080 + dx - 6, 1790, z + L.CLEAR - 14, 1080 + dx + 6, 1802, z + L.CLEAR, METAL_L, True))
+        m.add(lb(1080 + dx - 6, 1790, z + L.CLEAR - 14, 1080 + dx + 6, 1802, z + L.CLEAR, {"b": T("light_white", fit=(1, 1)), "*": T("lamp_housing", 0.25)}, True))
         m.ent("light", origin=at(1080 + dx, 1796, z + 130), light=150, spawnflags=3, _color="0.9 0.96 1")
 
 
@@ -223,6 +222,12 @@ def outside(m):
         plate(9, 24, -60, 240, -5, tag)
         for d in (-150, 0, 150):
             m.ent("light", origin=at(*((u + d, -70) if side == "s" else (L.BW + 70, u + d)), zl), light=70, spawnflags=3, _color="1 0.16 0.08")
+    # smaller on the beam above the main gate
+    m.ent("misc_model", origin=(6, L.C[1] - 17, 238), angle=270, modelscale=0.48, model=f"{REL}logo_letters.md3", _cs=0)
+    for x in (-70, 70):
+        m.ent("light", origin=(x, L.C[1] - 60, 250), light=34, spawnflags=3, _color="1 0.2 0.1")
+    m.add(box(-24, L.C[1] - 8, 202, 24, L.C[1] + 8, 208, {"b": T("light_yellow", fit=(1, 1)), "*": T("lamp_housing", 0.25)}, True))          # work light over the leaves
+    m.ent("light", origin=(0, L.C[1] - 40, 190), light=110, spawnflags=3, _color="1 0.78 0.42")
     mdl(m, "logo_sign", L.CORE_X + 16, 1052, Z[0] + 152, 0)          # above the card reader, in the middle between the glass doors
     yard = [("forklift", 1150, 330, 205, (60, 34, 70)), ("old_rack_a", 1255, 520, 170, (24, 24, 92)), ("old_rack_b", 1262, 620, 180, (24, 35, 92)),
             ("old_rack_down", 1215, 190, 250, (36, 46, 30)), ("pallet", 1250, 420, 95, (24, 32, 8)), ("pallet", 1250, 420, 88, None), ("old_rack_a", 1240, 60, 200, (24, 24, 92))]
@@ -291,6 +296,11 @@ def technics(m, t):
                          ("crate_wf", -1700, -440, 0), ("crate_wf", -1500, 1500, 0), ("crate_wf", 700, 1420, 90), ("crate_wf", 240, -560, 0), ("barrel", 1000, -270, 0), ("barrel", 1026, -262, 0),
                          ("barrel", 860, 1920, 0)):
         cover(m, n, x, y, 0, yaw)
+    # the generator house: what the plant needs, along the north wall and clear of the doors and the stairs
+    for n, x, y, yaw in (("generator", -640, -668, 90), ("gas_bottles", -748, -654, 90), ("tool_cart", -548, -690, 180), ("pallet_boxes", -1006, -666, 90), ("barrel", -1062, -656, 0), ("barrel", -1088, -662, 90)):
+        cover(m, n, x, y, 1, yaw)
+    for k in range(4):
+        m.ent("misc_model", origin=(-1180 + 160 * k, -684, 176), angle=90, model=f"{REL}cable_tray.md3", modelscale_vec="1 1.25 1", _cs=0)
     for x, y, dx, dy in ((980, -330, -1, 0), (-1000, 1880, 0, -1)):
         m.ent("light", origin=(x + 60 * dx, y + 60 * dy, 176), light=750, spawnflags=3, _color="0.9 0.95 1")
     # mobile field office at the allied camps, on level ground away from the road;

@@ -5,12 +5,12 @@ import lighting
 import md3  # noqa: F401
 import props
 from layout import Z
-from mapfmt import box
+from mapfmt import box, prism
 from mats import METAL, METAL_L, T
 from racks import CRAC
 
 REL = "models/mapobjects/wf_falkenstein/"
-RED = T("metal_red", 0.25)
+RED = T("metal_red_dark", 0.25)
 DIRS = {(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}
 props.COVER.update({
     "co2_battery": (17, 62, 86), "co2_tank": (40, 40, 171), "crac_unit": (18, 36, 84), "ups_cabinet": (17, 28, 84), "battery_rack_tall": (20, 48, 86),
@@ -24,7 +24,7 @@ TRAYS = [
      [(-1, 0), (0, 1), (1, 0), (0, -1), (-1, 0), (0, -1), (1, 0), (0, 0)]),
     (-1, [(1162, 1478), (1162, 394), (270, 394), (270, 122), (712, 122), (712, 350)], [(-1, 0), (0, -1), (1, 0), (0, -1), (0, 0)]),
     (-1, [(1358, 700), (1358, 1590)], [(0, 0)]),
-    (-2, [(218, 976), (218, 60), (712, 60), (712, 262)], [(0, 0), (0, 0), (0, 0)]),
+    (-2, [(218, 976), (218, 60), (712, 60), (712, 214)], [(0, 0), (0, 0), (0, 0)]),
     (-2, [(202, 786), (32, 786)], [(0, 0)]), (-2, [(234, 786), (464, 786)], [(0, 0)]),       # from wall to wall across the battery rows
 ]
 # Cables from a tray down to a piece of equipment: (level, x, y on the centre line of the tray, side, distance, height).
@@ -123,9 +123,11 @@ def plant_room(m):
         c("ups_cabinet", x, 50, 90)
     c("crac_unit", 445, 380, 180)
     # manifold of the bottles up to the pipe below the ceiling
-    m.add(props.lb(49, 296, z + 80, 53, 300, z + L.CLEAR - 5, RED, True))
+    top = z + L.CLEAR
+    pole = lambda r, z0, z1, t: prism([(L.BX + 51 + a, L.BY + 298 + b) for a, b in ((-r, -1), (-1, -r), (1, -r), (r, -1), (r, 1), (1, r), (-1, r), (-r, 1))], z0, z1, t, True)
+    m.add(pole(2, z + 80, top - 5, RED), pole(4, z + 80, z + 84, METAL), pole(5, top - 2, top, METAL_L))
     # riser of the tray into the floor of the power distribution above
-    m.add(props.lb(696, 262, z + 150, 728, 276, z + L.CLEAR, METAL, True))
+    m.add(props.lb(696, 200, z + 150, 728, 214, z + L.CLEAR, METAL, True), props.lb(694, 200, z + L.CLEAR - 4, 730, 216, z + L.CLEAR, METAL_L, True))
     model(m, "fire_panel", 130, 560, z + 44, 270)
     model(m, "ups_entry", 248, 560, z + 118, 270)
 

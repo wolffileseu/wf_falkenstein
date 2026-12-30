@@ -4,7 +4,8 @@ import numpy as np
 import building
 import layout as L
 import lighting
-from props import mdl
+from mapfmt import Tex
+from props import lb, mdl
 
 FRONT = ("servers", "glass", "storage", "servers2", "door", "network", "glass", "servers", "tapes", "servers2", "door", "storage")
 REAR = ("rear", "rear2", "door", "rear2", "rear", "rear", "door", "rear2")
@@ -57,11 +58,19 @@ def build(m, terrain):
             lo = u + (DEPTH + 1 if u > 0 or blocked(*pos(a + u - 1, 3), solid) else 0)
             hi = v - (DEPTH + 1 if v < len(ok) or blocked(*pos(a + v + 1, 3), solid) else 0)
             num = max(0, (hi - lo) // WIDTH)
+            num = 0 if num == 1 and v - u < 60 else num                          # a single rack in a corner looks lost
             start = a + lo + ((hi - lo) - num * WIDTH) // 2
             for i in range(num):
                 x, y = pos(start + WIDTH * i + WIDTH // 2, 0)
                 names = REAR if rear(*pos(start + WIDTH * i + WIDTH // 2, 40)) else FRONT
                 mdl(m, "rack_slim_" + names[(i * 7 + k * 5 + i // 3) % len(names)], x - L.BX, y - L.BY, z, yaw, _cs=0)   # the solid block behind casts the shadow
                 n += 1
+            # sheet metal where no rack fits, instead of the bare body
+            for p, q in ((a + u, start), (start + num * WIDTH, a + v)) if num else ((a + u, a + v),):
+                if q - p >= 10:
+                    o, i = c + (dx or dy), sorted
+                    x0, x1 = i((c, o)) if dx else (p, q)
+                    y0, y1 = (p, q) if dx else i((c, o))
+                    m.add(lb(x0, y0, z, x1, y1, z + building.RACK_H, {side: Tex(building.P + "rack_side", fit=(max(1, round((q - p) / 44)), 1)), "*": building.METAL}, True))
             u = v
     print(n, "modelled racks")

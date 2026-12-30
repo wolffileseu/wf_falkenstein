@@ -138,7 +138,7 @@ def walls():
         a[b * 128 + 8:b * 128 + 124, (x + 3) % N:(x + 3) % N + 2] *= 1.15
         for q in (x + 20, x - 18):
             screw(a, q % N, b * 128 + 64, 5, .4)
-    save("ext_siding", a * streaks(N, N, 304, .26))
+    save("ext_siding", a * streaks(N, N, 304, .10))
     save("ext_plinth", grade(flat(photo("dirty_concrete"), 80, .85), m("ext_plinth"), .3, .9) * joints(N, N, (0,), (0,), 5, .5) * streaks(N, N, 11, .3) * 1.1)
     save("ext_trim", (paint(m("ext_trim"), 3) * joints(N, N, (), (0, 512), 6, .4)), (512, 512))
     # rooms: fine plaster with paint, worn a little; the joints of the formwork stay on concrete only

@@ -720,6 +720,28 @@ def term_done():
 
 
 @tex
+def grate_lock():
+    """Lock case of the sewer grate: worn steel, keyhole, four screws, rust from the edges."""
+    n = noise(128, 128, 2.2, 77)[..., None]
+    i = metal("#5b5650", 76, 128, 128, 0.10)
+    yy, xx = np.mgrid[:128, :128]
+    e = np.clip(1 - np.minimum(np.minimum(xx, 127 - xx), np.minimum(yy, 127 - yy)) / 34, 0, 1)[..., None]
+    k = np.clip(e * 0.9 + (n - n.min()) / (np.ptp(n) + 1e-6) * 0.75 - 0.45, 0, 1)
+    i = i * (1 - k) + np.array([0.36, 0.20, 0.11]) * (0.75 + 0.5 * (n - n.min()) / (np.ptp(n) + 1e-6)) * k
+
+    def f(d, im):
+        d.rectangle((3, 3, 124, 124), outline="#2a2420", width=3)
+        d.rectangle((40, 30, 88, 104), fill="#4a443d", outline="#241f1b", width=2)
+        d.line([(42, 32), (86, 32)], fill="#8a8274", width=2)
+        d.ellipse((55, 48, 73, 66), fill="#0c0a09")
+        d.polygon([(60, 60), (68, 60), (72, 88), (56, 88)], fill="#0c0a09")
+        for x, y in ((16, 16), (112, 16), (16, 112), (112, 112)):
+            d.ellipse((x - 6, y - 6, x + 6, y + 6), fill="#6d665c", outline="#201b17")
+            d.line([(x - 4, y - 3), (x + 4, y + 3)], fill="#201b17", width=2)
+    return painted(i, f)
+
+
+@tex
 def bypass_box():
     """Improvised box the engineer wires to the card reader."""
     i = metal("#c9a50a", 88, 128, 128, 0.05)

@@ -85,6 +85,8 @@ def build(m, t):
     def rel(o, x0, y0, z0, x1, y1, z1, tex):
         return box(o[0] + x0, o[1] + y0, o[2] + z0, o[0] + x1, o[1] + y1, o[2] + z1, tex)
     o = (x, y, z)
+    for dy in (-110, 110):                                     # the cab is a dark model lit by the light grid where it is parked
+        m.ent("light", origin=(x + 230, y + dy, z + 130), light=85, spawnflags=3, _color="1 0.86 0.66")
     org = lambda c: rel(c, -2, -2, -2, 2, 2, 2, ORG)
     # body: modelled along +x, the script turns it into the parking direction
     m.ent("script_mover", [rel(o, 0, -58, 20, 170, 58, 52, HULL), rel(o, 0, -58, 52, 170, -54, 74, HULL), rel(o, 0, 54, 52, 170, 58, 74, HULL),
@@ -124,7 +126,7 @@ def hall(m):
     slide(m, "hof_door", [lb(a + 5, 1002, z, a + 15, 1106, z + D, {"e": v, "w": v, "*": METAL_L})], 90, axis_only=False, key=-1, wait=-1, speed=44, type=sound_doors.VAULT)
     px = c - 46                               # items need 18 units of free space around them
     for i, y in enumerate((860, 1050, 1240)):
-        m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True))
+        m.add(lb(px - 10, y - 32, z, c - 24, y + 32, z + 40, {"t": METAL_L, "*": METAL}, True), lb(px - 13, y - 35, z, c - 24, y + 35, z + 4, METAL_L, True), lb(px - 11, y - 33, z + 35, c - 24, y + 33, z + 38, METAL_L, True))
         m.ent("team_CTF_redflag", origin=at(px, y, z + 41), angle=180, scriptname=f"plaque_{i + 1}", message="a Hall of Fame Plaque", count=1, model=f"{PLAQUE_DIR}plaque_{PLAQUES[i]}.md3")
     # one icon for all three: the game has room for 18 objectives
     m.ent("misc_commandmap_marker", origin=at(px, 1050, z + 60), targetname="hof_mcm", scriptname="hof_mcm")
@@ -177,7 +179,7 @@ def portal(m, t):
         m.add(box(x + dx - 30, cy - 8, z + h - 6, x + dx + 30, cy + 8, z + h, {"b": T("light_tunnel", fit=(1, 1)), "*": METAL_L}, True))
         m.ent("light", origin=(x + dx, cy, z + h - 30), light=150 if dx < 200 else 100, spawnflags=3, _color="1 0.84 0.58")
     beyond(m, t, e, cy, z)
-    for n, dx, dy, k in (("bush_a", -84, -232, 1.2), ("bush_b", -150, -262, 1.1), ("bush_a", -236, -300, 1.0), ("grass_tuft", -118, -226, 1.1), ("bush_b", -60, 262, 1.0)):
+    for n, dx, dy, k in (("grass_tuft", -118, -226, 1.1),):                              # bushes would stick to the bare wall here
         bx, by = x + dx, cy + dy                                # soften the edges of the rock beside the mouth
         m.ent("misc_model", origin=(bx, by, round(min(t.z_at(bx + a, by + b) for a in (-12, 12) for b in (-12, 12))) - 3), angle=dx * 7 % 360, modelscale=k, model=f"{PLAQUE_DIR}{n}.md3")
     # town exit sign by the author: this village crossed out, the next one ahead (the names are part of the picture)

@@ -61,7 +61,7 @@ def armoury(m):
     # below: ammunition, mortar with its shells
     for x in (784, 832, 1060):
         cover(m, "crate_transport", L.BX + x, L.BY + N - 26, F, 90)
-    for x, y, h, yaw in ((784, 946, 44, 80), (828, 950, 44, 100), (1056, 948, 44, 85), (876, 944, 0, 60), (900, 954, 0, 95)):
+    for x, y, h, yaw in ((784, 946, 44, 80), (828, 950, 44, 100), (1056, 948, 44, 85), (876, 944, 1, 60), (900, 954, 1, 95)):
         original(m, M + "ammopack/ammopack_pickup.md3", x, y, F + h, yaw)
     original(m, M + "medpack/medpack_pickup.md3", 1080, 940, F + 44, 100)
     original(m, M + "mortar/mortar_3rd.md3", 970, 930, F + 30, 270)

@@ -43,17 +43,25 @@ DESKS = (72, 150, 228)
 FRAMES = 4                                  # pictures per screen
 
 
-def build(m, terrain):
+def walls():
     import layout as L
-    from dctech import model
     from geom import offset, wall
-    from mats import CARPET, METAL, METAL_L, WALL_W, T
-    from props import SOLID, lb, put
+    from mats import WALL_W
     z, t = L.Z[2], L.Z[2] + L.CLEAR
     x0, y0, x1, y1 = ROOM
     o = wall("y", x1, 8, y0 - 8, y1 + 8, z, t, WALL_W, [(*DOOR, z, z + L.DOOR_H)])
     o += wall("x", y0 - 8, 8, x0, x1, z, t, WALL_W) + wall("x", y1, 8, x0, x1, z, t, WALL_W)
-    m.add(offset(o, L.BX, L.BY, 0))
+    return offset(o, L.BX, L.BY, 0)
+
+
+def build(m, terrain):
+    import layout as L
+    from dctech import model
+    from mats import CARPET, METAL, METAL_L, T
+    from props import SOLID, lb, put
+    z, t = L.Z[2], L.Z[2] + L.CLEAR
+    x0, y0, x1, y1 = ROOM
+    m.add(walls())
     # sign above the door, whiteboard opposite of it
     m.add(lb(x1 + 8, 1006, z + L.DOOR_H + 10, x1 + 10, 1102, z + L.DOOR_H + 34, {"e": T("tester_sign", fit=(1, 1)), "*": METAL}, True))
     m.add(lb(x0, 970, z + 42, x0 + 2, 1138, z + 126, {"e": T("tester_board", fit=(1, 1)), "*": METAL_L}, True),

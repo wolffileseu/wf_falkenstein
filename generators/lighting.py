@@ -17,17 +17,17 @@ ROOMS = {
         (742, 1246, 888, 2016, 300, "light_yellow", 170, "y"), (521, 1246, 726, 2016, 300, "light_white", 190, "y"),
         (32, 1246, 505, 1532, 240, "light_white", 210, "x"), (280, 1548, 505, 1784, 240, "light_white", 190, "x"),
         (1064, 32, 1376, 859, 260, "light_white", 230, "y"), (888, 32, 1048, 859, 300, "light_white", 190, "y"),
-        (726, 32, 872, 859, 300, "light_yellow", 170, "y"), (521, 32, 710, 859, 300, "light_white", 190, "y"),
+        (726, 157, 872, 859, 300, "light_yellow", 170, "y"), (521, 157, 710, 859, 300, "light_white", 190, "y"), (521, 32, 872, 157, 175, "light_white", 150, "x"),
         (32, 476, 505, 859, 240, "light_white", 210, "x"), (280, 264, 505, 460, 240, "light_white", 190, "x"),
         (60, 1144, 336, 1230, 300, "light_white", 180, "x")],          # head of the stairs to -1
-    1: [(480, 1262, 1376, 2016, 330, "light_cold", 130, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
-        (32, 284, 464, 1120, 300, "light_white", 190, "y"), (288, 1120, 464, 1764, 260, "light_white", 160, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
+    1: [(480, 1262, 1376, 2016, 250, "light_cold", 125, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
+        (32, 284, 464, 1120, 215, "light_white", 150, "y"), (288, 1120, 464, 1764, 200, "light_white", 145, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
         (880, 480, 1376, 859, 240, "light_warm", 220, "x"), (880, 32, 1376, 464, 240, "light_warm", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
-    2: [(290, 32, 1376, 618, 300, "light_white", 200, "x"), (290, 1481, 1376, 1930, 300, "light_white", 200, "x"),
-        (32, 270, 470, 1770, 300, "light_white", 190, "y"), (1100, 618, 1376, 1481, 280, "light_white", 190, "y"),
-        (517, 642, 1066, 1457, 200, "light_white", 200, "x")],
-    -2: [(480, 344, 1280, 976, 280, "light_white", 230, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
+    2: [(290, 32, 1376, 618, 240, "light_white", 200, "x"), (290, 1481, 1376, 1930, 240, "light_white", 200, "x"),
+        (32, 270, 470, 1770, 240, "light_white", 190, "y"), (1100, 618, 1376, 1481, 230, "light_white", 190, "y"),
+        (517, 642, 1066, 1457, 200, "light_white", 150, "x")],
+    -2: [(480, 344, 1280, 976, 215, "light_white", 190, "x"), (480, 200, 1120, 328, 260, "light_white", 170, "x"),
          (32, 32, 464, 560, 240, "light_yellow", 190, "x"), (32, 576, 464, 976, 200, "light_white", 220, "x"), (480, 32, 1104, 184, 260, "light_white", 190, "x"),
          ],
 }
@@ -47,24 +47,28 @@ ALONG = []            # direction of each of these
 LAMPS = []            # (x, y, z of the ceiling) of every ceiling fitting, for tools/geocheck.py
 
 
-def lamp(m, x, y, zc, col, power, along):
-    """Ceiling fitting 64 x 16 with the lens facing down, plus a point light."""
+DROP, DIM = 72, 0.72    # light of the rooms: distance below the ceiling, and less power because it is closer to the floor
+
+
+def lamp(m, x, y, zc, col, power, along, drop=28):
+    """Ceiling fitting 64 x 16 with the lens facing down, plus a point light "drop" below the ceiling. Close to it the light draws
+    bright discs with dark wedges between them, so the rooms use a larger one."""
     LAMPS.append((x, y, zc))
     ALONG.append(along)
     a, b = (32, 8) if along == "x" else (8, 32)
     lens = T(col, fit=(1, 1), rot=along == "y")
-    m.add(box(x - a, y - b, zc - 6, x + a, y + b, zc, {"b": lens, "*": METAL_L}, True))
-    m.ent("light", origin=(x, y, zc - 28), light=power, spawnflags=3, _color=RGB[col])
+    m.add(box(x - a, y - b, zc - 6, x + a, y + b, zc, {"b": lens, "*": T("lamp_housing_dim" if col in ("light_emergency", "light_red") else "lamp_housing", 0.25)}, True))
+    m.ent("light", origin=(x, y, zc - drop), light=power, spawnflags=3, _color=RGB[col])
 
 
-def grid(m, x0, y0, x1, y1, step, col, power, along, zc, skip=()):
+def grid(m, x0, y0, x1, y1, step, col, power, along, zc, skip=(), drop=28):
     nx, ny = max(1, round((x1 - x0) / step)), max(1, round((y1 - y0) / step))
     for i in range(nx):
         for j in range(ny):
             x, y = round(x0 + (i + 0.5) * (x1 - x0) / nx), round(y0 + (j + 0.5) * (y1 - y0) / ny)
             if any(a - 20 < x < c + 20 and b - 20 < y < d + 20 for a, b, c, d in skip):
                 continue
-            lamp(m, L.BX + x, L.BY + y, zc, col, power, along)
+            lamp(m, L.BX + x, L.BY + y, zc, col, power, along, drop)
 
 
 MASTS = []            # (x, y, dx, dy) of every lamp post, for tools/geocheck.py
@@ -77,13 +81,15 @@ def obox(cx, cy, z0, z1, length, width, dx, dy, tex):
 
 
 def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
-    m.add(box(x - 5, y - 5, z, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True))
+    # no shadow of its own: the light hangs so close that the post would draw a black band across the whole facade behind it
+    post = [box(x - 5, y - 5, z, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True)]
     n = math.hypot(dx, dy)
     dx, dy = dx / n, dy / n
     MASTS.append((x, y, dx, dy))
     # head and arm point along (dx, dy), any angle
     hx, hy = x + dx * 26, y + dy * 26
-    m.add(obox(hx, hy, z + h - 4, z + h + 6, 44, 30, dx, dy, {"b": T(col, fit=(1, 1)), "*": METAL}))
+    lens = T(col, fit=(1, 1)) if min(abs(dx), abs(dy)) < 0.01 else T(col, fit=(0.1, 0.1), shift=(116, 116))        # a turned head shows the even middle of the lens
+    m.ent("func_group", post + [obox(hx, hy, z + h - 4, z + h + 6, 44, 30, dx, dy, {"b": lens, "*": METAL})], _cs=0)
     # glow of the wet air around the lamp: two crossed faces that turn to the player
     gx, gy = round(hx), round(hy)
     m.ent("misc_model", origin=(gx, gy, z + h - 10), angle=0, model="models/mapobjects/wf_falkenstein/lamp_glow.md3")
@@ -94,7 +100,7 @@ def build(m, terrain):
     for lvl, rooms in ROOMS.items():
         zc = L.Z[lvl] + L.CLEAR
         for x0, y0, x1, y1, step, col, power, along in rooms:
-            grid(m, x0, y0, x1, y1, step, col, power, along, zc)
+            grid(m, x0, y0, x1, y1, step, col, round(power * DIM), along, zc, drop=DROP)
     zc = L.Z[-1] + L.CLEAR
     for x0, y0, x1, y1, col in AISLES:
         along = "x" if x1 - x0 > y1 - y0 else "y"
@@ -104,8 +110,12 @@ def build(m, terrain):
         for lvl in (0, 1):
             lamp(m, L.BX + 80, L.BY + y, L.Z[lvl] + 308, "light_white", 170, "y") if lvl == 0 else None
         lamp(m, L.BX + 160, L.BY + y, L.Z[2] + L.CLEAR, "light_white", 200, "x")
-        m.ent("light", origin=(L.BX + 300, L.BY + y, L.Z[0] + 150), light=140, spawnflags=3, _color=RGB["light_white"])
-        m.ent("light", origin=(L.BX + 300, L.BY + y, L.Z[1] + 150), light=140, spawnflags=3, _color=RGB["light_white"])
+        for lane in (84, 196):                                    # one per flight; in line with the divider it would throw a wedge of shadow
+            for lvl in (0, 1):
+                m.ent("light", origin=(L.BX + 300, L.BY + (L.BL - lane if y > 400 else lane), L.Z[lvl] + 150), light=95, spawnflags=3, _color=RGB["light_white"])
+    lamp(m, L.BX + 72, L.BY + 1084, L.Z[0] - 16, "light_white", 130, "y")             # lower landing of the stairs to -1
+    for x, y, z, p in ((-1160, -740, 70, 90), (L.BX + 120, L.BY + 660, L.Z[0] + 100, 95)):     # corner of the generator house, command post
+        m.ent("light", origin=(x, y, z), light=p, spawnflags=3, _color=RGB["light_white"])
     # shaft from -1 to -2: it is open up to the ceiling of -1
     lamp(m, L.BX + 1320, L.BY + 208, L.Z[-1] + L.CLEAR, "light_white", 260, "y")
     m.ent("light", origin=(L.BX + 1320, L.BY + 208, L.Z[-1] + 20), light=130, spawnflags=3, _color=RGB["light_white"])
@@ -206,4 +216,4 @@ def build(m, terrain):
             spots.append((ux, uy, px, py))
         a, b = min(((a, b) for a in spots for b in spots), key=lambda q: q[0][0] * q[1][0] + q[0][1] * q[1][1])
         for ux, uy, px, py in (a, b):
-            mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 900, 300, "light_white" if k == "SW" else "light_yellow")
+            mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 900, 300, "light_yellow")

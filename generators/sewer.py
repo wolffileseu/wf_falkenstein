@@ -138,13 +138,16 @@ def rib(axis, a, b, at, hw=58, spring=33, tex=SW, detail=True, z1=CEILING, w=64)
         o.append(hull([pt(u, side * v, z) for u in (a, b) for v in (hw, w) for z in (G, z1)], tex, detail))
     for v0, v1 in zip(vs, vs[1:]):
         h0, h1 = (F + round(height(v, hw, spring)) for v in (v0, v1))
-        o.append(hull([pt(u, v, z) for u in (a, b) for v, h in ((v0, h0), (v1, h1)) for z in (h, z1)], tex, detail))
+        def face(n):                                              # seen from below the picture of the wall would lie on its side, waterline and all
+            t = tex(n) if callable(tex) else tex
+            return SC if t is SW and n[2] < 0 and abs(n[2]) >= max(abs(n[0]), abs(n[1])) else t
+        o.append(hull([pt(u, v, z) for u in (a, b) for v, h in ((v0, h0), (v1, h1)) for z in (h, z1)], face, detail))
     return o
 
 
 def lamp(m, x, y, light, color, power=150, axis="x"):
     a, b = (14, 6) if axis == "x" else (6, 14)
-    m.add(box(x - a, y - b, CEILING - 5, x + a, y + b, CEILING, {"b": T(light, 0.25), "*": METAL}, True))
+    m.add(box(x - a, y - b, CEILING - 5, x + a, y + b, CEILING, {"b": T(light, fit=(1, 1)), "*": T("lamp_housing_dim", 0.25)}, True))
     m.ent("light", origin=(x, y, CEILING - 26), light=power, spawnflags=3, _color=color)
 
 
@@ -261,7 +264,7 @@ def portal(m, y, face, top, opening):
     """Masonry where the road crosses the brook; face: +1 looks north, -1 looks south."""
     x, zb = int(round(float(middle(y)))), int(bed(y)) - 60
     a, b = sorted((y + face * 8, y - face * 64))
-    w, SW_ = 60, SW if face > 0 else SC                                                   # up there the painted waterline would sit high above the water
+    w, SW_ = 60, SC                                                   # up there the painted waterline would sit high above the water
     wt = int(bed(y))
     o = [box(x - 190, a, zb, x - w, b, top, SW_, True), box(x + w, a, zb, x + 190, b, top, SW_, True), box(x - w, a, wt + opening, x + w, b, top, SW_, True)]
     front = y + face * 8
@@ -302,9 +305,9 @@ def build(m, terrain):
     while y < Y1 - 60:
         if abs(y - 64) > 150:
             s, k = rng.choice((-1, 1)), rng.uniform(.28, .62)
-            x = float(middle(y)) + s * rng.uniform(30, 92)
-            z = min(terrain.z_at(x + a * 22 * k, y + b * 22 * k) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))      # lowest ground below it
-            m.ent("misc_model", origin=(round(x), round(y), round(z - 8 * k)), angle=int(rng.integers(360)), modelscale=round(k, 2), model=f"{rel}{rng.choice(('rock_a', 'rock_b'))}.md3")
+            x = float(middle(y)) + s * rng.uniform(30, 66)
+            z = min(terrain.z_at(x + a * 45 * k, y + b * 45 * k) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))      # lowest ground below it
+            m.ent("misc_model", origin=(round(x), round(y), round(z - 14 * k)), angle=int(rng.integers(360)), modelscale=round(k, 2), model=f"{rel}{rng.choice(('rock_a', 'rock_b'))}.md3")
         y += rng.uniform(45, 150)
     nook(m)
 

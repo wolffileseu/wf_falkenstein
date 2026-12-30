@@ -93,9 +93,9 @@ def culvert(m):
         """Whole grate across the vault and what is left of it afterwards."""
         top = lambda v: F + sewer.height(v)
         vs = range(-54, 55, 12)
-        o = [bar((gx, gy + v, foot(v)), (gx, gy + v, top(v) + 1)) for v in vs]
-        o += [bar((gx + 2, gy - w, F + z), (gx + 2, gy + w, F + z)) for z, w in ((12, 62), (44, 61), (74, 48))]
-        o.append(box(gx - 3, gy - 5, F + 38, gx + 4, gy + 5, F + 51, METAL) if lock else bar((gx + 2, gy - 62, F + 28), (gx + 2, gy + 62, F + 28)))
+        o = [bar((gx, gy + v, foot(v)), (gx, gy + v, top(v) + 5)) for v in vs]
+        o += [bar((gx + 2, gy - w, F + z), (gx + 2, gy + w, F + z)) for z, w in ((12, 67), (44, 66), (74, 53))]          # the ends disappear in the masonry
+        o.append(box(gx - 3, gy - 5, F + 38, gx + 4, gy + 5, F + 51, {"w": T("grate_lock", fit=(1, 1)), "e": T("grate_lock", fit=(1, 1)), "*": rust}) if lock else bar((gx + 2, gy - 67, F + 28), (gx + 2, gy + 67, F + 28)))
         m.ent("func_explosive", o, targetname=name, scriptname=name, spawnflags=4, type="metal", mass=120, dmg=5)
         b = lambda p, q: bar(p, q, 1, left)
         o = [b((gx, gy - 54, F), (gx + 3, gy - 55, F + 34)), b((gx, gy + 54, F), (gx - 2, gy + 56, F + 47))]
@@ -330,6 +330,8 @@ def mg(m, x, y, floor, yaw, harc=50):
     The engine lifts the gun 24 above the entity origin and lets players use it
     only when it is less than 40 above their own origin (floor + 24)."""
     m.ent("misc_mg42", origin=(x, y, floor + 28), angle=yaw, harc=harc, varc=45, spawnflags=2)
+    a = math.radians(yaw)                                   # the light grid is dark in the opening the gun looks out of
+    m.ent("light", origin=(round(x - 44 * math.cos(a)), round(y - 44 * math.sin(a)), floor + 96), light=55, spawnflags=3, _color="1 0.93 0.8")
     m.add([box(x - 3, y - 3, floor + 40, x + 3, y + 3, floor + 45, METAL, True), box(x - 1, y - 1, floor + 45, x + 1, y + 1, floor + 52, METAL, True)])      # pintle
 
 
@@ -355,7 +357,9 @@ def inside(m):
     # master tapes in the vault
     vx, vy, vz = 1080, 1850, Z[-1]
     # pickup range is 36 units from player to item origin, so the plinth stays slim
-    m.add(lb(vx - 40, vy - 10, vz, vx + 40, vy + 10, vz + 40, {"t": METAL_L, "*": METAL}, True))
+    m.add(lb(vx - 38, vy - 8, vz, vx + 38, vy + 8, vz + 4, METAL, True), lb(vx - 40, vy - 10, vz + 4, vx + 40, vy + 10, vz + 30, METAL, True),
+          lb(vx - 40, vy - 10, vz + 30, vx + 40, vy + 10, vz + 35, {"n": HAZARD, "s": HAZARD, "e": HAZARD, "w": HAZARD, "*": METAL}, True),
+          lb(vx - 40, vy - 10, vz + 35, vx + 40, vy + 10, vz + 38, METAL, True), lb(vx - 42, vy - 10, vz + 38, vx + 42, vy + 10, vz + 40, METAL_L, True))
     m.ent("team_CTF_redflag", origin=at(vx, vy, vz + 41), angle=270, scriptname="tapes", message="the Master Tapes", count=1,
           model="models/mapobjects/wf_falkenstein/master_tapes.md3")
     m.ent("misc_commandmap_marker", origin=at(vx, vy, vz + 20), targetname="tapes_mcm", scriptname="tapes_mcm")

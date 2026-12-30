@@ -284,7 +284,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Licht:** Straßentunnel schwächer, Gang zum Schuppen warm mit einer schwachen roten Lampe, draußen etwas mehr Himmelslicht.
 - **Treppenhaus EG nach -1:** Stahlwinkel zwischen hellem und dunklem Beton.
 - **Stadt am Tunnelende:** Unter dem Bild schaute der Himmel durch, sichtbar für schwebende Zuschauer. Eine Geländekuppe verdeckt die Unterkante.
-- **Weiche Schatten in Ecken** (`tools/build.py --dirty`): noch nicht in der Map, der Durchgang dauert sehr lange, weil auch jeder Punkt der Modelle schattiert wird.
+- **Weiche Schatten in Ecken** (`tools/build.py --dirty`): ab rc3 in der Map, der Lichtdurchgang dauert damit rund 12 Minuten.
 - **Tests rc1:** acht Spieltests, Paket, Texturen, Wege, Easter Eggs, Automaten, Monitor, Katze und Laden in 2.60b bestanden. Drei Bot-Runden (9:02 bis 15:04), die Alliierten gewannen alle. Bildrate noch nicht neu gemessen. Jaymod: `target_kill` arbeitet laut Quellcode wie benutzt, im Spiel nicht getestet.
 - Veröffentlicht als **1.0.10-rc1** (30.12.2026, auf Wort des Autors).
 - **Bildrate (rc2, Rückmeldung von papywolf91):** `tools/fps.py` misst echte Bilder pro Sekunde und schaltet auf Wunsch einzelne Teile ab. Gebremst hat der Prozessor. Größter Posten waren die rund 900 `misc_gamemodel`, immer in voller Qualität, davon allein 170 Drahtrollen.
@@ -298,7 +298,16 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
   - Streifen: seitlich projizierter Fels lag auf ebenem Boden. Jeder Felspunkt nimmt jetzt die Richtung mit der geringsten Verzerrung (`generators/terrain.py`).
   - Harte Dreiecke: q3map2 zerschneidet die Dreiecke und las an den Schnittpunkten die Textur eines fremden Nachbarpunkts. Die Indexkarte gehört nun zu den Dreiecken, `tools/blend.py` setzt danach in der fertigen BSP die weichen Übergänge.
   - An steilen Wänden stehen Fels statt gezogenem Gras und Asphalt. Von den geplanten Materialien weichen 140 statt 673 Punkte ab.
-  - Geprüft an den Daten und mit der ersten Compile-Stufe (13 s, Bilder mit `r_fullbright`), noch nicht mit Licht.
+  - Der ebene Asphalt bleibt fest, an den Wänden der Lager ist das Netz am Fuß feiner, Felstextur größer gekachelt. Harte Kanten: 2 statt 56 (`build/audit/seams.py`).
+- **Durchsicht der ganzen Map (rc3):** 217 Bilder geprüft, 92 Funde, rund 85 bestätigt und gesammelt behoben:
+  - Licht: Lampen strahlen tiefer und dichter (keine Lichtkreise und dunklen Keile), Gehäuse nicht mehr schwarz (`lamp_housing`), Masten ohne eigenen Schattenbalken, Treppenhäuser mit Licht je Lauf.
+  - Gebäude: Sockelleisten und Zargen (nicht fest, niemand bleibt hängen), Wangen und Handlauf an der mittleren Treppe, Blechprofile an den fensterlosen Seiten, Fassade mit weniger Rostläufern.
+  - Einrichtung: Generatorhaus, Logo über dem Haupttor, Blech an freien Rackenden, Podeste, Sockel der Bänder, Schloss am Gitter, Etagenpläne mit Fels und Büro der Tester.
+  - Modelle: Birken mit Laub statt ovaler Flächen, Stämme am Boden nicht mehr schwarz, Zaunstäbe verschwinden in der Ferne nicht mehr, Racks, Regale, Lüfter und Retro-PC weniger grell.
+  - Bewusst so gelassen: leere Räume auf +2 (Ideen des Autors), fensterlose Seiten (Skizzen), Command Post und Führerhaus des Trucks (Originalmodelle).
+- **Tests rc3:** acht Spieltests, Paket, Easter Eggs, Automaten, Monitor, Katze und Laden in 2.60b bestanden. Drei Bot-Runden (10:25, 15:05, 20:56), die Alliierten gewannen alle. Bildrate im direkten Wechsel mit rc2 gleichauf (+0,7 %, je drei Läufe).
+- Bekannt: Die schmalen Stirnseiten zweier Wände im EG (lokal x = 400) bleiben fast schwarz, kleinere Lichtpunkte halfen nicht.
+- **1.0.10-rc3** ist gebaut und getestet, noch nicht veröffentlicht (wartet auf das Wort des Autors).
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

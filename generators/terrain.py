@@ -191,7 +191,9 @@ class Terrain:
         layer[(d < L.ROAD_HALF - 8) & (dc > 0)] = ROAD
         self.brook = np.abs(X - sewer.middle(Y)) < 330
         self.brook &= (Y > sewer.Y0 - 130) & (Y < sewer.Y1 + 130)
+        self.camp = np.zeros(X.shape, bool)
         for sx, sy in L.SPAWN.values():
+            self.camp |= np.hypot(X - sx, Y - sy) < 900
             layer[np.hypot(X - sx, Y - sy) < 330] = ROAD
         layer[cut & (np.abs(Y - L.SPAWN["SE"][1]) < 150)] = ROAD
         layer[self.exit & (layer == DIRT)] = GRASS
@@ -268,6 +270,9 @@ class Terrain:
                 for q0, q1, q2, q3 in cuts:
                     if x0 < q2 and x1 > q0 and y0 < q3 and y1 > q1 and not (x0 >= q0 and x1 <= q2 and y0 >= q1 and y1 <= q3):
                         e = 1e9                              # nor the outfall and the culverts
+                tilt = [self.slope[q] for q in (a, b, m)]
+                if lv < len(levels) - 1 and max(tilt) > 0.7 and min(tilt) < 0.3 and self.camp[m]:
+                    e = 1e9                                  # a narrow row at the foot of the walls around the camps, or the ground fades up the whole face
                 if r <= L.PLAY and len({lay[a], lay[b], lay[m]}) > 1 and (ROAD in (lay[a], lay[b], lay[m]) or PATH in (lay[a], lay[b], lay[m])) and lv < len(levels) - 3:
                     e = 1e9
                 if lv < len(levels) - 1:
@@ -317,19 +322,26 @@ class Terrain:
                 size[v] = size.get(v, 0) + area
                 around.setdefault(v, []).append(q)
         fit = lambda v, k: blur[v][{ROCK: 0, ROCK_Y: 1}.get(int(k), 2)] / size[v]
-        for q in steep:                         # grass and asphalt do not run up a wall: its two upper corners are rock
-            for v in sorted(q, key=lambda v: self.h[v])[1:]:
-                lay[v] = ROCK
-                wall.add(v)
+        # the level road stays asphalt whatever happens around it; beside it a verge of grass, never a third material
+        lock = {v for v in blur if lay[v] == ROAD and self.slope[v] < 0.3}
+        verge = {v for q in tris if lock & set(q) for v in q} - lock
+        for v in verge:
+            if lay[v] != ROAD:
+                lay[v] = GRASS
+        for q in steep:                         # grass and asphalt do not run up a wall: its two upper corners are rock, the foot as well away from the road
+            for k, v in enumerate(sorted(q, key=lambda v: self.h[v])):
+                if v not in verge | lock and (k or lay[v] in (GRASS, DIRT)):
+                    lay[v] = ROCK
+                    wall.add(v)
         plan = lay.copy()                       # leaving it costs, most of all new asphalt and a wall that is not rock
-        self.repair(tris, around, lambda v, new: 0 if new == plan[v] else 0.2 + 0.4 * (new == ROAD) + 0.6 * (v in wall))
+        self.repair(tris, around, lambda v, new: 0 if new == plan[v] else 0.2 + 1.5 * (new == ROAD) + 0.6 * (v in wall), lock)
         for v in blur:                          # three directions may meet in a triangle: it is the same rock, tools/blend.py joins them
             if lay[v] == ROCK:
                 lay[v] = min((ROCK_T, ROCK, ROCK_Y), key=lambda k: fit(v, k))
         self._settled = True
         return tris
 
-    def repair(self, tris, around, cost):
+    def repair(self, tris, around, cost, lock):
         """Changes single points until no triangle has three layers. A change is weighed by the triangles it leaves and by its cost."""
         three = lambda q: len({int(self.layer[v]) for v in q}) == 3
         rng = np.random.default_rng(5)
@@ -341,6 +353,8 @@ class Terrain:
             q = list(bad)[int(rng.integers(min(len(bad), 50)))]
             best, heat = None, 4 * rng.random() ** 4                  # mostly the best change, now and then another: that leads out of dead ends
             for v in q:
+                if v in lock:
+                    continue
                 old = self.layer[v]
                 before = sum(map(three, around[v])) + ease * cost(v, int(old))
                 for new in sorted({int(self.layer[w]) for w in q} - {int(old)}):
@@ -349,6 +363,8 @@ class Terrain:
                     if best is None or score < best[0]:
                         best = (score, v, new)
                 self.layer[v] = old
+            if best is None:
+                continue
             self.layer[best[1]] = best[2]
             for r in around[best[1]]:
                 if three(r):
