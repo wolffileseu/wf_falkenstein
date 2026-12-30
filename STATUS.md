@@ -273,6 +273,8 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Name des Schützen:** Ein Map-Skript kennt keine Spielernamen. Dafür gibt es das freiwillige Serverskript `server/falkenstein_cat.lua` für ET: Legacy. Test: `tools/cattest.py`.
 - **Kein Blut an der Katze:** Ein `script_mover` mit `health` wird beim Tod gelöscht; der Einschlag zählt dann für Spieler 0 und blutet. Spawnflag 8 behält die Entity, das Skript macht sie unsichtbar.
 - **Prüfungen (30.12.2026):** alle Spieltests bestanden, 10 von 10 Bot-Matches gewinnen die Alliierten (9:04 bis 14:01), die Map startet in 2.60b mit 128 MB. Die Katze selbst ist nur in ET: Legacy getestet.
+- **Spawn auf -2** (Frage des Autors): `tools/spawntest.py` lässt 8, 12 und 16 Spieler der Achse dreimal gleichzeitig dort erscheinen. Jeder bekommt einen eigenen Punkt, alle kommen heraus, niemand bleibt hängen.
+- Veröffentlicht als **1.0.9-rc4** (30.12.2026).
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
