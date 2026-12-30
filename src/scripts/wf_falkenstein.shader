@@ -1838,11 +1838,11 @@ textures/wf_falkenstein/terrain_0to2
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
 		lightmap $lightmap
@@ -1866,7 +1866,7 @@ textures/wf_falkenstein/terrain_0to3
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -1894,11 +1894,11 @@ textures/wf_falkenstein/terrain_0to4
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		lightmap $lightmap
@@ -1999,11 +1999,11 @@ textures/wf_falkenstein/terrain_1to2
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2027,7 +2027,7 @@ textures/wf_falkenstein/terrain_1to3
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2055,11 +2055,11 @@ textures/wf_falkenstein/terrain_1to4
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		lightmap $lightmap
@@ -2131,12 +2131,12 @@ textures/wf_falkenstein/terrain_2
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm gravelsteps
+	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
 		lightmap $lightmap
@@ -2152,15 +2152,15 @@ textures/wf_falkenstein/terrain_2to3
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm gravelsteps
+	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
@@ -2180,19 +2180,19 @@ textures/wf_falkenstein/terrain_2to4
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm gravelsteps
+	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		lightmap $lightmap
@@ -2208,12 +2208,12 @@ textures/wf_falkenstein/terrain_2to5
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm gravelsteps
+	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
@@ -2236,12 +2236,12 @@ textures/wf_falkenstein/terrain_2to6
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm gravelsteps
+	surfaceparm grasssteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/rock_p.tga
+		map textures/wf_falkenstein/dirt_p.tga
 		rgbGen identity
-		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
+		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
@@ -2264,10 +2264,10 @@ textures/wf_falkenstein/terrain_3
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm grasssteps
+	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
@@ -2285,19 +2285,19 @@ textures/wf_falkenstein/terrain_3to4
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm grasssteps
+	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		rgbGen identity
 		alphaGen vertex
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		lightmap $lightmap
@@ -2313,10 +2313,10 @@ textures/wf_falkenstein/terrain_3to5
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm grasssteps
+	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
@@ -2341,10 +2341,10 @@ textures/wf_falkenstein/terrain_3to6
 	q3map_lightmapSampleSize 48
 	q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )
 	q3map_shadeAngle 70
-	surfaceparm grasssteps
+	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/dirt_p.tga
+		map textures/wf_falkenstein/path_p.tga
 		rgbGen identity
 		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
 	}
@@ -2372,9 +2372,9 @@ textures/wf_falkenstein/terrain_4
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		lightmap $lightmap
@@ -2393,9 +2393,9 @@ textures/wf_falkenstein/terrain_4to5
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
@@ -2421,9 +2421,9 @@ textures/wf_falkenstein/terrain_4to6
 	surfaceparm gravelsteps
 	surfaceparm landmine
 	{
-		map textures/wf_falkenstein/path_p.tga
+		map textures/wf_falkenstein/rock_p.tga
 		rgbGen identity
-		tcGen vector ( 0.0026041667 0 0 ) ( 0 -0.0026041667 0 )
+		tcGen vector ( 0 0.0026041667 0 ) ( 0 0 -0.0026041667 )
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga

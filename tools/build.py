@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 
+import blend
 import lower
 from common import *
 
@@ -60,6 +61,7 @@ for st in ("ents", "bsp", "vis", "light"):
 if own:
     RAWBSP.parent.mkdir(exist_ok=True)
     shutil.copy2(bsp, RAWBSP)
+    blend.blend(bsp)
     lower.lower(bsp)
     if "bsp" in steps:                     # speakers out of the walls of the map just compiled
         subprocess.run([sys.executable, str(ROOT / "generators" / "ambience.py")], check=True, stdout=subprocess.DEVNULL)

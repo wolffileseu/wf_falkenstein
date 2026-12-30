@@ -106,11 +106,11 @@ for n, col, v in (("light_white", "1 1 1", 900), ("light_cold", "0.7 0.88 1", 90
 
 # terrain (index map layers, see terrain.py), same scheme as Radar. Every layer brings its own projection (ground from above, rock from
 # the side), so that the change of direction is blended as softly as the change of material.
-IMG = ("grass", "asphalt", "rock", "dirt", "path", "rock", "rock")
-STEP = ("grasssteps", "gravelsteps", "gravelsteps", "grasssteps", "gravelsteps", "gravelsteps", "gravelsteps")
+IMG = ("grass", "asphalt", "dirt", "path", "rock", "rock", "rock")
+STEP = ("grasssteps", "gravelsteps", "grasssteps", "gravelsteps", "gravelsteps", "gravelsteps", "gravelsteps")
 U = "0.0026041667"                                                         # 1 / 384
 TOP = f"( {U} 0 0 ) ( 0 -{U} 0 )"
-GEN = (TOP, TOP, f"( 0 {U} 0 ) ( 0 0 -{U} )", TOP, TOP, f"( {U} 0 0 ) ( 0 0 -{U} )", TOP)
+GEN = (TOP, TOP, TOP, TOP, f"( 0 {U} 0 ) ( 0 0 -{U} )", f"( {U} 0 0 ) ( 0 0 -{U} )", TOP)
 layer = lambda i, *extra: stage(IMG[i], *extra, f"tcGen vector {GEN[i]}")
 sh("terrain", f"qer_editorimage {B}grass.tga", "q3map_terrain", "q3map_shadeAngle 70", "surfaceparm nodraw", "surfaceparm nomarks")
 base = ["q3map_lightmapMergable", "q3map_lightmapAxis z", "q3map_lightmapSampleSize 48", "q3map_tcGen ivector ( 384 0 0 ) ( 0 384 0 )", "q3map_shadeAngle 70"]

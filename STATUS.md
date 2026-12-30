@@ -294,6 +294,11 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
   - Der Nebel kostet weitere 13 bis 35 %. Er bleibt: Der Nebel der Grafikkarte würde auch die Räume vernebeln.
 - **Tests rc2:** wie rc1, alle bestanden. Drei Bot-Runden (8:23 bis 17:52), die Alliierten gewannen alle.
 - Veröffentlicht als **1.0.10-rc2** (30.12.2026, auf Wort des Autors).
+- **Gelände (für rc3, vier Bilder des Autors):**
+  - Streifen: seitlich projizierter Fels lag auf ebenem Boden. Jeder Felspunkt nimmt jetzt die Richtung mit der geringsten Verzerrung (`generators/terrain.py`).
+  - Harte Dreiecke: q3map2 zerschneidet die Dreiecke und las an den Schnittpunkten die Textur eines fremden Nachbarpunkts. Die Indexkarte gehört nun zu den Dreiecken, `tools/blend.py` setzt danach in der fertigen BSP die weichen Übergänge.
+  - An steilen Wänden stehen Fels statt gezogenem Gras und Asphalt. Von den geplanten Materialien weichen 140 statt 673 Punkte ab.
+  - Geprüft an den Daten und mit der ersten Compile-Stufe (13 s, Bilder mit `r_fullbright`), noch nicht mit Licht.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

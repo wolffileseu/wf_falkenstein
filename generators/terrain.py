@@ -3,7 +3,7 @@ structural hull columns underneath, index map for texture layers."""
 import math
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates, maximum_filter
 from scipy.spatial import cKDTree
 
 import layout as L
@@ -15,13 +15,22 @@ HALF = L.PLAY + L.RIM                       # 6144
 N = 2 * HALF // L.GRID                      # 192 cells
 XS = np.arange(N + 1) * L.GRID - HALF
 TILE = 32
-GRASS, ROAD, ROCK, DIRT, PATH, ROCK_Y, ROCK_T = range(7)  # rock is textured from the side it looks to: from the east, from the north, or from above
+GRASS, ROAD, DIRT, PATH, ROCK, ROCK_Y, ROCK_T = range(7)  # rock last, see tools/blend.py; rock is textured from the side it looks to: from the east, from the north, or from above
 LAYERS = 7
 
 
 def smoothstep(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def weights(q, x, y):
+    """Barycentric weights of a point in a triangle of grid points."""
+    (ax, ay), (bx, by), (cx, cy) = q
+    det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+    u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / det
+    v = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / det
+    return np.stack([u, v, 1 - u - v], -1)
 
 
 def load_heights():
@@ -97,6 +106,7 @@ class Terrain:
         X, Y = np.meshgrid(XS, XS, indexing="ij")
         self.h, self.layer = self.field(X, Y)
         self.h, self.solid = np.rint(self.h).astype(int), np.rint(self.solid).astype(int)
+        self._settled = False
         self._ground = self._tris = None
 
     def field(self, X, Y):
@@ -284,40 +294,58 @@ class Terrain:
         return out
 
     def two_layers(self):
-        """The engine blends two layers per triangle; a third one shows up as a hard corner. Give one of the three grid points
-        the layer of a neighbour, the one that leaves the fewest such triangles around it."""
+        """The engine blends two layers per triangle; a third one shows up as a hard corner. First every triangle gets at most two
+        materials, then every point of the rock the direction its texture comes from."""
         tris = self.triangles()                 # the mesh itself stays, otherwise the repair would never settle
-        # the foot of a rock face also belongs to the level ground in front of it, seen from the side that would be streaks
-        level, faces = set(), {}
+        if self._settled:
+            return tris
+        lay = self.layer
+        lay[(lay == ROCK_Y) | (lay == ROCK_T)] = ROCK
+        # "blur" is the stretching a view from the east, from the north and from above would cause around a point. Level ground counts
+        # more, there one walks over it: from the side, the foot of a rock face would be nothing but streaks.
+        blur, size, around, steep, wall = {}, {}, {}, [], set()
         for q in tris:
             p = [np.array([XS[v[0]], XS[v[1]], self.h[v]], float) for v in q]
-            n = np.cross(p[1] - p[0], p[2] - p[0])
-            if abs(n[2]) > 0.8 * np.linalg.norm(n):
-                level.update(q)
-            else:
-                for v in q:
-                    faces.setdefault(v, []).append(np.mean([k[2] for k in p]))
-        foot = {v for v in level if self.layer[v] in (ROCK, ROCK_Y) and self.h[v] <= np.mean(faces.get(v, [1e9]))}
-        for v in foot:
-            self.layer[v] = ROCK_T
-        around = {}
-        for q in tris:
+            n = np.abs(np.cross(p[1] - p[0], p[2] - p[0]))
+            area = np.linalg.norm(n)
+            u = n / area
+            area *= 8 if u[2] > 0.7 else 1
+            if u[2] < 0.4:
+                steep.append(q)
             for v in q:
+                blur[v] = blur.get(v, 0) + area * (np.maximum(0.4 - u, 0) / 0.4 - 0.02 * u)
+                size[v] = size.get(v, 0) + area
                 around.setdefault(v, []).append(q)
+        fit = lambda v, k: blur[v][{ROCK: 0, ROCK_Y: 1}.get(int(k), 2)] / size[v]
+        for q in steep:                         # grass and asphalt do not run up a wall: its two upper corners are rock
+            for v in sorted(q, key=lambda v: self.h[v])[1:]:
+                lay[v] = ROCK
+                wall.add(v)
+        plan = lay.copy()                       # leaving it costs, most of all new asphalt and a wall that is not rock
+        self.repair(tris, around, lambda v, new: 0 if new == plan[v] else 0.2 + 0.4 * (new == ROAD) + 0.6 * (v in wall))
+        for v in blur:                          # three directions may meet in a triangle: it is the same rock, tools/blend.py joins them
+            if lay[v] == ROCK:
+                lay[v] = min((ROCK_T, ROCK, ROCK_Y), key=lambda k: fit(v, k))
+        self._settled = True
+        return tris
+
+    def repair(self, tris, around, cost):
+        """Changes single points until no triangle has three layers. A change is weighed by the triangles it leaves and by its cost."""
         three = lambda q: len({int(self.layer[v]) for v in q}) == 3
         rng = np.random.default_rng(5)
         bad = dict.fromkeys(q for q in tris if three(q))               # ordered, so that every build gives the same map
-        for _ in range(200000):
+        for step in range(200000):
             if not bad:
-                return tris
+                return
+            ease = max(0, 1 - step / 30000)                           # the last ones only vanish in pairs and have to travel for it
             q = list(bad)[int(rng.integers(min(len(bad), 50)))]
-            best, free = None, rng.random() < 0.1                     # a random step now and then leads out of dead ends
+            best, heat = None, 4 * rng.random() ** 4                  # mostly the best change, now and then another: that leads out of dead ends
             for v in q:
                 old = self.layer[v]
+                before = sum(map(three, around[v])) + ease * cost(v, int(old))
                 for new in sorted({int(self.layer[w]) for w in q} - {int(old)}):
                     self.layer[v] = new
-                    score = ((rng.random() if free else sum(map(three, around[v]))) + 3 * (v in foot and new in (ROCK, ROCK_Y)), (old == ROAD) + 2 * (v not in level and new in (ROAD, PATH)),
-                             sum(int(self.layer[w]) != new for r in around[v] for w in r), rng.random())
+                    score = sum(map(three, around[v])) + ease * cost(v, new) - before + heat * rng.random()
                     if best is None or score < best[0]:
                         best = (score, v, new)
                 self.layer[v] = old
@@ -343,21 +371,28 @@ class Terrain:
         cols = self.columns(m, holes)
         print(f"terrain: {len(tris)} triangles, {cols} hull columns, height {self.h.min()}..{self.h.max()}")
 
+    def raster(self, k=8):
+        """Number of the triangle and weights of its corners for every pixel, k pixels to a cell."""
+        num, wgt = np.full((N * k, N * k), -1), np.zeros((N * k, N * k, 3))
+        for r, q in enumerate(self.triangles()):
+            (ax, ay), (bx, by), (cx, cy) = q
+            i, j = np.meshgrid(np.arange(min(ax, bx, cx) * k, max(ax, bx, cx) * k), np.arange(min(ay, by, cy) * k, max(ay, by, cy) * k), indexing="ij")
+            w = weights(q, (i + 0.5) / k, (j + 0.5) / k)
+            inside = w.min(-1) >= -1e-9
+            num[i[inside], j[inside]], wgt[i[inside], j[inside]] = r, w[inside]
+        near = distance_transform_edt(num < 0, return_distances=False, return_indices=True)      # the holes take over their edge
+        return num[tuple(near)], wgt[tuple(near)]
+
     def write_index(self):
+        """q3map2 cuts the triangles and looks up the layer of every new point as well. Each pixel therefore carries the layer of the
+        corner with the greatest weight in its own triangle, so that no cut picks up the layer of a point next door."""
         from PIL import Image
-        # One pixel block per grid vertex; q3map2 samples int(s * w) over the bounds.
-        k = 4
-        n = N * k
-        img = np.zeros((n, n), np.uint8)
-        gi = np.clip(np.rint(np.arange(n) / n * N).astype(int), 0, N)
-        gi_edge = gi.copy()
-        gi_edge[-1] = N
-        img = self.layer[np.ix_(gi_edge, gi_edge)].T[::-1]
-        # s runs west->east, t north->south; vertices on the far edge clamp.
-        row = np.clip(np.rint((1 - np.arange(n) / n) * N).astype(int), 0, N)
-        img = self.layer[np.ix_(gi_edge, row)].T
-        rgb = ((img + 0.5) * 256 / LAYERS).astype(np.uint8)
-        Image.fromarray(np.stack([rgb] * 3, -1)).save(ROOT / "src/maps/wf_falkenstein_index.tga")
+        num, wgt = self.raster()
+        corner = np.array([[self.layer[p] for p in q] for q in self.triangles()], np.uint8)
+        img = np.take_along_axis(corner[num], wgt.argmax(-1)[..., None], -1)[..., 0]
+        # s runs west -> east, t north -> south
+        rgb = ((img.T[::-1] + 0.5) * 256 / LAYERS).astype(np.uint8)
+        Image.fromarray(np.stack([rgb] * 3, -1)).save(ROOT / "src/maps/wf_falkenstein_index.tga", compression="tga_rle")
 
     def mesh_heights(self):
         """Height of the simplified mesh at every grid point (its edges run
