@@ -311,6 +311,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **1.0.10** am 30.12.2026 kurz veröffentlicht (dieselbe Datei wie rc3) und auf Wort des Autors wieder zurückgezogen, er hat noch etwas gefunden.
 - Funde des Autors nach dem Zurückziehen, behoben für den nächsten Kandidaten: Rauchmelder in der Kante der Treppe nach -1; Lampen auf +2 lagen aus drei Feldern dicht beieinander, jetzt ein Feld am Deckenraster (EG und +1 auch am Raster); die Räume neben den Westtreppen im EG hatten nur eine Lampe (harter Schatten der Tür), jetzt zwei; Zeilen `UPLINK` und `MAIN GATE` der Statustafel werden im Finale rot; Glasfront im Security Center an Treppe und Decke angeschlossen.
 - Neue Prüfungen: `geocheck.py` (Rauchmelder, Abstand und Raster der Lampen), `mapscript.py` (jede Zeile der Statustafel), Bild der Tafel in `playtest.py truck`.
+- Als **1.0.10-rc4** veröffentlicht (30.12.2026, Vorabversion, auf Wort des Autors): 8 Testläufe, Easter Eggs, Automaten, Kameras und Katze bestanden, lädt in 2.60b. Botrunden, Bildrate mit vielen Spielern und Jaymod mit diesem Stand nicht geprüft.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
