@@ -128345,7 +128345,7 @@ wf_falkenstein/sewer_vault
 // entity 2249
 {
 "classname" "misc_model"
-"origin" "-1032 160 -218"
+"origin" "-1032 160 -212"
 "angle" "90"
 "model" "models/mapobjects/wf_falkenstein/co2_warning.md3"
 "_cs" "0"
@@ -128410,7 +128410,7 @@ wf_falkenstein/sewer_vault
 // entity 2258
 {
 "classname" "misc_model"
-"origin" "-1032 144 -218"
+"origin" "-1032 144 -212"
 "angle" "270"
 "model" "models/mapobjects/wf_falkenstein/ups_entry.md3"
 "_cs" "0"
@@ -128434,7 +128434,7 @@ wf_falkenstein/sewer_vault
 // entity 2261
 {
 "classname" "misc_model"
-"origin" "-568 -208 -4"
+"origin" "-568 -208 4"
 "angle" "270"
 "model" "models/mapobjects/wf_falkenstein/power_entry.md3"
 "_cs" "0"

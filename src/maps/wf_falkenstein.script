@@ -2718,6 +2718,7 @@ tapes
 	trigger returned
 	{
 		setstate tapes_mcm default
+		setstate st_tapes invisible
 		trigger uplink_clock tapes_home
 	}
 

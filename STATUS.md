@@ -314,6 +314,13 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - Als **1.0.10-rc4** veröffentlicht (30.12.2026, Vorabversion, auf Wort des Autors): 8 Testläufe, Easter Eggs, Automaten, Kameras und Katze bestanden, lädt in 2.60b. Botrunden, Bildrate mit vielen Spielern und Jaymod mit diesem Stand nicht geprüft.
 - Als **1.0.10** veröffentlicht (30.12.2026, auf Wort des Autors), dieselbe Datei wie rc4.
 
+## Version 1.0.11 (in Arbeit, seit 31.12.2026)
+- **Statustafel:** `MASTER TAPES` blieb nach dem Zurückbringen der Bänder rot, jetzt wieder grün. `mapscript.py` prüft beim Erzeugen, dass jede umkehrbare Zeile zurückschaltet.
+- **Leuchtschilder:** „STROMVERTEILUNG“ (-1) und „USV-ANLAGE“ (-2, beide Seiten) hingen 5 und 3 Units unter der Türkante, jetzt ganz an der Wand. Neue Prüfung `signs` in `geocheck.py`. Beides hat der Map-Prüfer von ET Knowledge gefunden.
+- **Tests rc1:** acht Spieltests, Paket, Easter Eggs, Automaten, Monitor, Katze, Statustafel im Spiel und Laden in 2.60b bestanden. Der Dedicated Server von ET: Legacy 2.86.2 stürzt manchmal vor dem Laden oder beim Beenden ab (Code 11), mit 1.0.10 genauso. Botrunden nicht gelaufen.
+- Als **1.0.11-rc1** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
+- **Bildrate:** papywolf91 meldet weiter 40 bis 80 fps (31.12.2026), wird untersucht.
+
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
 2. Ideen für die Räume, die noch leer sind.

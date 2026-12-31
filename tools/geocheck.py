@@ -659,6 +659,22 @@ def detectors(ents, r=7):
     return out
 
 
+def signs(ents):
+    """Lit signs above the doors: the whole back on the wall, nothing below the edge of the opening."""
+    parts, out = prepare(ents), []
+    for k, _ in ents:
+        if not re.search(r"/(co2_warning|co2_entry|ups_entry|power_entry|vault_exit|hall_exit)\.md3", k.get("model", "")):
+            continue
+        x, y, z = (float(v) for v in k["origin"].split())
+        a = math.radians(float(k.get("angle", 0)))
+        c, s = round(math.cos(a)), round(math.sin(a))
+        inside = lambda q: any(all(np.dot(n, q) < d + .01 for n, d, _ in b) for _, b, e, lo, hi, _ in parts if e[0] <= q[0] <= e[1] and e[2] <= q[1] <= e[3])
+        free = [h for h in (-8.9, -6, -3, 0, 4.9) if not all(inside((x - c - s * w, y - s + c * w, z + h)) for w in (-19.9, 0, 19.9))]
+        if free:
+            out.append(f"sign {k['model'].split('/')[-1]} at ({x:.0f} {y:.0f} {z:.0f}) has no wall behind it at {free}")
+    return out
+
+
 def main():
     p = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "src/maps/wf_falkenstein.map"
     ents = parse(p)
@@ -667,7 +683,7 @@ def main():
     building.shell()
     bad = 0
     for name, res in (("floors", floors(nav, ents)), ("gaps", gaps(ents)), ("windows", windows(ents)), ("doorways", doorways(ents)),
-                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents)), ("cameras", cameras(ents)), ("detectors", detectors(ents))):
+                      ("guns", guns(nav, ents)), ("truck", truck_route()), ("escape", escape()), ("lamps", lamps()), ("ceiling", ceiling(ents)), ("flicker", flicker(ents)), ("overlap", overlap(ents)), ("in walls", in_walls(ents)), ("door gaps", door_gaps(ents)), ("leaves", door_leaves(ents)), ("open doors", open_doors(ents)), ("truck on road", truck_on_road(ents)), ("cameras", cameras(ents)), ("detectors", detectors(ents)), ("signs", signs(ents))):
         print(f"{name}: {len(res) or 'ok'}")
         for r in res:
             print("   ", r)
