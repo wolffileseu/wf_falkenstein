@@ -117,6 +117,38 @@ def _cluster(job):
     return c, np.concatenate(seen) if seen else left[:0]
 
 
+def standing(planes, nodes, leafs, count=16000):
+    """Places where players really stand (locations.py), by cluster; the eye anywhere between lying and jumping."""
+    f = ROOT / "build" / "loc.npz"
+    if not f.exists():
+        return {}
+    rng = np.random.default_rng(3)
+    p = np.load(f)["every"] + [0, 0, SHIFT]
+    p = p[rng.integers(0, len(p), count)] + rng.uniform([-20, -20, -10], [20, 20, 62], (count, 3))
+    c, out = leafs[leaf_of(p, planes, nodes), 0], {}
+    for i in np.flatnonzero(c >= 0):
+        out.setdefault(int(c[i]), []).append(p[i])
+    return out
+
+
+def _again(job):
+    """One eye after the other against everything its cluster would not draw: finds the narrow views that random pairs miss."""
+    c, left, places = job
+    t, rng, seen = _w["t"], np.random.default_rng(c), []
+    mid, size = t[left].mean(1), np.linalg.norm(np.ptp(t[left], axis=1), axis=1)
+    for e in places:
+        q = np.flatnonzero(size / np.maximum(np.linalg.norm(mid - e, axis=1), 1) > .005)
+        if not len(q):
+            continue
+        b = t[left[q][:, None], rng.integers(0, t.shape[1], (len(q), 48))].reshape(-1, 3)
+        hit = ~blocked(_w["s"], np.broadcast_to(e, b.shape).copy(), b).reshape(len(q), 48).all(1)
+        seen.append(left[q[hit]])
+        keep = np.ones(len(left), bool)
+        keep[q[hit]] = False
+        left, mid, size = left[keep], mid[keep], size[keep]
+    return c, np.concatenate(seen) if seen else left[:0]
+
+
 def points(surf, verts, index, ids, count=96):
     """Points spread over every surface, half of them corners."""
     rng = np.random.default_rng(1)
@@ -133,8 +165,8 @@ def points(surf, verts, index, ids, count=96):
     return out
 
 
-def visible(cols, ids, names, flags, planes, nodes, leafs, surf, verts, index, world, cams):
-    """cols[cluster, surface] without the pairs that no ray connects."""
+def visible(cols, ids, names, flags, planes, nodes, leafs, surf, verts, index, world, cams, targets=None):
+    """cols[cluster, surface] without the pairs that no ray connects. Things that are no surfaces bring their own points in targets."""
     tris, _ = occluders(names, flags, surf, verts, index, world)
     lid = L.FLY_TOP + SHIFT
     boxes = {}
@@ -146,7 +178,11 @@ def visible(cols, ids, names, flags, planes, nodes, leafs, surf, verts, index, w
         extra.setdefault(int(leafs[leaf_of(np.array([p], float), planes, nodes)[0], 0]), []).append(p)
     out = np.zeros_like(cols)
     jobs = [(c, np.flatnonzero(cols[c])) for c in range(len(cols)) if cols[c].any()]
-    with ProcessPoolExecutor(JOBS, initializer=_start, initargs=(tris, points(surf, verts, index, ids), planes, nodes, leafs, boxes, extra)) as ex:
+    with ProcessPoolExecutor(JOBS, initializer=_start, initargs=(tris, points(surf, verts, index, ids) if targets is None else targets, planes, nodes, leafs, boxes, extra)) as ex:
         for c, s in ex.map(_cluster, jobs, chunksize=8):
+            out[c, s] = True
+        real = standing(planes, nodes, leafs)
+        jobs = [(c, np.flatnonzero(cols[c] & ~out[c]), p) for c, p in real.items() if (cols[c] & ~out[c]).any()]
+        for c, s in ex.map(_again, sorted(jobs, key=lambda j: -len(j[1]) * len(j[2])), chunksize=1):
             out[c, s] = True
     return out

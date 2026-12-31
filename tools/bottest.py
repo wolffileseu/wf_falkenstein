@@ -146,7 +146,7 @@ def main():
     join = [f"bot maxbots {a.bots}", f"wait {a.bots * 12 + 40}"] if a.fill else ["bot maxbots -1", *[x for c in add for x in (c, "wait 4")]]
     cfg = ["wait 200", f"bot difficulty {a.difficulty}", *join, *a.exec.split(";"), f"timescale {a.speed}"]
     (h / "legacy" / "bottest.cfg").write_text(lower_cfg("\n".join(c for c in cfg if c.strip()) + "\n"))
-    cmd = [ETDIR / "etlded.exe", *engine_args(h), "+set", "dedicated", "1", "+set", "fs_game", "legacy", "+set", "net_port", a.port, "+set", "sv_maxclients", "24",
+    cmd = [ETDIR / "etlded.exe", *engine_args(h), "+set", "dedicated", "1", "+set", "fs_game", "legacy", "+set", "net_port", a.port, "+set", "sv_maxclients", str(max(24, min(64, a.bots + 2))),
            "+set", "omnibot_enable", "1", "+set", "omnibot_path", bots, "+set", "g_gametype", "2", "+set", "g_doWarmup", "0", "+set", "g_warmup", "5",
            "+set", "g_userTimeLimit", a.minutes, "+devmap", MAPNAME, "+exec", "bottest.cfg"]
     LOGS.mkdir(parents=True, exist_ok=True)

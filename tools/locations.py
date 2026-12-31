@@ -1,7 +1,7 @@
 """Names of the places for chat, voice chat and the fireteam list: "(Server Hall West)" instead of "(D,5)".
 
 ET: Legacy reads maps/<map>_loc.dat: one line "x y z name" per point, a player gets the name of the nearest point he
-could see, "@" repeats the name before. At most 1024 points and 32 kB. Points are taken from the positions where a player
+could see, "@" repeats the name before. The quotation marks around a name are for ETPro, which stops at a bare one with spaces. At most 1024 points and 32 kB. Points are taken from the positions where a player
 can really stand (navcheck). Usage: locations.py          writes the file and checks every standing position."""
 import sys
 
@@ -133,7 +133,7 @@ def main():
     pts, who, lines = [], [], ["// Places of wf_falkenstein by wahke, made by tools/locations.py"]
     for n in sorted(out):
         for i, p in enumerate(out[n]):
-            lines.append(f"{p[0]:.0f} {p[1]:.0f} {lower_z(p[2]):.0f} " + (n if i == 0 else "@"))
+            lines.append(f"{p[0]:.0f} {p[1]:.0f} {lower_z(p[2]):.0f} " + (f'"{n}"' if i == 0 else "@"))
             pts.append(p); who.append(n)
     every, label, who = np.concatenate(every), np.array(label), np.array(who)
     got = who[cKDTree(np.array(pts)).query(every)[1]]

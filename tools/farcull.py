@@ -21,6 +21,7 @@ FOG = 5000                                 # fogparms in shaders.py; the engine 
 PIXEL = 0.002                              # smallest angle worth drawing, below 2 pixels at 1600 x 900
 SEEN = 0.002                               # the same after the fog has taken its share of the contrast
 RIDGE = 0.12                               # trees stand out against the sky even in thick fog
+SMALL = 200                                # brush faces up to this size take part: trims, rails, pipes, lamps. Walls and floors stay, a gap there would show
 GROUPS = 900                               # every group costs a row and a column of the visible set, and a player has 128 MB, see hunktest.py
 CALL = 40                                  # a surface costs about as much as this many triangles, whatever its size
 
@@ -88,10 +89,15 @@ def cull(src, dst, want=GROUPS):
         raise SystemExit("farcull has already run on this map")
     nc, row = struct.unpack_from("<ii", lumps[VIS])
     vis = np.unpackbits(np.frombuffer(lumps[VIS], "u1", nc * row, 8).reshape(nc, row), axis=1, bitorder="little")[:, :nc].astype(bool)
-    model = np.array([n.startswith("models/") for n in names])
+    model = np.array([n.startswith("models/") or n.endswith("/wear") for n in names])
     pick = np.zeros(len(surf), bool)
     pick[world[6]:world[6] + world[7]] = True
-    pick &= model[surf[:, 0]] & np.isin(surf[:, 2], (1, 3)) & (surf[:, 4] > 0)
+    pick &= np.isin(surf[:, 2], (1, 3)) & (surf[:, 4] > 0) & (surf[:, 6] > 0)
+    model = model[surf[:, 0]]
+    flags = [struct.unpack_from("<ii", lumps[SHADERS], i + 64) for i in range(0, len(lumps[SHADERS]), 72)]
+    for s in np.flatnonzero(pick & ~model):
+        v = verts[surf[s, 3]:surf[s, 3] + surf[s, 4]]
+        pick[s] = np.linalg.norm(v.max(0) - v.min(0)) < SMALL and not flags[surf[s, 0]][0] & 0x84      # no sky, nothing invisible
 
     inside = {}                                                                 # the leafs every surface lies in
     for l, (a, n) in enumerate(leafs[:, 8:10]):
@@ -119,12 +125,15 @@ def cull(src, dst, want=GROUPS):
     ids, cols, boxes, area = np.array(ids), np.array(cols), np.array(boxes), np.array(area)
     weight = surf[ids, 6] // 3 + CALL
     before = (cols * weight[:, None]).sum()
-    flags = [struct.unpack_from("<ii", lumps[SHADERS], i + 64) for i in range(0, len(lumps[SHADERS]), 72)]
     cams = [[float(q) for q in o.split()] for e in re.findall(r"\{(.*?)\}", lumps[ENTITIES].decode("latin-1"), re.S)
             if re.search(r"camera|intermission", e) and (o := (re.search(r'"origin" "([^"]*)"', e) or [0, ""])[1])]
     cols = occlude.visible(cols.T, ids, names, flags, planes, nodes, leafs, surf, verts, arr(INDEX, "<i4", 1)[:, 0], world, cams).T
     hidden = 1 - (cols * weight[:, None]).sum() / before
-    groups = join(cols, weight, boxes.mean(1), area, want)
+    groups = []
+    for kind in (True, False):                                                  # models and brush faces apart
+        q = np.flatnonzero(model[ids] == kind)
+        if len(q):
+            groups += [list(q[g]) for g in join(cols[q], weight[q], boxes[q].mean(1), area[q], want)]
     n = len(groups)
     col = np.array([cols[g].any(0) for g in groups]).T
 
@@ -181,7 +190,7 @@ def cull(src, dst, want=GROUPS):
     ideal, real = (cols * weight[:, None]).sum(), sum((cols[g].any(0) * weight[g].sum()).sum() for g in groups)
     if len(lumps[MODELS]) // 40 > 256:
         sys.exit(f"{len(lumps[MODELS]) // 40} inline models, the game stops at 256")
-    print(f"farcull: {len(ids)} of {int(pick.sum())} model surfaces in {n} groups, hidden behind walls {100 * hidden:.0f} %, visible sets {len(lumps[VIS]) / 1e6:.2f} MB, joining draws {100 * (real / ideal - 1):.1f} % more than single surfaces would")
+    print(f"farcull: {len(ids)} of {int(pick.sum())} surfaces ({int(model[ids].sum())} of models) in {n} groups, hidden behind walls {100 * hidden:.0f} %, visible sets {len(lumps[VIS]) / 1e6:.2f} MB, joining draws {100 * (real / ideal - 1):.1f} % more than single surfaces would")
 
 
 if __name__ == "__main__":

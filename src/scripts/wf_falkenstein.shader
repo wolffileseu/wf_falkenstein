@@ -98,34 +98,6 @@ textures/wf_falkenstein/int_concrete
 	}
 }
 
-textures/wf_falkenstein/floor_concrete
-{
-	qer_editorimage textures/wf_falkenstein/floor_concrete.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/floor_concrete_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/ceil_concrete
-{
-	qer_editorimage textures/wf_falkenstein/ceil_concrete.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/ceil_concrete_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
 textures/wf_falkenstein/stair_step
 {
 	qer_editorimage textures/wf_falkenstein/stair_step.tga
@@ -149,20 +121,6 @@ textures/wf_falkenstein/pyramid_tile
 	}
 	{
 		map textures/wf_falkenstein/pyramid_tile_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/yard_concrete
-{
-	qer_editorimage textures/wf_falkenstein/yard_concrete.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/yard_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -238,6 +196,83 @@ textures/wf_falkenstein/floor_carpet
 	}
 	{
 		map textures/wf_falkenstein/floor_carpet_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/ceil_concrete
+{
+	qer_editorimage textures/wf_falkenstein/ceil_concrete.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/ceil_concrete_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floor_concrete
+{
+	qer_editorimage textures/wf_falkenstein/floor_concrete.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floor_concrete_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floor_raised
+{
+	qer_editorimage textures/wf_falkenstein/floor_raised.tga
+	q3map_tessSize 256
+	surfaceparm metalsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floor_raised_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/roof_felt
+{
+	qer_editorimage textures/wf_falkenstein/roof_felt.tga
+	q3map_tessSize 256
+	surfaceparm roofsteps
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/roof_felt_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/yard_concrete
+{
+	qer_editorimage textures/wf_falkenstein/yard_concrete.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/yard_concrete_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -350,21 +385,6 @@ textures/wf_falkenstein/grate_lock
 	}
 }
 
-textures/wf_falkenstein/roof_felt
-{
-	qer_editorimage textures/wf_falkenstein/roof_felt.tga
-	surfaceparm roofsteps
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/roof_felt_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
 textures/wf_falkenstein/rock
 {
 	qer_editorimage textures/wf_falkenstein/rock.tga
@@ -375,21 +395,6 @@ textures/wf_falkenstein/rock
 	}
 	{
 		map textures/wf_falkenstein/rock_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/floor_raised
-{
-	qer_editorimage textures/wf_falkenstein/floor_raised.tga
-	surfaceparm metalsteps
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/floor_raised_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -2829,6 +2834,21 @@ textures/wf_falkenstein/logo_tag
 		map textures/wf_falkenstein/logo_tag.tga
 		blendFunc blend
 		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/wear
+{
+	qer_editorimage textures/wf_falkenstein/wear.tga
+	surfaceparm trans
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/wear.tga
+		blendFunc blend
+		rgbGen vertex
 	}
 }
 

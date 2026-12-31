@@ -67,6 +67,10 @@ if own:
         subprocess.run([sys.executable, str(ROOT / "generators" / "ambience.py")], check=True, stdout=subprocess.DEVNULL)
         stage_assets()
 if own and "light" in steps:
-    # models only where they can be made out; the last step. A process of its own: its workers load the main script again
+    # dirt goes over the finished light
+    subprocess.run([sys.executable, str(ROOT / "tools" / "wear.py"), str(bsp), str(bsp)], check=True)
+    # models and small faces only where they can be made out. A process of its own: its workers load the main script again
     subprocess.run([sys.executable, str(ROOT / "tools" / "farcull.py"), str(bsp), str(bsp)], check=True)
+    # the same for the models the client game draws
+    subprocess.run([sys.executable, str(ROOT / "tools" / "entcull.py"), str(bsp), str(bsp)], check=True)
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")

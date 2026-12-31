@@ -325,6 +325,16 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Rückmeldungen der Tester:** Leiter +2, echte Leiter am Regenrohr (mit Blech versperrt, bis die Schleuse offen ist), Bachmündung, Teppiche, Leuchten im Deckenraster, weniger und schwächer, Lüftungskanal, Rohre und Kisten auf +2, neun Freileitungen. Neue Prüfung `coplanar.py`.
 - **Offen nach rc2:** Dennis muss die Deckenkeile bestätigen. Einschusslöcher auf eingebackenen Modellen erscheinen vermutlich nicht mehr, ungeprüft. Abnutzung und Schmutz auf Wänden und Böden sind nicht umgesetzt. Botrunden und viele Spieler nicht geprüft.
 - Als **1.0.11-rc2** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
+- **Korrektur zu rc2:** Die Vermutung zu den Einschusslöchern war falsch. An 14 eingebackenen Modellen verglichen: Sie erscheinen wie vor dem Filter.
+- **Neu in rc3, Gebrauchsspuren:** `tools/wear.py` legt nach der Lichtberechnung Schmutz in Ecken, Sockel und Laufwege der Lightmaps und setzt Laufspuren, feuchte Stellen und Flecken (Texturen aus CC0-Fotos, `generators/wear_tex.py`). Linoleum, Doppelboden und Kanal bleiben ohne Flecken, dort sahen sie aufgeklebt aus.
+- **Deckenkeile:** auch Kellerdecken, Betonböden, Doppelboden, Dach und Hofbeton feiner unterteilt (`q3map_tessSize 256`). `tools/slivers.py` listet lange dünne Dreiecke. Dennis muss es noch bestätigen.
+- **ETPro** brach beim Lesen der Ortsnamen ab, Namen stehen jetzt in Anführungszeichen (`tools/locations.py`).
+- **Mod-Test** (`tools/modtest.py`): Laden im originalen 2.60b in ETPro, ETPub, Jaymod, No Quarter, silEnT, N!tmod, xmod und ohne Mod, VanguardMod in ET: Legacy. Omni-Bot-Spiele in den Mods, die ihn kennen. VanguardMod 0.25.8 (Windows, 32 Bit) stürzt beim ersten Bot ab, auch auf Radar: nicht unsere Map. ETPub und silEnT brauchen normales Tempo, bei sechsfachem bleiben die Bots hängen, auf Radar ebenso. ETJump und TJMod auf Wunsch des Autors nicht.
+- **Bildrate auf schwacher Hardware** (Idee des Autors: ohne Grafikkarte messen, mit Mesa llvmpipe): Von draußen wurden Leisten, Leuchten und Kleinteile im Gebäude mitgezeichnet, ebenso die Modelle, die das Spiel selbst zeichnet. `farcull.py` nimmt jetzt auch Flächen unter 200 Units, das neue `entcull.py` gibt jedem `misc_gamemodel` eine eigene kleine Zelle im Sichtbarkeitsbaum. Ohne Grafikkarte (i7-7700, 640 × 360) an den zwölf langsamsten Blicken im Schnitt +25 %, Haupttor 29 auf 41 fps; mit der GTX 1080 dort etwa +7 %. Bildvergleich an 150 Orten ohne fehlende Teile.
+- **Speicher:** lädt mit `com_hunkMegs 114`, 110 reicht nicht mehr. Empfohlen bleiben 128.
+- **Tests rc3:** zehn Spieltests, Easter Eggs, Automaten, Monitor, Katze, Paket, Texturen, 2.60b mit 128 MB (alle Kamerapunkte) und neun Mods bestanden. Botspiele mit der fertigen Datei: ET: Legacy 12 Bots 12:45 und 24 Bots 24:37, No Quarter 12:17, Jaymod 10:17, alle von den Alliierten gewonnen. Mit rc2 hielt die Achse bei 48 und 62 Bots bis zum Zeitlimit, der Testserver stockte dabei stark.
+- Als **1.0.11-rc3** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
+- **Offen nach rc3:** Bildrate bei papywolf91, Deckenkeile bei Dennis, eine ganze Runde mit Spielern.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

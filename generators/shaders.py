@@ -27,11 +27,12 @@ def lit(name, *parms, img=None, extra=()):
 
 
 for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "int_white", "int_concrete",
-          "floor_concrete", "ceil_concrete", "stair_step", "pyramid_tile", "yard_concrete", "asphalt"):
+          "stair_step", "pyramid_tile", "asphalt"):
     lit(n)
 # Large faces in even fields. Without that a whole storey is one ceiling made of slivers 2000 long and 8 wide, and on some graphics
 # cards wedges of it show the wrong part of the picture, changing with the direction of view.
-for n, parms in (("ceil_panel", ()), ("floor_tile", ()), ("floor_lino", ()), ("floor_carpet", ("carpetsteps",))):
+for n, parms in (("ceil_panel", ()), ("floor_tile", ()), ("floor_lino", ()), ("floor_carpet", ("carpetsteps",)),
+                 ("ceil_concrete", ()), ("floor_concrete", ()), ("floor_raised", ("metalsteps",)), ("roof_felt", ("roofsteps",)), ("yard_concrete", ())):
     sh(n, f"qer_editorimage {B}{n}.tga", "q3map_tessSize 256", *[f"surfaceparm {p}" for p in parms], *LM, *stage(n, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
 sh("int_wall_fine", f"qer_editorimage {B}int_wall.tga", "q3map_lightmapSampleSize 4", *LM, *stage("int_wall", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
 sh("sewer_rim", f"qer_editorimage {B}sewer_ceil.tga", "surfaceparm nolightmap", *stage("sewer_ceil", "rgbGen const ( 0.66 0.60 0.50 )"))
@@ -42,9 +43,8 @@ lit("skirting", "nonsolid", img="metal_dark")                              # ski
 lit("lining", "nonsolid", img="metal_light")
 sh("metal_red_dark", f"qer_editorimage {B}metal_red.tga", "surfaceparm metalsteps", *LM, *stage("metal_red", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen const ( 0.6 0.6 0.6 )"))
 lit("grate_lock", "metalsteps")
-lit("roof_felt", "roofsteps")
 lit("rock", "gravelsteps")
-for n in ("floor_raised", "metal_dark", "metal_light", "metal_yellow", "metal_red", "frame_white", "wc_tile", "wc_floor", "hpl_blue", "hpl_wood", "hpl_blue_door", "hpl_blue_door_busy", "hpl_wood_door", "panel_red", "panel_blue", "panel_cream", "hazard", "door_metal", "door_steel", "door_steel_win", "door_fire", "door_fire_mirror", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
+for n in ("metal_dark", "metal_light", "metal_yellow", "metal_red", "frame_white", "wc_tile", "wc_floor", "hpl_blue", "hpl_wood", "hpl_blue_door", "hpl_blue_door_busy", "hpl_wood_door", "panel_red", "panel_blue", "panel_cream", "hazard", "door_metal", "door_steel", "door_steel_win", "door_fire", "door_fire_mirror", "rack_side", "rack_bulkhead", "gate", "door_security", "reader",
           "reader_hacked", "bypass_box"):
     lit(n, "metalsteps")
 for n in ("door_wood", "wood_plank"):
@@ -176,6 +176,8 @@ model("logo_sign", glow="logo_sign_glow")
 # facade: the shaded lettering of the original logo, self-lit without any addition that would wash it out
 out.append(f"{MODEL}logo_letters\n{{\n\tqer_editorimage {MODEL}logo_sign.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}logo_sign.tga\n\t\trgbGen identity\n\t}}\n}}")
 sh("logo_tag", f"qer_editorimage {B}logo_tag.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_tag", "blendFunc blend", "rgbGen identity"))
+# stains of tools/wear.py; their faces carry the light of the wall behind them
+sh("wear", f"qer_editorimage {B}wear.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset", *stage("wear", "blendFunc blend", "rgbGen vertex"))
 sh("logo_halo", f"qer_editorimage {B}logo_halo.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_halo", "blendFunc GL_ONE GL_ONE", "rgbGen wave noise 0.92 0.08 0 4"))
 model("yard2", glow="yard2_glow")
 model("yard3")
