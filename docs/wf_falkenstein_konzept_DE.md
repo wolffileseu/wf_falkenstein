@@ -43,7 +43,7 @@ Grundlage sind die Handskizzen und Geländedaten des Autors (`referenzen/`).
    - das **Haupttor** mit Dynamit
    - das **Drehkreuz** hinten mit Satchel oder Dynamit, so kommt auch ein Covert Ops allein hinein
    - der **Abwasserkanal** am Bach: ein Gitter am Eingang und eines am Ende, beide mit Dynamit. Techniker der Achse können das hintere Loch wieder vernageln. Dieser Weg öffnet den Hof nicht, führt aber direkt zur Stromverteilung.
-2. **Schleuse.** Ein Techniker überbrückt den Kartenleser im Erdgeschoss. Damit öffnen sich auch der Servicetunnel und das Regenrohr aufs Dach.
+2. **Schleuse.** Ein Techniker überbrückt den Kartenleser im Erdgeschoss. Damit öffnen sich auch der Servicetunnel und die Leiter am Regenrohr aufs Dach.
 3. **Kontrollraum** auf +1: Wer die Flagge hält, hat einen vorderen Spawn. Die Achse kann ihn zurückholen, bis die Bänder zum ersten Mal gestohlen sind.
 4. **Bandtresor** mit zwei Schlössern, die Reihenfolge ist egal:
    - die **Schlüsselkarte** aus dem Büro auf +1 zum Leser an der Tresortür tragen

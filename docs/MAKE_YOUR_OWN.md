@@ -48,7 +48,7 @@ A double click on `tools/editor.cmd` shows the map in NetRadiant. That is a copy
 | Texts and objectives | `generators/gameplay.py` and `generators/mapscript.py` |
 | Version number | `VERSION` in `generators/layout.py` |
 
-Useful checks in `tools/`: `geocheck.py` (gaps, floating or overlapping things), `navcheck.py` (can everything be reached), `playtest.py` (plays the objectives), `test260.py` (the original 2.60b, needs your own copy of the game).
+Useful checks in `tools/`: `geocheck.py` (gaps, floating or overlapping things), `navcheck.py` (can everything be reached), `coplanar.py` (faces on top of each other), `playtest.py` (plays the objectives), `test260.py` (the original 2.60b, needs your own copy of the game).
 
 ## 5. Before you publish
 

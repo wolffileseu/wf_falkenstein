@@ -10,5 +10,5 @@
     {"id": "pak2", "file": "pak2.pk3", "url": "https://mirror.etlegacy.com/etmain/pak2.pk3", "sha256": "a48ab749a1a12ab4d9137286b1f23d642c29da59845b2bafc8f64e052cf06f3e", "copy": "etmain"},
     {"id": "mp_bin", "file": "mp_bin.pk3", "url": "https://mirror.etlegacy.com/etmain/mp_bin.pk3", "sha256": "cf0a7ce662421c766f93cc196841849eb66905b047d209dd5f3ed0b1396cd42e", "copy": "etmain"}
   ],
-  "python_packages": ["numpy==2.2.6", "pillow==11.3.0", "scipy==1.15.3"]
+  "python_packages": ["numpy==2.2.6", "pillow==11.3.0", "scipy==1.15.3", "embreex==2.17.7.post7"]
 }

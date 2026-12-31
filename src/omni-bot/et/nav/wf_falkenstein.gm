@@ -269,7 +269,7 @@ global Map =
 		Map.Log( "uplink established" );
 		if ( Map.Sending ) { return; }
 		Map.Sending = true;
-		Map.Off( TEAM.ALLIES, { "FLAG_tapes", "CAPPOINT_Uplink_Terminal", "ATTACK_vault_.*", "PLANT_Command_Post" } );
+		Map.Off( TEAM.ALLIES, { "FLAG_tapes", "CAPPOINT_Uplink_Terminal", "ATTACK_vault_.*" } );
 		Map.On( TEAM.ALLIES, { "ATTACK_hold_.*", "BUILD_Uplink_Terminal" } );
 		// nothing is more important than somebody at the terminal
 		SetGoalPriority( "ATTACK_hold_.*", 0.95, TEAM.ALLIES );

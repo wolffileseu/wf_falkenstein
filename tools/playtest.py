@@ -3,7 +3,7 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer|walk]"""
+Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer|walk|climb|post]"""
 import re
 import sys
 
@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "generators"))
 import layout as L
 
 Z = L.Z
-PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7", "walk": "9"}
+PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7", "walk": "9", "climb": "0", "post": "10"}
 NAME = sys.argv[1] if len(sys.argv) > 1 else "allies"
 
 
@@ -27,7 +27,7 @@ def waits_per_second():
     (h / "legacy").mkdir(parents=True, exist_ok=True)
     (h / "legacy" / "wfcal.cfg").write_text("wait 300\nsv_maxclients\nwait 600\nsv_maxclients\nwait 2\nquit\n")
     _, text = run_client([ETDIR / "etl.exe", *engine_args(h), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960", "+set", "r_customheight", "540",
-                          "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "net_port", "2798" + PORTS[NAME], "+devmap", MAPNAME, "+exec", "wfcal.cfg"], h, f"play_cal_{NAME}.log", timeout=90)
+                          "+set", "s_initsound", "0", "+set", "com_maxfps", "60", "+set", "net_port", str(27980 + int(PORTS[NAME])), "+devmap", MAPNAME, "+exec", "wfcal.cfg"], h, f"play_cal_{NAME}.log", timeout=90)
     a, b = [int(t) for t in re.findall(r'^\s*(\d+) "sv_maxclients" is', text, re.M)][-2:]
     return 600000 / (b - a)
 
@@ -146,6 +146,33 @@ elif run == "inside":
     go((-1165, 1470, 154), 90, 40); cmd("+activate"); sleep(0.5); cmd("-activate"); sleep(1); shot("phone")
     cmd("team r 2 3"); sleep(8); cmd("god")
     dynamite((round(x0 + 100), round(y0 - 80), 66), 180); go((round(x0), -700, 66), 90); sleep(34); shot("truck")
+elif run == "post":
+    # the command post: started and left alone until it falls apart, built, blown up by the Axis, built again
+    expect = ["Command Post constructed", "Command Post has been destroyed", "Command Post constructed"]
+    at, look = lb(150, 660, 0), lb(200, 640, 0)
+    state = lambda n: (go(look, 180, 8), shot(n))
+    join("b"); state("0_crate")
+    build(at, 180, 1.2, 14); state("1_started"); sleep(38); state("2_decayed")
+    build(at, 180, 9, 14); state("3_built")
+    join("r"); dynamite(at, 180); go(lb(700, 1050, 0), 0); sleep(33); state("4_destroyed")
+    join("b"); build(at, 180, 9, 14); state("5_rebuilt")
+elif run == "climb":
+    # up the ladder beside the rain pipe, first while its cover is locked, then with the mantrap open, and down again; then the ladder of the fire escape
+    expect = ["Mantrap is open"]
+    foot, up = lb(1328, 2048 + 40, 0), -60
+
+    def climb(name, p, yaw, secs):
+        go(p, yaw, up); shot(f"{name}_0"); cmd("viewpos", "+forward")
+        for i in range(1, secs + 1):
+            sleep(1); cmd("viewpos"); shot(f"{name}_{i}")
+        cmd("-forward")
+    join("b")
+    climb("closed", foot, 270, 3)
+    build((*lb(1100, 1052, 0),), 180, 16)
+    sleep(2)
+    climb("open", foot, 270, 10)
+    go((foot[0], foot[1] - 80, Z[3] + 110), 90, 60); shot("down_0"); cmd("+forward"); sleep(1.2); cmd("viewpos"); shot("down_1"); sleep(2); cmd("viewpos"); shot("down_2"); cmd("-forward")
+    climb("fire", lb(-50, 968, 1), 0, 6)
 elif run == "walk":
     # a real player walks through both blown grates, also off the middle, and a spectator flies up to the lid
     import sewer
@@ -255,7 +282,7 @@ cfg.parent.mkdir(parents=True, exist_ok=True)
 cfg.write_text(lower_cfg("\n".join(out) + "\n"))
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
-                      "+set", "net_port", "2797" + PORTS[run], "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
+                      "+set", "net_port", str(27960 + int(PORTS[run])), "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
                       "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=570)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
@@ -266,6 +293,12 @@ for e in globals().get("forbid", []):
     if e in log:
         ok = False
         print("  WRONG  ", e)
+if run == "climb":
+    at = [int(q) for q in re.findall(r"\(-?\d+ -?\d+ (-?\d+)\) :", log)]
+    for n, q, good in (("closed ladder", at[:4], lambda z: z < 230), ("open ladder", at[4:15], lambda z: z > Z[3] + 90), ("ladder of the fire escape", at[17:], lambda z: z > Z[3] + 50)):
+        good = bool(q) and good(max(q))
+        ok &= good
+        print("  ok     " if good else "  WRONG  ", n, "highest", max(q, default=None))
 if "walks" in globals():
     at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) (-?\d+)\) :", log)]
     if len(at) != len(walks) + 1:

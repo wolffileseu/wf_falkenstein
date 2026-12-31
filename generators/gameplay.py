@@ -7,7 +7,7 @@ import sound_doors
 import md3
 import washroom
 import building
-from building import AXIS_ROOM, GATE_A, GATE_B, GATE_C, HOF2, OBJ2, SPAWN_P2, VAULT, ladder  # noqa: F401
+from building import AXIS_ROOM, GATE_A, GATE_B, GATE_C, HOF2, OBJ2, PIPE_X, SPAWN_P2, VAULT, ladder  # noqa: F401
 from compound import TOWER_Z
 from geom import offset, wall
 from mapfmt import hull, CAULK, Tex, box, tex_size
@@ -261,8 +261,14 @@ def key_card(m):
 
 
 def rain_pipe(m):
-    """Clip around the climbable rain pipe on the north face, removed with the mantrap."""
-    m.ent("func_static", [lb(L.BW - 80, L.BL, 48, L.BW - 8, L.BL + 36, 240, CLIP)], targetname="pipe_block", scriptname="pipe_block")
+    """Locked sheet metal cover on the ladder beside the rain pipe, gone with the mantrap."""
+    from mats import HAZARD, METAL, METAL_L
+    x, y = PIPE_X, L.BL
+    o = [lb(x - 24, y, 6, x + 24, y + 14, 232, METAL_L)]
+    o += [lb(x - 24, y + 14, z, x + 24, y + 15, z + 10, HAZARD) for z in (76, 160)]
+    o += [lb(x - 26, y, z, x - 24, y + 12, z + 8, METAL) for z in (30, 114, 198)]                       # hinges
+    o += [lb(x + 14, y + 14, 112, x + 21, y + 18, 122, METAL), lb(x + 15, y + 15, 122, x + 20, y + 17, 127, METAL_L)]      # padlock
+    m.ent("func_static", o, targetname="pipe_block", scriptname="pipe_block")
 
 
 def windows(m):
@@ -423,7 +429,7 @@ def command_post(m):
     x, y = CP
     r = "models/mapobjects/radios_sd/compost"
     for name, mdl in (("cp_neutral", "neutralclosed"), ("cp_allied_model", "alliedopened")):
-        m.ent("misc_gamemodel", origin=at(x, y, z), angle=90, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"{r}{mdl}.skin")
+        m.ent("misc_gamemodel", origin=at(x, y, z), angle=90, modelscale=1.5, targetname=name, scriptname=name, model=f"{r}{mdl}.md3", skin=f"models/mapobjects/wf_falkenstein/{name}.skin")
     b = lambda: [lb(32, y - 44, z, x + 24, y + 44, z + 72, "common/clipweap_metal")]
     m.ent("func_static", b(), targetname="cp_clip", scriptname="cp_clip")
     m.ent("func_constructible", b(), targetname="cp_built", scriptname="cp_allied", spawnflags=8)

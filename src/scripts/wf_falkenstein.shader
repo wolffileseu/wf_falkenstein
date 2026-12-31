@@ -98,34 +98,6 @@ textures/wf_falkenstein/int_concrete
 	}
 }
 
-textures/wf_falkenstein/floor_tile
-{
-	qer_editorimage textures/wf_falkenstein/floor_tile.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/floor_tile_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/floor_lino
-{
-	qer_editorimage textures/wf_falkenstein/floor_lino.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/floor_lino_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
 textures/wf_falkenstein/floor_concrete
 {
 	qer_editorimage textures/wf_falkenstein/floor_concrete.tga
@@ -135,20 +107,6 @@ textures/wf_falkenstein/floor_concrete
 	}
 	{
 		map textures/wf_falkenstein/floor_concrete_p.tga
-		blendFunc GL_DST_COLOR GL_ZERO
-		rgbGen identity
-	}
-}
-
-textures/wf_falkenstein/ceil_panel
-{
-	qer_editorimage textures/wf_falkenstein/ceil_panel.tga
-	{
-		map $lightmap
-		rgbGen identity
-	}
-	{
-		map textures/wf_falkenstein/ceil_panel_p.tga
 		blendFunc GL_DST_COLOR GL_ZERO
 		rgbGen identity
 	}
@@ -224,9 +182,55 @@ textures/wf_falkenstein/asphalt
 	}
 }
 
+textures/wf_falkenstein/ceil_panel
+{
+	qer_editorimage textures/wf_falkenstein/ceil_panel.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/ceil_panel_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floor_tile
+{
+	qer_editorimage textures/wf_falkenstein/floor_tile.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floor_tile_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/floor_lino
+{
+	qer_editorimage textures/wf_falkenstein/floor_lino.tga
+	q3map_tessSize 256
+	{
+		map $lightmap
+		rgbGen identity
+	}
+	{
+		map textures/wf_falkenstein/floor_lino_p.tga
+		blendFunc GL_DST_COLOR GL_ZERO
+		rgbGen identity
+	}
+}
+
 textures/wf_falkenstein/floor_carpet
 {
 	qer_editorimage textures/wf_falkenstein/floor_carpet.tga
+	q3map_tessSize 256
 	surfaceparm carpetsteps
 	{
 		map $lightmap
@@ -2686,6 +2690,57 @@ models/mapobjects/wf_falkenstein/vending_drop
 	{
 		map models/mapobjects/wf_falkenstein/vending_drop.tga
 		rgbGen lightingDiffuse
+	}
+}
+
+models/mapobjects/wf_falkenstein/cp_crate
+{
+	qer_editorimage models/mapobjects/radios_sd/crate.tga
+	surfaceparm nomarks
+	{
+		map models/mapobjects/radios_sd/crate.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/radios_sd/crate.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 1 1 1 )
+	}
+	{
+		map models/mapobjects/radios_sd/crate.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.7 0.7 0.7 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/cp_sign
+{
+	qer_editorimage models/mapobjects/radios_sd/neutral_sign.tga
+	surfaceparm nomarks
+	surfaceparm trans
+	{
+		map models/mapobjects/radios_sd/neutral_sign.tga
+		alphaFunc GE128
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/radios_sd/neutral_sign.tga
+		blendFunc GL_ONE GL_ONE
+		depthFunc equal
+		rgbGen const ( 0.6 0.6 0.6 )
+	}
+}
+
+models/mapobjects/wf_falkenstein/overhead_wire
+{
+	qer_editorimage textures/wf_falkenstein/black.tga
+	q3map_bounceScale 0
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map textures/wf_falkenstein/metal_dark_p.tga
+		rgbGen const ( 0.12 0.13 0.15 )
 	}
 }
 

@@ -421,7 +421,7 @@ def md3_bounds(path, cache={}):
 
 
 def overlap(ents):
-    skip = ("tester_a.", "tester_b.", "tester_c.", "tester_tower", "yard_wire", "transformer_lines", "lamp_glow", "water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack", "way_", "cctv_")
+    skip = ("overhead_", "tester_a.", "tester_b.", "tester_c.", "tester_tower", "yard_wire", "transformer_lines", "lamp_glow", "water_", "author_", "skeleton_", "soap_dispenser", "rack_slim", "cable_run", "tree_", "bush", "grass", "rock_", "log.", "chair", "logo_", "dish_", "nato_", "fence_", "pallet.", "old_rack", "way_", "cctv_")
     items = []
     for keys, _ in ents:
         cn, mdl = keys["classname"], keys.get("model", keys.get("model2", ""))

@@ -2847,6 +2847,8 @@ cp_allied
 		sethqstatus 1 1
 		enablespeaker cp_allied_sound
 		wm_announce "Allied Command Post constructed. Charge speed increased!"
+		wm_teamvoiceannounce 0 "axis_hq_compost_constructed_allies"
+		wm_teamvoiceannounce 1 "allies_hq_compost_constructed"
 		wm_objective_status 7 1 1
 		wm_objective_status 7 0 2
 	}
@@ -2871,6 +2873,7 @@ cp_allied
 		sethqstatus 1 0
 		disablespeaker cp_allied_sound
 		wm_announce "The Allied Command Post has been destroyed!"
+		wm_teamvoiceannounce 1 "allies_hq_compost_damaged"
 		wm_objective_status 7 1 0
 		wm_objective_status 7 0 0
 	}

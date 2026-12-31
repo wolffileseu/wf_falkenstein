@@ -43,7 +43,7 @@ It is based on the hand sketches and terrain data of the author (`referenzen/`).
    - the **main gate** with dynamite
    - the **turnstile** at the rear with a satchel charge or dynamite, so a Covert Ops can get in alone
    - the **sewer** at the brook: one grate at its entrance and one at its end, both need dynamite. Axis engineers can board up the inner hole again. This way does not open the yard, but it leads straight to the Power Distribution.
-2. **Mantrap.** An engineer bypasses the card reader on the ground floor. That also opens the service tunnel and the rain pipe to the roof.
+2. **Mantrap.** An engineer bypasses the card reader on the ground floor. That also opens the service tunnel and the ladder beside the rain pipe to the roof.
 3. **Control Room** on +1: whoever holds the flag has a forward spawn. The Axis can take it back until the tapes have been stolen for the first time.
 4. **Tape Vault** with two locks, in any order:
    - carry the **Key Card** from the office on +1 to the reader at the vault door

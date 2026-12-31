@@ -217,10 +217,12 @@ for team, t, n, own in ((AL, "allied", 7, "Allied"),):
         "spawn": ["wait 400", "constructible_class 2", *charge(team, 1), f"sethqstatus {team} 0", f"setstate cp_{t}_model invisible"],
         "buildstart final": [f"setstate cp_{t}_model underconstruction", "setstate cp_clip invisible", "setstate cp_neutral invisible"],
         "built final": [f"setstate cp_{t}_model default", "setstate cp_clip invisible", "setstate cp_neutral invisible", *charge(team, 0.75),
-                        f"sethqstatus {team} 1", f"enablespeaker cp_{t}_sound", say(f"{own} Command Post constructed. Charge speed increased!"), *good(1)],
+                        f"sethqstatus {team} 1", f"enablespeaker cp_{t}_sound", say(f"{own} Command Post constructed. Charge speed increased!"),
+                        'wm_teamvoiceannounce 0 "axis_hq_compost_constructed_allies"', 'wm_teamvoiceannounce 1 "allies_hq_compost_constructed"', *good(1)],
         "decayed final": [f"setstate cp_{t}_model invisible", "setstate cp_clip default", "setstate cp_neutral default"],
         "death": [f"setstate cp_{t}_model invisible", "setstate cp_clip default", "setstate cp_neutral default", *charge(team, 1),
-                  f"sethqstatus {team} 0", f"disablespeaker cp_{t}_sound", say(f"The {own} Command Post has been destroyed!"), *good(0)],
+                  f"sethqstatus {team} 0", f"disablespeaker cp_{t}_sound", say(f"The {own} Command Post has been destroyed!"),
+                  'wm_teamvoiceannounce 1 "allies_hq_compost_damaged"', *good(0)],
     }
 
 # --- second finale: truck ---

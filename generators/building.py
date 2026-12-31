@@ -64,8 +64,8 @@ def shell():
         out.append(box(u, H, Z[0] - 16, u + 8, H + 2, Z[3] - 16, trim, True))
     for z in (Z[1] - 20, Z[2] - 20):
         out += [box(-3, 60, z, 0, 920, z + 8, trim, True), box(-3, 1132, z, 0, H - 60, z + 8, trim, True), box(60, H, z, W - 70, H + 3, z + 8, trim, True)]
-    # the pipe by the turnstile can be climbed; "pipe_block" (gameplay.py) keeps it closed until the mantrap is open
-    out.append(box(W - 58, H, 0, W - 30, H + 12, hi + 8, "common/ladder", True))
+    # ladder to the roof beside the rain pipe; the locked cover "pipe_block" (gameplay.py) keeps it closed until the mantrap is open
+    out += ladder("y", H, PIPE_X, 0, hi + 8, face=1)
     return out
 
 
@@ -220,7 +220,7 @@ def entrance():
     # canopy
     o.append(box(W, 888, z + 152, W + 144, 1208, z + 168, {"t": ROOF, "b": METAL_L, "*": METAL}, True))
     for y in (904, 1176):
-        o.append(box(W + 120, y, 24, W + 136, y + 16, z + 152, METAL, True))
+        o.append(box(W + 120, y + 1, 24, W + 136, y + 15, z + 152, METAL, True))
     return o
 
 
@@ -250,6 +250,9 @@ def level_p1():
     return o
 
 
+PIPE_X = L.BW - 80                            # middle of the ladder beside the rain pipe
+
+
 def fire_escape():
     """Exterior platform on the west face with a ladder to the roof."""
     z = Z[1]
@@ -263,18 +266,20 @@ def fire_escape():
 
 
 def ladder(axis, at, c, z0, z1, face):
-    """Ladder flat against a wall. 'at' is the wall-side plane, face the free side."""
+    """Ladder with two flat rails, thick rungs and brackets to the wall. 'at' is the wall-side plane, face the free side."""
     o = []
-    for du in (-20, 16):
-        if axis == "x":
-            o.append(box(at + 4, c + du, z0, at + 8, c + du + 4, z1, METAL, True))
-        else:
-            o.append(box(c + du, at + 4, z0, c + du + 4, at + 8, z1, METAL, True))
+    # depth of the parts, seen from the wall: brackets, rails, rungs
+    side = lambda a, b: (at + a, at + b) if face > 0 else (at + 12 - b, at + 12 - a)
+
+    def part(d, u0, u1, za, zb, tex):
+        a, b = side(*d)
+        o.append(box(a, u0, za, b, u1, zb, tex, True) if axis == "x" else box(u0, a, za, u1, b, zb, tex, True))
+    for u in (c - 20, c + 16):
+        part((4, 10), u, u + 4, z0, z1, METAL_L)
+        for z in [*range(z0 + 24, z1 - 24, 96), z1 - 20]:
+            part((0, 4), u - 1, u + 5, z, z + 6, METAL)
     for z in range(z0 + 8, z1, 16):
-        if axis == "x":
-            o.append(box(at + 4, c - 16, z, at + 7, c + 16, z + 3, METAL, True))
-        else:
-            o.append(box(c - 16, at + 4, z, c + 16, at + 7, z + 3, METAL, True))
+        part((5, 9), c - 16, c + 16, z, z + 4, YELLOW)
     if axis == "x":
         o.append(box(at, c - 20, z0, at + 12, c + 20, z1, "common/ladder", True))
     else:

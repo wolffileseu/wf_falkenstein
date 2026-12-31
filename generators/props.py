@@ -70,7 +70,7 @@ def hall_of_fame(m):
     rack_row(m, 580, b + 24, z, 90, ROW)
     rack_row(m, 580, d - 24, z, 270, ROW)
     # carpet, framed levelshots of community maps beside the plaques, the original maps beside the door
-    m.add(lb(a + 40, y0 := 990, z, c - 90, y0 + 128, z + 1, {"t": CARPET, "*": METAL_L}, True), lb(c - 110, 800, z, c - 70, 1300, z + 1, {"t": CARPET, "*": METAL_L}, True))
+    m.add(lb(a + 40, y0 := 990, z, c - 110, y0 + 128, z + 1, {"t": CARPET, "*": METAL_L}, True), lb(c - 110, 800, z, c - 70, 1300, z + 1, {"t": CARPET, "*": METAL_L}, True))
     for y in (760, 955, 1145, 1340):
         poster(m, c - 24, y, z + EYE - 36, 180)
     for name, y in zip(ORIGINALS, (740, 840, 940, 1168, 1268, 1368)):      # read from left to right, facing the door

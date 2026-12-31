@@ -251,7 +251,7 @@ def culvert(m, x, y, face, opening):
         c, e = sorted((y0 - face * d, y0 - face * (d + 8)))
         o.append(box(x - 26, c, wt + opening - 4, x + 26, e, wt + opening, CONC, True))
     c, e = sorted((y1, y1 + face * 8))
-    o.append(box(x - w, c, wt - 4, x + w, e, wt + opening, P + "black", True))
+    o.append(box(x - w, c, wt - 4, x + w, e, wt + opening, {side: P + "black" for side in ("n", "s")} | {"*": CAULK}, True))
     ly, lz = y0 - face * 160, wt + opening
     o.append(box(x - 5, ly - 12, lz - 4, x + 5, ly + 12, lz, {"b": T("light_warm", 0.25), "*": METAL}, True))
     m.add(o)
@@ -286,10 +286,12 @@ def text(m, name, r, side):
 def build(m, terrain):
     ys = [Y0 - 36, *range(Y0 + 64, Y1, 128), Y1 + 36]                                     # goes on in culvert()
     nw = "common/nodrawwater"
+    east = lambda y: MOUTH_X if y == 64 else round(float(middle(y))) + WET              # at the outfall it ends where the gutter begins
+    assert 64 in ys
     for a, b in zip(ys, ys[1:]):
         xa, xb = round(float(middle(a))), round(float(middle(b)))
         za, zb = round(float(bed(a))) + DEEP, round(float(bed(b))) + DEEP
-        pts = [(x, y, z) for x, y, z in ((xa - WET, a, za), (xa + WET, a, za), (xb - WET, b, zb), (xb + WET, b, zb))]
+        pts = [(x, y, z) for x, y, z in ((xa - WET, a, za), (east(a), a, za), (xb - WET, b, zb), (east(b), b, zb))]
         m.add(hull(pts + [(x, y, -200) for x, y, _ in pts], lambda n: WATER if n[2] > 0 else nw, True))
     outfall(m)
     tunnel(m)

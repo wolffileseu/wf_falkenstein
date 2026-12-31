@@ -21,7 +21,7 @@ ROOMS = {
         (32, 476, 505, 859, 240, "light_white", 210, "x"), (32, 264, 505, 460, 240, "light_white", 190, "x"),
         (32, 875, 330, 1130, 300, "light_white", 200, "y"),
         (60, 1144, 336, 1230, 300, "light_white", 180, "x")],          # head of the stairs to -1
-    1: [(480, 1262, 1376, 2016, 250, "light_cold", 125, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
+    1: [(480, 1262, 1376, 2016, 215, "light_cold", 165, "x"), (1024, 875, 1376, 1230, 180, "light_white", 230, "y"),
         (32, 284, 464, 1120, 215, "light_white", 150, "y"), (288, 1120, 464, 1764, 200, "light_white", 145, "y"), (480, 875, 720, 1230, 180, "light_white", 200, "x"),
         (880, 480, 1376, 859, 240, "light_warm", 220, "x"), (880, 32, 1376, 464, 240, "light_warm", 190, "x"),
         (480, 400, 864, 859, 240, "light_white", 210, "x"), (480, 32, 864, 384, 240, "light_white", 200, "x")],
@@ -81,7 +81,11 @@ def row(lo, hi, step, off):
     return [a + s * i for i in range(n)]
 
 
+WIDE, STRONG = 1.5, 1.2                      # fewer lamps than a full field, each a little stronger: pools of light instead of one flat brightness
+
+
 def panels(m, x0, y0, x1, y1, step, col, power, along, zc):
+    step, power = step * WIDE, round(power * STRONG)
     for x in row(x0, x1, step, 32):
         for y in row(y0, y1, step, 0):
             lamp(m, L.BX + x, L.BY + y, zc, col, power, along, DROP)
@@ -90,12 +94,14 @@ def panels(m, x0, y0, x1, y1, step, col, power, along, zc):
 def upper_floor(m):
     """+2 is one open floor around the Hall of Fame: one field of lamps for all of it, symmetric, all in the same direction."""
     zc = L.Z[2] + L.CLEAR
-    for x in (160, 416, 608, 800, 992, 1248):
-        for y in (192, 448, 640, 832, 1024, 1216, 1408, 1600, 1856):
+    for i, x in enumerate((160, 416, 608, 800, 992, 1248)):
+        for j, y in enumerate((192, 448, 640, 832, 1024, 1216, 1408, 1600, 1856)):
+            if (i + j) % 2:                                                            # every second one, like a chessboard
+                continue
             band = y < 618 or y > 1481
             if not band and 480 < x < 1100 or x == 160 and y in (192, 1024, 1216, 1856):       # Hall of Fame, wall of the testers' office, stairs
                 continue
-            lamp(m, L.BX + x, L.BY + y, zc, "light_white", 140 if band else 118, "x", DROP)
+            lamp(m, L.BX + x, L.BY + y, zc, "light_white", 185 if band else 160, "x", DROP)
     for y in (960, 1152):                                                             # testers' office
         lamp(m, L.BX + 160, L.BY + y, zc, "light_warm", 105, "x", DROP)
     for x in (608, 800, 992):
@@ -150,7 +156,7 @@ def build(m, terrain):
             for lvl in (0, 1):
                 m.ent("light", origin=(L.BX + 300, L.BY + (L.BL - lane if y > 400 else lane), L.Z[lvl] + 150), light=95, spawnflags=3, _color=RGB["light_white"])
     lamp(m, L.BX + 72, L.BY + 1084, L.Z[0] - 16, "light_white", 130, "y")             # lower landing of the stairs to -1
-    for x, y, z, p in ((-1160, -740, 70, 90), (L.BX + 120, L.BY + 660, L.Z[0] + 100, 95)):     # corner of the generator house, command post
+    for x, y, z, p in ((-1160, -740, 70, 90), (L.BX + 130, L.BY + 660, L.Z[0] + 84, 170)):     # corner of the generator house, command post
         m.ent("light", origin=(x, y, z), light=p, spawnflags=3, _color=RGB["light_white"])
     # shaft from -1 to -2: it is open up to the ceiling of -1
     lamp(m, L.BX + 1320, L.BY + 208, L.Z[-1] + L.CLEAR, "light_white", 260, "y")

@@ -65,7 +65,7 @@ def bounds(b):
 class Nav:
     def __init__(self, ents, closed=(), gone=()):
         lo = [[] for _ in range(NX * NY)]
-        self.ladders = []
+        self.ladders, self.covers = [], []
         self.ents = ents
         for keys, brushes in ents:
             name = keys.get("targetname", "") or keys.get("scriptname", "")
@@ -79,6 +79,7 @@ class Nav:
                 tex = b[0][2]
                 if name in closed and name:                     # a closed gate stops players whatever it is made of
                     self.add(lo, b)
+                    self.covers.append(bounds(b))
                     continue
                 if any(k in tex for k in NONSOLID) or all("common/clipmissile" in f[2] for f in b):
                     if "ladder" in tex:
@@ -164,6 +165,8 @@ class Nav:
                     touch = abs(XS[i] - cx) <= rx and abs(YS[j] - cy) <= ry
                     # at the top a jump over the edge is enough
                     near += [(k, z) for k, z, _ in self.cells[i * NY + j] if z0 - 20 <= z <= z1 + 40 and (touch or z > z1 - 60)]
+            shut = [c for c in self.covers if c is not None and c[0][0] < cx < c[1][0] and c[0][1] < cy < c[1][1]]      # locked cover around it
+            near = [(k, z) for k, z in near if not any(c[0][2] - 72 < z < c[1][2] for c in shut)]
             for k, z in near:
                 for q, zq in near:
                     if abs(z - zq) > 60:
@@ -215,7 +218,7 @@ LINKS = {
     "corner NW EG to +1": (b(300, 1960, 0), b(300, 1860, 1), 700), "corner NW +1 to +2": (b(300, 1960, 1), b(300, 1860, 2), 700),
     "corner SW EG to +1": (b(300, 80, 0), b(300, 180, 1), 700), "corner SW +1 to +2": (b(300, 80, 1), b(300, 180, 2), 700),
     "roof ladder": (b(800, 1960, 2), b(800, 1900, 3), 700), "fire ladder": ((L.BX - 60, L.BY + 1030, L.Z[1]), b(60, 960, 3), 1200),
-    "rain pipe": ((L.BX + L.BW - 44, L.BY + L.BL + 60, 0), b(L.BW - 80, L.BL - 60, 3), 1700),
+    "rain pipe": ((L.BX + L.BW - 80, L.BY + L.BL + 60, 0), b(L.BW - 80, L.BL - 60, 3), 1700),
     "tower ladder": ((L.TOWER[0] - 140, L.TOWER[1], 0), (L.TOWER[0], L.TOWER[1] + 40, 288), 900),
     "tunnel": ((-620, -860, 0), b(128, 100, -2), 1600), "entrance steps": ((420, 632, 0), b(1340, 1048, 0), 500),
 }

@@ -12,12 +12,13 @@ import lod
 from mapfmt import ROOT
 
 REL = "models/mapobjects/wf_falkenstein/"
-LIMIT = 900                             # MAX_STATIC_GAMEMODELS is 1024
-LODS = 0.4, 0.25                        # share of the triangles in the middle distance and far away
-WIRE = 0.4, 0.14                        # barbed wire: by far the most pieces, never close
-MIN_COUNT, MIN_VERTS = 4, 300           # below that the baked copy is cheaper than its place in the limit
+LIMIT = 960                             # MAX_STATIC_GAMEMODELS is 1024, the map places 57 more itself
+SHARES = 0.14, 0.25, 0.4, 0.55, 0.7, 0.85   # triangles left in the simpler copies: the smallest share that still looks the same
+TAKEN = 6, 10                           # the engine takes the copies from this many radii on: for small parts that is very close
+PIXELS, WIRE = 3, 8                     # allowed error on a screen 1600 wide; barbed wire is thin and never close
+MIN_SAVED = 180                         # vertices a place in the limit has to save
 # large things in the open keep their baked copy: they would vanish with their middle behind a hill
-KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk|way_|cctv_")
+KEEP = re.compile(r"tree_|bush|rock_|siren|sandbags|roof_ac|tree_stand|plant|desk|way_|cctv_|logo_letters|old_rack|forklift|van\b|container|generator|floodlight|dumpster|pipe_stack")
 
 
 def info(path):
@@ -54,8 +55,13 @@ def centred(path, mid):
         struct.pack_into("<10f", d, of + 56 * f, *(b[i] - mid[i % 3] for i in range(6)), 0, 0, 0, r)
     out = path.replace(".md3", "_inst.md3")
     (ROOT / "src" / out).write_bytes(d)
-    for i, share in enumerate(WIRE if "nato_coil" in path else LODS, 1) if "cable_tray" not in path else ():      # a grid turns into a plate
-        (ROOT / "src" / out.replace(".md3", f"_{i}.md3")).write_bytes(lod.simpler(d, share))
+    steps = []
+    for far in TAKEN if "cable_tray" not in path else ():                      # a grid turns into a plate
+        limit = (WIRE if "nato_coil" in path else PIXELS) * far * r / 800
+        steps.append(next((s for s in (lod.simpler(d, q) for q in SHARES) if lod.off(d, s) <= limit), bytes(d)))
+    if any(s != d for s in steps):
+        for i, s in enumerate(steps, 1):
+            (ROOT / "src" / out.replace(".md3", f"_{i}.md3")).write_bytes(s)
     return out
 
 
@@ -66,8 +72,9 @@ def build(m):
     for old in (ROOT / "src" / REL).glob("*_inst*.md3"):
         old.unlink()
     chosen, total = {}, 0
-    for p in sorted(count, key=lambda q: -data[q][0]):
-        if count[p] >= MIN_COUNT and data[p][0] >= MIN_VERTS and not KEEP.search(p) and total + count[p] <= LIMIT:
+    saved = {p: data[p][0] * (n - 1) / n for p, n in count.items()}                    # by every place it takes
+    for p in sorted(count, key=lambda q: -saved[q]):
+        if saved[p] >= MIN_SAVED and not KEEP.search(p) and total + count[p] <= LIMIT:
             chosen[p] = centred(p, data[p][1])
             total += count[p]
     for e in ents:

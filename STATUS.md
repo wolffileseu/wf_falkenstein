@@ -319,7 +319,12 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Leuchtschilder:** „STROMVERTEILUNG“ (-1) und „USV-ANLAGE“ (-2, beide Seiten) hingen 5 und 3 Units unter der Türkante, jetzt ganz an der Wand. Neue Prüfung `signs` in `geocheck.py`. Beides hat der Map-Prüfer von ET Knowledge gefunden.
 - **Tests rc1:** acht Spieltests, Paket, Easter Eggs, Automaten, Monitor, Katze, Statustafel im Spiel und Laden in 2.60b bestanden. Der Dedicated Server von ET: Legacy 2.86.2 stürzt manchmal vor dem Laden oder beim Beenden ab (Code 11), mit 1.0.10 genauso. Botrunden nicht gelaufen.
 - Als **1.0.11-rc1** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
-- **Bildrate:** papywolf91 meldet weiter 40 bis 80 fps (31.12.2026), wird untersucht.
+- **Bildrate:** papywolf91 meldet weiter 40 bis 80 fps (31.12.2026). Neuer letzter Bauschritt `farcull.py` mit `occlude.py`: Modelle hinter Wänden und zu klein im Nebel werden nicht mehr gezeichnet. rc1 gegen rc2 auf dem Baurechner: im Schnitt +17 %, Südost-Spawn +42 %. Der Schritt läuft als eigener Prozess, weil seine Helfer sonst den ganzen Bau neu starten.
+- **Speicher:** mehr gleiche Modelle als `misc_gamemodel` (höchstens 960). Die Map lädt mit `com_hunkMegs 110`, kleinere Werte sind nicht geprüft; rc1 brauchte 114.
+- **Command Post:** hellere Kiste und Schild, Sprecheransagen wie in den Originalmaps, Lebenslauf mit `playtest.py post` geprüft. Rest eines alten Ziels der Alliierten aus dem Bot-Script entfernt.
+- **Rückmeldungen der Tester:** Leiter +2, echte Leiter am Regenrohr (mit Blech versperrt, bis die Schleuse offen ist), Bachmündung, Teppiche, Leuchten im Deckenraster, weniger und schwächer, Lüftungskanal, Rohre und Kisten auf +2, neun Freileitungen. Neue Prüfung `coplanar.py`.
+- **Offen nach rc2:** Dennis muss die Deckenkeile bestätigen. Einschusslöcher auf eingebackenen Modellen erscheinen vermutlich nicht mehr, ungeprüft. Abnutzung und Schmutz auf Wänden und Böden sind nicht umgesetzt. Botrunden und viele Spieler nicht geprüft.
+- Als **1.0.11-rc2** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

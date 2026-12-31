@@ -23,9 +23,9 @@ shots = H / "legacy" / "screenshots"
 for f in shots.glob("fps_*") if shots.exists() else ():
     f.unlink()
 lines = ["wait 100", "team s", "wait 50", "cg_draw2D 0", "cg_fov 90"]
-for c in cams:
+for k, c in enumerate(cams):
     x, y, z, p, yaw = c["view"]
-    lines += [f"setviewpos {x} {y} {z} {p} {yaw} 0 1", "wait 5"] * 3
+    lines += [f"setviewpos {x} {y} {z} {p} {yaw} 0 1", "wait 5"] * 3 + (["wait 1500"] if k == 0 else [])     # the first seconds after the start are slow
     for i, cmd in enumerate(PARTS.values()):
         lines += [OFF, cmd or "wait 1", "wait 20", f"screenshotJPEG fps_{c['name']}_{i}a", f"wait {a.frames}", f"screenshotJPEG fps_{c['name']}_{i}b", "wait 2"]
 cfg = H / "legacy" / "wffps.cfg"

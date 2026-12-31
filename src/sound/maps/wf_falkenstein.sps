@@ -957,7 +957,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -480.00 634.00 431.00
+		origin -480.00 634.00 441.50
 		looped "on"
 		broadcast "no"
 		volume 45
@@ -1020,7 +1020,7 @@ speakerScript
 
 	speakerDef {
 		noise "sound/wf_falkenstein/ambience/computer_server_room_loop.wav"
-		origin -1678.00 -112.00 -221.00
+		origin -1678.00 -112.00 -210.50
 		looped "on"
 		broadcast "no"
 		volume 45

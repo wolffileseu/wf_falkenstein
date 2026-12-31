@@ -116,6 +116,40 @@ def _simplify(tri, xyz, uv, want):
     return list(tris.values())
 
 
+def deviation(p, tri):
+    """Largest distance of the points from the triangles (n x 3 x 3)."""
+    a, ab, ac = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
+    d00, d01, d11 = (ab * ab).sum(1), (ab * ac).sum(1), (ac * ac).sum(1)
+    det = np.maximum(d00 * d11 - d01 * d01, 1e-9)
+    ap = p[:, None] - a[None]
+    d20, d21 = (ap * ab).sum(2), (ap * ac).sum(2)
+    v, w = (d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det
+    best = np.where((v >= 0) & (w >= 0) & (v + w <= 1), np.linalg.norm(ap - v[..., None] * ab - w[..., None] * ac, axis=2), 1e9)
+    for o, e in ((a, ab), (a, ac), (tri[:, 1], tri[:, 2] - tri[:, 1])):
+        q = p[:, None] - o[None]
+        t = np.clip((q * e).sum(2) / np.maximum((e * e).sum(1), 1e-9), 0, 1)
+        best = np.minimum(best, np.linalg.norm(q - t[..., None] * e, axis=2))
+    return float(best.min(1).max())
+
+
+def mesh(data):
+    """(points, triangles) of all surfaces of an md3."""
+    o, pts, tri, n = struct.unpack_from("<i", data, 100)[0], [], [], 0
+    for _ in range(struct.unpack_from("<i", data, 84)[0]):
+        nv, nt, ot = struct.unpack_from("<3i", data, o + 80)
+        ox, end = struct.unpack_from("<2i", data, o + 100)
+        pts.append(np.frombuffer(data, "<i2", nv * 4, o + ox).reshape(-1, 4)[:, :3] / 64)
+        tri.append(np.frombuffer(data, "<i4", nt * 3, o + ot).reshape(-1, 3) + n)
+        n, o = n + nv, o + end
+    return np.vstack(pts), np.vstack(tri)
+
+
+def off(data, less):
+    """How far the simpler model is away from the full one, in units. Also finds parts that are missing altogether."""
+    p, (q, u) = np.unique(mesh(data)[0], axis=0), mesh(less)
+    return max(deviation(p[k:k + 400], q[u]) for k in range(0, len(p), 400))
+
+
 def simpler(data, share):
     """Copy of an md3 (one frame) with about this share of its triangles."""
     d = bytes(data)

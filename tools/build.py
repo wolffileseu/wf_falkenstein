@@ -38,7 +38,7 @@ stages = {
     # no -patchmeta: it lost part of the round sewer vault
     "bsp": ["-bsp", "-meta", "-samplesize", "16"],
     "vis": ["-vis", "-saveprt"] + ([] if a.final or a.fullvis else ["-fast"]),
-    "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]) + (["-dirty", "-dirtscale", "0.8", "-dirtdepth", "72"] if a.dirty else []),
+    "light": ["-light"] + (["-fast", "-filter", "-bounce", "4", "-samples", "3", "-patchshadows"] if a.final else ["-fast", "-bounce", a.bounce]) + (["-dirty", "-dirtscale", "0.55", "-dirtdepth", "40"] if a.dirty else []),
 }
 bsp = GAME / "maps" / f"{a.map}.bsp"
 own = a.map == MAPNAME and set(steps) & set(stages)
@@ -66,4 +66,7 @@ if own:
     if "bsp" in steps:                     # speakers out of the walls of the map just compiled
         subprocess.run([sys.executable, str(ROOT / "generators" / "ambience.py")], check=True, stdout=subprocess.DEVNULL)
         stage_assets()
+if own and "light" in steps:
+    # models only where they can be made out; the last step. A process of its own: its workers load the main script again
+    subprocess.run([sys.executable, str(ROOT / "tools" / "farcull.py"), str(bsp), str(bsp)], check=True)
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")

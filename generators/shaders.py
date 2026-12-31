@@ -26,10 +26,13 @@ def lit(name, *parms, img=None, extra=()):
        *stage(img, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"), *extra)
 
 
-for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "int_white", "int_concrete", "floor_tile", "floor_lino",
-          "floor_concrete", "ceil_panel", "ceil_concrete", "stair_step", "pyramid_tile", "yard_concrete", "asphalt"):
+for n in ("ext_concrete", "ext_siding", "ext_plinth", "ext_trim", "int_wall", "int_white", "int_concrete",
+          "floor_concrete", "ceil_concrete", "stair_step", "pyramid_tile", "yard_concrete", "asphalt"):
     lit(n)
-lit("floor_carpet", "carpetsteps")
+# Large faces in even fields. Without that a whole storey is one ceiling made of slivers 2000 long and 8 wide, and on some graphics
+# cards wedges of it show the wrong part of the picture, changing with the direction of view.
+for n, parms in (("ceil_panel", ()), ("floor_tile", ()), ("floor_lino", ()), ("floor_carpet", ("carpetsteps",))):
+    sh(n, f"qer_editorimage {B}{n}.tga", "q3map_tessSize 256", *[f"surfaceparm {p}" for p in parms], *LM, *stage(n, "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
 sh("int_wall_fine", f"qer_editorimage {B}int_wall.tga", "q3map_lightmapSampleSize 4", *LM, *stage("int_wall", "blendFunc GL_DST_COLOR GL_ZERO", "rgbGen identity"))
 sh("sewer_rim", f"qer_editorimage {B}sewer_ceil.tga", "surfaceparm nolightmap", *stage("sewer_ceil", "rgbGen const ( 0.66 0.60 0.50 )"))
 # housings of the lamps: their own light sits below them, with a lightmap their sides would be black beside the white lens
@@ -155,6 +158,15 @@ def model(name, img=None, glow=None, wave=None, moving=False, ambient=None):
 
 
 model("vending_drop", moving=True)
+# crate of the command post: the picture of the game, but it never sinks into the dark wall colour behind it
+out.append(f"{MODEL}cp_crate\n{{\n\tqer_editorimage models/mapobjects/radios_sd/crate.tga\n\tsurfaceparm nomarks\n\t{{\n\t\tmap models/mapobjects/radios_sd/crate.tga\n\t\trgbGen lightingDiffuse\n\t}}\n"
+           "\t{\n\t\tmap models/mapobjects/radios_sd/crate.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen const ( 1 1 1 )\n\t}\n\t{\n\t\tmap models/mapobjects/radios_sd/crate.tga\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen const ( 0.7 0.7 0.7 )\n\t}\n}")
+# and the warning sign on it
+sign = "models/mapobjects/radios_sd/neutral_sign.tga"
+out.append(f"{MODEL}cp_sign\n{{\n\tqer_editorimage {sign}\n\tsurfaceparm nomarks\n\tsurfaceparm trans\n\t{{\n\t\tmap {sign}\n\t\talphaFunc GE128\n\t\trgbGen lightingDiffuse\n\t}}\n"
+           f"\t{{\n\t\tmap {sign}\n\t\tblendFunc GL_ONE GL_ONE\n\t\tdepthFunc equal\n\t\trgbGen const ( 0.6 0.6 0.6 )\n\t}}\n}}")
+out.append(f"{MODEL}overhead_wire\n{{\n\tqer_editorimage {B}black.tga\n\tq3map_bounceScale 0\n\tsurfaceparm nolightmap\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
+           f"\t{{\n\t\tmap {B}metal_dark_p.tga\n\t\trgbGen const ( 0.12 0.13 0.15 )\n\t}}\n}}")
 for n in ("rack_a", "rack_b"):                      # every LED has its own blinking pattern, see blink.py
     out.append(f"{MODEL}{n}\n{{\n\tqer_editorimage {MODEL}{n}.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}{n}_off.tga\n\t\trgbGen vertex\n\t}}\n\t{{\n"
                f"\t\tanimMap 5 {' '.join(f'{MODEL}{n}_led_{f}.jpg' for f in range(8))}\n\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t}}\n}}")
