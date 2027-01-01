@@ -12,8 +12,8 @@ to save the archive of "Project Wolffiles"; the Axis defend their workplace.
 Install   Copy the pk3 into the folder "etmain". Delete all older versions
           (wf_falkenstein_1.0 and wf_falkenstein_a02 ... a08) first.
 Start     /map wf_falkenstein
-W:ET      The original 2.60b needs more memory for this map. Start the game
-2.60b     with   et.exe +set com_hunkMegs 128
+W:ET      The original 2.60b needs more memory for this map. Once in the
+2.60b     console:  /com_hunkMegs 128   then quit and restart the game.
           Very low frame rate on a new NVIDIA driver? In the console:
           /r_primitives 2
 
@@ -115,8 +115,8 @@ ihren Arbeitsplatz.
 Installation  Die pk3 in den Ordner "etmain" kopieren. Vorher aeltere
               Versionen (wf_falkenstein_1.0 und a02 ... a08) loeschen.
 Start         /map wf_falkenstein
-W:ET 2.60b    Das Original braucht fuer diese Map mehr Speicher. Das Spiel so
-              starten:   et.exe +set com_hunkMegs 128
+W:ET 2.60b    Das Original braucht fuer diese Map mehr Speicher. Einmal in der
+              Konsole:   /com_hunkMegs 128   dann beenden und neu starten.
               Sehr wenig Bilder pro Sekunde mit neuem NVIDIA-Treiber? In der
               Konsole:   /r_primitives 2
 

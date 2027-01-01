@@ -365,9 +365,21 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Zuschauer** blieben an der unsichtbaren Wand über dem Zaun hängen. Sie ist jetzt ein `func_static`: Zuschauer fliegen durch, Spieler nicht (in ET: Legacy an allen vier Seiten geprüft).
 - **Wachturm** (Wunsch des Autors): Boden geschlossen, Leiter außen an der Seite zum Gebäude, Brüstung dort offen. Die frühere Gitterplatte „nur von innen besteigbar“ ist weg. `featuretest.py` klettert im Spiel bis auf die Plattform.
 - **Bildfehler beim Flug durch geschlossene Türen** (gemeldet von Dennis): Ursache waren die Areaportals in neun Türen, mit `cm_noAreas` nachgewiesen. Sie sind entfernt, Hint-Flächen trennen die Räume weiter. Kosten in ET: Legacy an zwölf Stellen gemessen: meist nichts, zweimal 5 bis 7 %, im Technikraum auf -2 1,4 auf 1,9 ms.
-- **Bildrate, letzte Runde:** einfachere Kopien ferner Modelle (`fardetail.py`), eine Nebelnummer für alle Flächen (`onefog.py`), kleinere Sichtzellen (`cells.py`), Dreiecke in besserer Reihenfolge (`strips.py`). Original 2.60b mit GTX 1080 vor dem Tor: 166 auf rund 225 fps mit `r_primitives 2`, 48 auf 63 mit `r_primitives 0`. Verworfen: Stacheldraht ab 1000 Units als gebackene Flächen, kein messbarer Gewinn.
+- **Bildrate, letzte Runde:** einfachere Kopien ferner Modelle (`fardetail.py`), eine Nebelnummer für alle Flächen (`onefog.py`), kleinere Sichtzellen (`cells.py`), Dreiecke in besserer Reihenfolge (`strips.py`). Messwerte in der Tabelle unten. Verworfen: Stacheldraht ab 1000 Units als gebackene Flächen, kein messbarer Gewinn.
 - **Einzeln gemessen (2.60b, GTX 1080, Tor, `r_primitives 2`, Ausgangswert 219 bis 226 fps):** ohne Draht am Boden 236, ganz ohne Draht 247, ohne Bäume am Rand 224, ohne Wachmann 232, ohne Logos 223.
 - **Daraus umgesetzt:** Draht am Boden entfernt, mitsamt seinem Schaden von 8 pro Sekunde. Der Draht auf dem Zaun wird ab dem Zehnfachen seines Radius ein flaches Bild (242 fps). Wachmann von 6991 auf 2200 Dreiecke. Bäume jenseits von 5000 Units, wo kein Spieler hinkommt, sind zwei gekreuzte Bilder mit 4 Dreiecken (`treecards.py`). Sie drehen sich nicht mit, das müsste 2.60b in jedem Bild neu rechnen.
+- **Bildrate der fertigen rc1** (01.01.2027, GTX 1080, 1600 x 900, freier Rechner, Mittel aus Tor, Straße, Südost-Spawn und Hof, zwei Läufe im Wechsel, 200 bis 600 Bilder je Wert, höchstens 3 % Abweichung):
+
+| | 1.0.9 | 1.0.11 | 1.0.12-rc1 | seit 1.0.9 | seit 1.0.11 |
+|---|---|---|---|---|---|
+| 2.60b ohne Befehl (`r_primitives 0`) | 46 | 73 | 151 | +230 % | +106 % |
+| 2.60b mit `r_primitives 2` | 134 | 193 | 300 | +124 % | +56 % |
+| ET: Legacy | 156 | 214 | 335 | +114 % | +56 % |
+| ET: Legacy ohne Grafikkarte (Mesa llvmpipe, 640 x 360, kurze Reihen) | 19 | 25 | 45 | +134 % | +76 % |
+
+- **Was bremst:** ein einzelner CPU-Kern zu 100 %, die Grafikkarte ist zu 19 bis 30 % ausgelastet. Kurze Messreihen zeigen zu wenig, weil jeder Screenshot rund 40 ms kostet. OBS oder WolfTV auf demselben Rechner senken die Werte um bis zu 40 %.
+- **Tests rc1:** 14 Spieltests, Easter Eggs, Monitor, Katze, Automaten, Paket, Texturen und fehlende Bilder bestanden. Der Automatentest scheiterte einmal unter Last und lief allein durch. Zuschauer fliegen mit der fertigen Datei an allen vier Seiten durch den Zaun (ET: Legacy).
+- **Veröffentlicht** als Vorabversion 1.0.12-rc1. Der Map-Prüfer antwortete mit `not_ready`, die Prüfung steht noch aus.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
