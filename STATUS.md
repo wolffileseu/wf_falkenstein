@@ -379,7 +379,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 
 - **Was bremst:** ein einzelner CPU-Kern zu 100 %, die Grafikkarte ist zu 19 bis 30 % ausgelastet. Kurze Messreihen zeigen zu wenig, weil jeder Screenshot rund 40 ms kostet. OBS oder WolfTV auf demselben Rechner senken die Werte um bis zu 40 %.
 - **Tests rc1:** 14 Spieltests, Easter Eggs, Monitor, Katze, Automaten, Paket, Texturen und fehlende Bilder bestanden. Der Automatentest scheiterte einmal unter Last und lief allein durch. Zuschauer fliegen mit der fertigen Datei an allen vier Seiten durch den Zaun (ET: Legacy).
-- **Veröffentlicht** als Vorabversion 1.0.12-rc1. Der Map-Prüfer antwortete mit `not_ready`, die Prüfung steht noch aus.
+- **Veröffentlicht** als Vorabversion 1.0.12-rc1. Der Map-Prüfer von ET Knowledge (`0.1+742f83a7`) meldet keine Fehler, eine Warnung (Speicher in 2.60b) und drei bekannte Hinweise.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
