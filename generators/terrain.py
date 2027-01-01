@@ -315,7 +315,7 @@ class Terrain:
             area = np.linalg.norm(n)
             u = n / area
             area *= 8 if u[2] > 0.7 else 1
-            if u[2] < 0.4:
+            if u[2] < 0.5:
                 steep.append(q)
             for v in q:
                 blur[v] = blur.get(v, 0) + area * (np.maximum(0.4 - u, 0) / 0.4 - 0.02 * u)
@@ -325,26 +325,36 @@ class Terrain:
         # the level road stays asphalt whatever happens around it; beside it a verge of grass, never a third material
         lock = {v for v in blur if lay[v] == ROAD and self.slope[v] < 0.3}
         verge = {v for q in tris if lock & set(q) for v in q} - lock
+        upper = {v for q in steep for v in sorted(q, key=lambda v: self.h[v])[1:]} - lock     # where a wall stands right beside the road, no grass runs up it
+        verge -= upper
         for v in verge:
             if lay[v] != ROAD:
                 lay[v] = GRASS
         for q in steep:                         # grass and asphalt do not run up a wall: its two upper corners are rock, the foot as well away from the road
             for k, v in enumerate(sorted(q, key=lambda v: self.h[v])):
-                if v not in verge | lock and (k or lay[v] in (GRASS, DIRT)):
+                if v in upper or v not in verge | lock and (k or lay[v] in (GRASS, DIRT)):
                     lay[v] = ROCK
                     wall.add(v)
         plan = lay.copy()                       # leaving it costs, most of all new asphalt and a wall that is not rock
-        self.repair(tris, around, lambda v, new: 0 if new == plan[v] else 0.2 + 1.5 * (new == ROAD) + 0.6 * (v in wall), lock)
+        for seed in (6, 7, 11, 12, 5, 8, 9, 10):        # not every way of the search leads out; the order is fixed, so every build gives the same map
+            try:
+                self.repair(tris, around, lambda v, new: 0 if new == plan[v] else 0.2 + 1.5 * (new == ROAD) + 0.6 * (v in wall), lock, {v for v in blur if plan[v] != ROAD and self.tree.query((XS[v[0]], XS[v[1]]))[0] > L.ROAD_HALF + 190}, upper, seed)
+                break
+            except AssertionError as e:
+                print(f"terrain: seed {seed} gives up, {e}")
+                lay[:] = plan
+        else:
+            raise AssertionError("no seed gets rid of the triangles with three layers")
         for v in blur:                          # three directions may meet in a triangle: it is the same rock, tools/blend.py joins them
             if lay[v] == ROCK:
                 lay[v] = min((ROCK_T, ROCK, ROCK_Y), key=lambda k: fit(v, k))
         self._settled = True
         return tris
 
-    def repair(self, tris, around, cost, lock):
-        """Changes single points until no triangle has three layers. A change is weighed by the triangles it leaves and by its cost."""
+    def repair(self, tris, around, cost, lock, dry=(), wall=(), seed=5):
+        """Changes single points until no triangle has three layers. A change is weighed by the triangles it leaves and by its cost. dry: no asphalt here. wall: leaving the rock stays expensive to the end."""
         three = lambda q: len({int(self.layer[v]) for v in q}) == 3
-        rng = np.random.default_rng(5)
+        rng, off = np.random.default_rng(seed), {v for v in around if self.layer[v] != ROAD}
         bad = dict.fromkeys(q for q in tris if three(q))               # ordered, so that every build gives the same map
         for step in range(200000):
             if not bad:
@@ -356,10 +366,12 @@ class Terrain:
                 if v in lock:
                     continue
                 old = self.layer[v]
-                before = sum(map(three, around[v])) + ease * cost(v, int(old))
+                before = sum(map(three, around[v])) + ease * cost(v, int(old)) + 2 * (v in wall and old < ROCK)
                 for new in sorted({int(self.layer[w]) for w in q} - {int(old)}):
+                    if new == ROAD and v in dry:
+                        continue
                     self.layer[v] = new
-                    score = sum(map(three, around[v])) + ease * cost(v, new) - before + heat * rng.random()
+                    score = sum(map(three, around[v])) + ease * cost(v, new) + 2 * (v in wall and new < ROCK) - before + heat * rng.random() + (v in off) * (int(new == ROAD) - int(old == ROAD))
                     if best is None or score < best[0]:
                         best = (score, v, new)
                 self.layer[v] = old

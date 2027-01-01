@@ -487,7 +487,7 @@ def build(m, terrain):
     # machine guns: two windows on +2 (sketch 05) and the watchtower
     for y in (1745, 306):
         mg(m, *at(1386, y, Z[2]), 0)
-    # one gun on each open side of the watchtower, the fourth side is the ladder
+    # one gun on each open side of the watchtower, on the fourth side the rail is open for the ladder
     tx, ty = L.TOWER
     for dx, dy, yaw in ((1, 0, 0), (0, 1, 90), (0, -1, 270)):
         mg(m, tx + dx * 98, ty + dy * 98, TOWER_Z, yaw, 60)

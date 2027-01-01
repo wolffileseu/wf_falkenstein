@@ -7,12 +7,14 @@ import math
 import re
 import struct
 from collections import Counter
+from pathlib import Path
 
 import lod
+import treecards
 from mapfmt import ROOT
 
 REL = "models/mapobjects/wf_falkenstein/"
-LIMIT = 960                             # MAX_STATIC_GAMEMODELS is 1024, the map places 57 more itself
+LIMIT = 860                             # MAX_STATIC_GAMEMODELS is 1024, the map places 57 more itself. Every one is a call of its own in every frame: not more than needed for the memory
 SHARES = 0.14, 0.25, 0.4, 0.55, 0.7, 0.85   # triangles left in the simpler copies: the smallest share that still looks the same
 TAKEN = 6, 10                           # the engine takes the copies from this many radii on: for small parts that is very close
 PIXELS, WIRE = 3, 8                     # allowed error on a screen 1600 wide; barbed wire is thin and never close
@@ -59,6 +61,8 @@ def centred(path, mid):
     for far in TAKEN if "cable_tray" not in path else ():                      # a grid turns into a plate
         limit = (WIRE if "nato_coil" in path else PIXELS) * far * r / 800
         steps.append(next((s for s in (lod.simpler(d, q) for q in SHARES) if lod.off(d, s) <= limit), bytes(d)))
+    if "nato_coil" in path:                                                    # a picture from there on, as on Fueldump
+        steps[1] = treecards.coil(Path(out).stem + "_2")
     if any(s != d for s in steps):
         for i, s in enumerate(steps, 1):
             (ROOT / "src" / out.replace(".md3", f"_{i}.md3")).write_bytes(s)

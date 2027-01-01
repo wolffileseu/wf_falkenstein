@@ -51,6 +51,9 @@ def unused(files, game, name):
                     k, a, end = (struct.unpack_from("<i", b, o + q)[0] for q in (76, 92, 104))
                     todo += [b[p:p + 64].split(b"\0")[0].decode("latin1") for p in range(o + a, o + a + 68 * k, 68)]
                     o += end
+        if n.endswith(".skin") and n in have:               # named by an entity: one "surface,shader" per line
+            keep.add(n)
+            todo += [l.split(",", 1)[1].strip() for l in have[n].read_text("latin1").splitlines() if "," in l]
         if n in shaders:                                    # a shader hides the picture of the same name
             used.add(n)
         for p in shaders.get(n, {n}):

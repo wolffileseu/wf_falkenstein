@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+import fardetail
 import occlude
 
 
@@ -21,7 +22,7 @@ FOG = 5000                                 # fogparms in shaders.py; the engine 
 PIXEL = 0.002                              # smallest angle worth drawing, below 2 pixels at 1600 x 900
 SEEN = 0.002                               # the same after the fog has taken its share of the contrast
 RIDGE = 0.12                               # trees stand out against the sky even in thick fog
-SMALL = 200                                # brush faces up to this size take part: trims, rails, pipes, lamps. Walls and floors stay, a gap there would show
+SMALL = 512                                # brush faces up to this size take part: trims, rails, pipes, lamps. Walls and floors stay, a gap there would show
 GROUPS = 900                               # every group costs a row and a column of the visible set, and a player has 128 MB, see hunktest.py
 CALL = 40                                  # a surface costs about as much as this many triangles, whatever its size
 
@@ -36,17 +37,19 @@ def reach(size, fog, ridge=False):
     return float(d[ok][-1]) if ok.any() else 200.0
 
 
-def join(cols, weight, mid, area, want):
+def join(cols, weight, mid, area, want, count=None):
     """Put surfaces together that are seen from nearly the same places. Joining draws each of them wherever one of them was drawn:
-    always the pair for which that adds the least. Returns lists of indices."""
+    always the pair for which that adds the least. Returns lists of indices. count: what a place counts, by cluster."""
     kinds, first = {}, []
     for i, c in enumerate(cols):
         kinds.setdefault((int(area[i]), *(int(q) for q in mid[i] // 512), c.tobytes()), []).append(i)
     first = list(kinds.values())
     A = np.array([cols[g[0]] for g in first], "f4")
+    if count is not None:                                                       # a cluster nobody stands in hardly matters
+        A = A[:, count > 0] * np.sqrt(count[count > 0]).astype("f4")
     w = np.array([weight[g].sum() for g in first], "f4")
     p, ar = np.array([mid[g].mean(0) for g in first], "f4"), np.array([area[g[0]] for g in first])
-    n, both, size = len(first), A @ A.T, A.sum(1)
+    n, both, size = len(first), A @ A.T, (A * A).sum(1)
     far = np.sqrt(((p[:, None] - p[None]) ** 2).sum(2))
     cost = w[:, None] * (size[None] - both) + w[None] * (size[:, None] - both) + 0.02 * far * np.minimum(w[:, None], w[None])
     cost[ar[:, None] != ar[None]] = np.inf
@@ -63,7 +66,7 @@ def join(cols, weight, mid, area, want):
         p[i] = (p[i] * w[i] + p[j] * w[j]) / (w[i] + w[j])
         A[i] = np.maximum(A[i], A[j])
         w[i] += w[j]
-        size[i] = A[i].sum()
+        size[i] = (A[i] * A[i]).sum()
         alive[j] = False
         c = w[i] * (size - A @ A[i]) + w * (size[i] - A @ A[i]) + 0.02 * np.linalg.norm(p - p[i], axis=1) * np.minimum(w, w[i])
         c[~alive | (ar != ar[i])] = np.inf
@@ -108,7 +111,7 @@ def cull(src, dst, want=GROUPS):
     for l in leafs[leafs[:, 0] >= 0]:
         lo[l[0]], hi[l[0]] = np.minimum(lo[l[0]], l[2:5]), np.maximum(hi[l[0]], l[5:8])
 
-    ids, cols, boxes, area = [], [], [], []
+    ids, cols, boxes, area, gaps = [], [], [], [], []
     for s, ls in inside.items():
         areas = {int(leafs[l, 1]) for l in ls}
         if len(areas) > 1 or min(leafs[l, 0] for l in ls) < 0:
@@ -117,10 +120,11 @@ def cull(src, dst, want=GROUPS):
         a, b = v.min(0), v.max(0)
         size, fog = float(np.linalg.norm(b - a)), surf[s, 1] >= 0                # rooms and the roof lie outside the fog
         gap = np.linalg.norm(np.maximum(0, np.maximum(a - hi, lo - b)), axis=1)
-        limit = reach(size, fog, names[surf[s, 0]].endswith(("foliage", "bark")))
+        limit = reach(size, fog, names[surf[s, 0]].endswith(("foliage", "bark", "tree_cards")))
         ids.append(s)
         cols.append(vis[:, sorted({int(leafs[l, 0]) for l in ls})].any(1) & (gap < limit))
         boxes.append((a, b))
+        gaps.append(gap.astype("f4"))
         area.append(areas.pop())
     ids, cols, boxes, area = np.array(ids), np.array(cols), np.array(boxes), np.array(area)
     weight = surf[ids, 6] // 3 + CALL
@@ -129,11 +133,27 @@ def cull(src, dst, want=GROUPS):
             if re.search(r"camera|intermission", e) and (o := (re.search(r'"origin" "([^"]*)"', e) or [0, ""])[1])]
     cols = occlude.visible(cols.T, ids, names, flags, planes, nodes, leafs, surf, verts, arr(INDEX, "<i4", 1)[:, 0], world, cams).T
     hidden = 1 - (cols * weight[:, None]).sum() / before
+    count = np.zeros(nc)                                                        # places to stand in every cluster; the root evens out large and small ones
+    ground = occlude.scene(occlude.occluders(names, flags, surf, verts, arr(INDEX, "<i4", 1)[:, 0], world)[0])
+    for c, p in occlude.standing(planes, nodes, leafs, ground, 60000).items():
+        count[c] = np.sqrt(len(p))
+    full, index = arr(VERTS, "<f4", 11), arr(INDEX, "<i4", 1)[:, 0]
+    m = np.flatnonzero(model[ids])
+    part, leafy = cols[m], np.array([names[surf[s, 0]].endswith("/foliage") for s in ids[m]])
+    rows, vs, ix, src_, new = fardetail.copies(surf, full, index, ids[m], part, np.array([gaps[i] for i in m]), count ** 2, leafy)
+    cols[m] = part
+    if rows:
+        src_ = m[src_]
+        ids, cols, boxes, area = np.r_[ids, np.arange(len(surf), len(surf) + len(rows))], np.vstack([cols, new]), np.concatenate([boxes, boxes[src_]]), np.r_[area, area[src_]]
+        surf, model = np.vstack([surf, rows]).astype("<i4"), np.r_[model, np.ones(len(rows), bool)]
+        weight = surf[ids, 6] // 3 + CALL
+        whole = np.vstack([full, *vs]).astype("<f4")
+        lumps[SURFACES], lumps[VERTS], lumps[INDEX] = surf.tobytes(), whole.tobytes(), np.concatenate([index, *ix]).astype("<i4").tobytes()
     groups = []
     for kind in (True, False):                                                  # models and brush faces apart
         q = np.flatnonzero(model[ids] == kind)
         if len(q):
-            groups += [list(q[g]) for g in join(cols[q], weight[q], boxes[q].mean(1), area[q], want)]
+            groups += [list(q[g]) for g in join(cols[q], weight[q], boxes[q].mean(1), area[q], want, count)]
     n = len(groups)
     col = np.array([cols[g].any(0) for g in groups]).T
 
@@ -187,7 +207,7 @@ def cull(src, dst, want=GROUPS):
         body += q
         at += len(q)
     Path(dst).write_bytes(raw[:8] + b"".join(struct.pack("<ii", *h) for h in head) + body)
-    ideal, real = (cols * weight[:, None]).sum(), sum((cols[g].any(0) * weight[g].sum()).sum() for g in groups)
+    ideal, real = (cols * weight[:, None] * count).sum(), sum((cols[g].any(0) * count * weight[g].sum()).sum() for g in groups)
     if len(lumps[MODELS]) // 40 > 256:
         sys.exit(f"{len(lumps[MODELS]) // 40} inline models, the game stops at 256")
     print(f"farcull: {len(ids)} of {int(pick.sum())} surfaces ({int(model[ids].sum())} of models) in {n} groups, hidden behind walls {100 * hidden:.0f} %, visible sets {len(lumps[VIS]) / 1e6:.2f} MB, joining draws {100 * (real / ideal - 1):.1f} % more than single surfaces would")

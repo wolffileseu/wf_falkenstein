@@ -83,9 +83,13 @@ def join(path, same=SAME):
     ends = np.append(np.unique(surf[:, 3]), len(raws))                       # corners of a surface: up to where the next one starts
     new, corners, order, place, shared = [], [], [], {}, {}
     total = used = 0
-    for n in range(len(models)):
-        first, count = models[n, 6:8]
-        models[n, 6] = len(new)
+    last = int((models[:, 6] + models[:, 7]).max())
+    for n in range(len(models) + 1):
+        if n < len(models):
+            first, count = models[n, 6:8]
+            models[n, 6] = len(new)
+        else:
+            first, count = last, len(surf) - last                            # the copies of fardetail.py stand behind all models
         for i in range(first, first + count):
             if member.get(i, i) != i:
                 place[i] = place[member[i]]
@@ -116,7 +120,8 @@ def join(path, same=SAME):
             place[i] = len(new)
             new.append(s)
             corners.append(v)
-        models[n, 7] = len(new) - models[n, 6]
+        if n < len(models):
+            models[n, 7] = len(new) - models[n, 6]
     lists = []
     for leaf in leafs:
         q = list(dict.fromkeys(place[int(s)] for s in leafsurf[leaf[8]:leaf[8] + leaf[9]]))

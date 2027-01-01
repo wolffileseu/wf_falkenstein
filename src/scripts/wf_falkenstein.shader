@@ -2607,23 +2607,33 @@ textures/wf_falkenstein/sky
 	surfaceparm noimpact
 	surfaceparm nolightmap
 	surfaceparm nodlight
+	nopicmip
 	q3map_sunExt 0.5 0.64 1 20 215 52 3 12
 	q3map_skyLight 20 3
-	skyparms - 512 -
+	skyparms env/wf_falkenstein/night 512 -
 	{
 		fog off
 		map textures/wf_falkenstein/sky_clouds.tga
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		tcMod scale 2 2
-		tcMod scroll 0.002 0.001
+		tcMod scroll 0.006 0.0035
 		rgbGen identity
 	}
 	{
 		fog off
 		map textures/wf_falkenstein/sky_clouds2.tga
-		blendFunc GL_ONE GL_ONE
+		blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA
 		tcMod scale 3 3
-		tcMod scroll 0.006 0.003
+		tcMod scroll 0.013 0.006
 		rgbGen identity
+	}
+	{
+		fog off
+		map textures/wf_falkenstein/sky_clouds.tga
+		blendFunc GL_SRC_ALPHA GL_ONE
+		tcMod scale 2 2
+		tcMod scroll 0.006 0.0035
+		rgbGen wave triangle -14 15.2 0.2 0.057
 	}
 }
 
@@ -2684,7 +2694,7 @@ textures/wf_falkenstein/fog
 	surfaceparm nonsolid
 	surfaceparm trans
 	surfaceparm fog
-	fogparms ( 0.11 0.13 0.165 ) 5000
+	fogparms ( 0.06 0.075 0.105 ) 5000
 }
 
 models/mapobjects/wf_falkenstein/vending_drop
@@ -2832,6 +2842,21 @@ textures/wf_falkenstein/logo_tag
 	surfaceparm nomarks
 	{
 		map textures/wf_falkenstein/logo_tag.tga
+		blendFunc blend
+		rgbGen identity
+	}
+}
+
+textures/wf_falkenstein/contact
+{
+	qer_editorimage textures/wf_falkenstein/contact.tga
+	surfaceparm trans
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	polygonOffset
+	{
+		map textures/wf_falkenstein/contact.tga
 		blendFunc blend
 		rgbGen identity
 	}
@@ -3157,6 +3182,22 @@ models/mapobjects/wf_falkenstein/siren_mast
 	}
 }
 
+models/mapobjects/wf_falkenstein/exit_lamp
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/exit_lamp.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/exit_lamp.tga
+		rgbGen vertex
+	}
+	{
+		map models/mapobjects/wf_falkenstein/exit_lamp_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
 models/mapobjects/wf_falkenstein/furniture_a
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/furniture_a.tga
@@ -3401,6 +3442,22 @@ models/mapobjects/wf_falkenstein/nato_wire
 }
 
 
+models/mapobjects/wf_falkenstein/nato_card_inst
+{
+	cull disable
+	nocompress
+	surfaceparm trans
+	surfaceparm nomarks
+	surfaceparm nonsolid
+	{
+		map models/mapobjects/wf_falkenstein/nato_card.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen lightingDiffuse
+	}
+}
+
+
 models/mapobjects/wf_falkenstein/treestand
 {
 	q3map_bounceScale 0
@@ -3441,6 +3498,24 @@ models/mapobjects/wf_falkenstein/foliage
 	surfaceparm nomarks
 	{
 		map models/mapobjects/wf_falkenstein/foliage.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen vertex
+	}
+}
+
+models/mapobjects/wf_falkenstein/tree_cards
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/tree_cards.tga
+	q3map_bounceScale 0
+	cull disable
+	nocompress
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/tree_cards.tga
 		alphaFunc GE128
 		depthWrite
 		rgbGen vertex
@@ -5642,6 +5717,27 @@ models/mapobjects/wf_falkenstein/siren_mast_inst
 	}
 }
 
+models/mapobjects/wf_falkenstein/exit_lamp_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/exit_lamp.tga
+	q3map_bounceScale 0
+	surfaceparm pointlight
+	{
+		map models/mapobjects/wf_falkenstein/exit_lamp.tga
+		rgbGen lightingDiffuse
+	}
+	{
+		map models/mapobjects/wf_falkenstein/exit_lamp.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen const ( 0.3 0.3 0.3 )
+	}
+	{
+		map models/mapobjects/wf_falkenstein/exit_lamp_glow.tga
+		blendFunc GL_ONE GL_ONE
+		rgbGen identity
+	}
+}
+
 models/mapobjects/wf_falkenstein/furniture_a_inst
 {
 	qer_editorimage models/mapobjects/wf_falkenstein/furniture_a.tga
@@ -5932,6 +6028,24 @@ models/mapobjects/wf_falkenstein/foliage_inst
 	surfaceparm nomarks
 	{
 		map models/mapobjects/wf_falkenstein/foliage.tga
+		alphaFunc GE128
+		depthWrite
+		rgbGen lightingDiffuse
+	}
+}
+
+models/mapobjects/wf_falkenstein/tree_cards_inst
+{
+	qer_editorimage models/mapobjects/wf_falkenstein/tree_cards.tga
+	q3map_bounceScale 0
+	cull disable
+	nocompress
+	surfaceparm pointlight
+	surfaceparm trans
+	surfaceparm nonsolid
+	surfaceparm nomarks
+	{
+		map models/mapobjects/wf_falkenstein/tree_cards.tga
 		alphaFunc GE128
 		depthWrite
 		rgbGen lightingDiffuse

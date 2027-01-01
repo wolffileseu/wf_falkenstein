@@ -8,6 +8,7 @@ import zipfile
 from PIL import Image
 
 import shrink
+import strips
 from common import *
 
 name = sys.argv[1] if len(sys.argv) > 1 else MAPNAME
@@ -20,7 +21,7 @@ stage_assets()
 files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_lms.script", "_lms.objdata", "_tracemap.tga", "_loc.dat")]
 if name == MAPNAME:
     for d, exts in (("textures", (".tga", ".jpg")), ("models", (".md3", ".tga", ".jpg", ".skin")),
-                    ("sound", (".wav",)), ("levelshots", (".tga", ".jpg")), ("gfx", (".tga", ".jpg"))):
+                    ("sound", (".wav",)), ("levelshots", (".tga", ".jpg")), ("gfx", (".tga", ".jpg")), ("env", (".tga", ".jpg"))):
         files += [GAME / d / p.relative_to(ROOT / "src" / d) for p in (ROOT / "src" / d).rglob("*") if p.suffix in exts]
     files += [GAME / "scripts" / p.name for p in (ROOT / "src" / "scripts").glob("*") if p.suffix in (".shader", ".arena")]
     files += [GAME / "sound" / "maps" / f"{name}.sps"]
@@ -53,7 +54,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             size = tuple(v if v & (v - 1) == 0 else power(v) for v in im.size)
             odd = size != im.size
             # opaque pictures travel as JPG: the engine looks for .jpg when the .tga of a shader is missing
-            small = (f.suffix == ".tga" and rel.parts[0] in ("models", "textures", "levelshots") and not f.with_suffix(".jpg").exists()
+            small = (f.suffix == ".tga" and rel.parts[0] in ("models", "textures", "levelshots", "env") and not f.with_suffix(".jpg").exists()
                      and im.mode == "RGB" and im.width >= 128)
             if rel.as_posix() in shrink.HALF:
                 im = shrink.half(im)
@@ -69,6 +70,9 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             continue
         if f.suffix == ".shader":
             z.writestr(rel.as_posix(), shrink.prune(f.read_text("latin1"), idle))
+            continue
+        if f.suffix == ".md3":                                                # fewer corners for W:ET 2.60b, same model
+            z.writestr(rel.as_posix(), strips.md3(f.read_bytes())[0])
             continue
         z.write(f, rel.as_posix())
     if name == MAPNAME:

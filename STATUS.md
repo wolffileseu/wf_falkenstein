@@ -354,6 +354,21 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Stimmung:** feiner Nebel in der Ferne, realistischerer Himmel mit ziehenden Wolken, Mond und Gewitter.
 - **Wachhaus:** Tastatur und Maus fehlen, Licht zu gleichmäßig, Kontaktschatten unter Stuhl und Möbeln, Fensterrahmen zu hell.
 
+## Version 1.0.12 (in Arbeit, 01.01.2027)
+- **Ablauf laut Autor (01.01.2027):** rc1 bauen, durch den Map-Prüfer des Wolffiles MCP laufen lassen, Test durch den Autor und Dennis, danach Bots optimieren, dann Veröffentlichung als 1.2.0.
+- **Command Post orange (Fehler in 1.0.11):** zwei `.skin`-Dateien fehlten im Paket. `checkassets.py` prüft jetzt auch Skins, `orangecheck.py` sucht das Orange des fehlenden Bilds in Aufnahmen von allen Kamerapunkten.
+- **Himmel und Licht:** neuer Himmel mit Mond, Sternen und zwei Wolkenschichten (`nightsky.py`), dunklerer Nebel. Straßenlampen alle 1500 statt 950 Units, ihr Licht fällt als Kegel nach unten.
+- **Gelände:** Steile Dreiecke neben Straßen und am Kartenrand trugen Gras oder Asphalt, jetzt Fels (`two_layers` in `terrain.py`). Ufer des Bachs schwingen auf beiden Seiten verschieden.
+- **Pflanzen:** Bäume von 0,7- bis 1,43-facher Größe, Wurzelansatz am Stamm, 350 Stellen mehr für Büsche und Gras, Treffer am Stamm gelten als Holz.
+- **Wachhaus:** Tastatur, Maus, dunkle Fensterrahmen, weniger Licht, Schatten unter Stuhl, Eimer, Regal und Kartons.
+- **Fahrräder** standen falsch herum im Ständer. **Rote Lampe** an der Feuertreppe ist jetzt ein eigenes Modell an der Wand.
+- **Zuschauer** blieben an der unsichtbaren Wand über dem Zaun hängen. Sie ist jetzt ein `func_static`: Zuschauer fliegen durch, Spieler nicht (in ET: Legacy an allen vier Seiten geprüft).
+- **Wachturm** (Wunsch des Autors): Boden geschlossen, Leiter außen an der Seite zum Gebäude, Brüstung dort offen. Die frühere Gitterplatte „nur von innen besteigbar“ ist weg. `featuretest.py` klettert im Spiel bis auf die Plattform.
+- **Bildfehler beim Flug durch geschlossene Türen** (gemeldet von Dennis): Ursache waren die Areaportals in neun Türen, mit `cm_noAreas` nachgewiesen. Sie sind entfernt, Hint-Flächen trennen die Räume weiter. Kosten in ET: Legacy an zwölf Stellen gemessen: meist nichts, zweimal 5 bis 7 %, im Technikraum auf -2 1,4 auf 1,9 ms.
+- **Bildrate, letzte Runde:** einfachere Kopien ferner Modelle (`fardetail.py`), eine Nebelnummer für alle Flächen (`onefog.py`), kleinere Sichtzellen (`cells.py`), Dreiecke in besserer Reihenfolge (`strips.py`). Original 2.60b mit GTX 1080 vor dem Tor: 166 auf rund 225 fps mit `r_primitives 2`, 48 auf 63 mit `r_primitives 0`. Verworfen: Stacheldraht ab 1000 Units als gebackene Flächen, kein messbarer Gewinn.
+- **Einzeln gemessen (2.60b, GTX 1080, Tor, `r_primitives 2`, Ausgangswert 219 bis 226 fps):** ohne Draht am Boden 236, ganz ohne Draht 247, ohne Bäume am Rand 224, ohne Wachmann 232, ohne Logos 223.
+- **Daraus umgesetzt:** Draht am Boden entfernt, mitsamt seinem Schaden von 8 pro Sekunde. Der Draht auf dem Zaun wird ab dem Zehnfachen seines Radius ein flaches Bild (242 fps). Wachmann von 6991 auf 2200 Dreiecke. Bäume jenseits von 5000 Units, wo kein Spieler hinkommt, sind zwei gekreuzte Bilder mit 4 Dreiecken (`treecards.py`). Sie drehen sich nicht mit, das müsste 2.60b in jedem Bild neu rechnen.
+
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.
 2. Ideen für die Räume, die noch leer sind.

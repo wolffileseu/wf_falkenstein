@@ -4,6 +4,7 @@ from geom import wall
 from mapfmt import CAULK, ROOT, box
 from mats import *
 
+DARK = T("metal_dark", 0.25)           # window frames: white ones glow against the night
 X0, Y0, X1, Y1 = HUT = (268, -1388, 404, -1264)
 H = 112
 REL = "models/mapobjects/wf_falkenstein/"
@@ -13,17 +14,17 @@ def build(m, terrain):
     o = [box(X0 - 8, Y0 - 8, 0, X1 + 8, Y1 + 8, 4, {"t": YARD, "*": PLINTH}, True)]
     t, w = 8, {"*": SIDING}
     # west: window to the gate; south: window to the road; east: door; north: closed
-    o += wall("y", X0, t, Y0, Y1, 4, H, {"w": SIDING, "e": WALL_W, "*": FRAME}, [(Y0 + 18, Y1 - 18, 36, 96)], True)
-    o += wall("y", X1 - t, t, Y0, Y1, 4, H, {"e": SIDING, "w": WALL_W, "*": FRAME}, [], True)
-    o += wall("x", Y0, t, X0 + t, X1 - t, 4, H, {"s": SIDING, "n": WALL_W, "*": FRAME}, [(X0 + 20, X1 - 36, 36, 96)], True)
-    o += wall("x", Y1 - t, t, X0 + t, X1 - t, 4, H, {"n": SIDING, "s": WALL_W, "*": FRAME}, [], True)
+    o += wall("y", X0, t, Y0, Y1, 4, H, {"w": SIDING, "e": WALL_W, "*": DARK}, [(Y0 + 18, Y1 - 18, 36, 96)], True)
+    o += wall("y", X1 - t, t, Y0, Y1, 4, H, {"e": SIDING, "w": WALL_W, "*": DARK}, [], True)
+    o += wall("x", Y0, t, X0 + t, X1 - t, 4, H, {"s": SIDING, "n": WALL_W, "*": DARK}, [(X0 + 20, X1 - 36, 36, 96)], True)
+    o += wall("x", Y1 - t, t, X0 + t, X1 - t, 4, H, {"n": SIDING, "s": WALL_W, "*": DARK}, [], True)
     # windows: glass, bars and sills
     g = T(GLASS, 0.5)
     o.append(box(X0 + 3, Y0 + 18, 36, X0 + 5, Y1 - 18, 96, {"e": g, "w": g, "*": CAULK}, True))
     o.append(box(X0 + 20, Y0 + 3, 36, X1 - 36, Y0 + 5, 96, {"n": g, "s": g, "*": CAULK}, True))
     mid = (Y0 + Y1) // 2
-    o.append(box(X0 + 2, Y0 + 40, 36, X0 + 6, Y0 + 43, 96, FRAME, True))
-    o.append(box(X0 + 82, Y0 + 2, 36, X0 + 85, Y0 + 6, 96, FRAME, True))
+    o.append(box(X0 + 2, Y0 + 40, 36, X0 + 6, Y0 + 43, 96, DARK, True))
+    o.append(box(X0 + 82, Y0 + 2, 36, X0 + 85, Y0 + 6, 96, DARK, True))
     o.append(box(X0 - 12, mid - 32, 32, X0, mid + 32, 35, METAL_L, True))                       # shelf outside
     # door
     o.append(box(X1, mid - 26, 4, X1 + 2, mid + 26, 104, {"e": T(DOOR_M, fit=(1, 1)), "*": METAL}, True))
@@ -45,10 +46,16 @@ def build(m, terrain):
     if (ROOT / f"src/{REL}guard.md3").exists():
         put("guard", X0 + 66, mid + 2, 12, 184)
     put("crt_monitor", X0 + 20, Y1 - 26, 35, 325)
+    put("tester_keyboard", X0 + 21, Y1 - 52, 35, 350)
+    put("tester_mouse", X0 + 20, Y1 - 68, 35, 355)
     put("red_phone", X0 + 22, mid - 34, 35, 10)
     put("pizza_boxes", X0 + 100, Y1 - 24, 4, 20)
     put("energy_can", X0 + 17, mid + 20, 35, 0)
     put("shelf_binders", X1 - t - 8, Y1 - 60, 12, 180)
     put("bin", X0 + 46, Y1 - 18, 4, 0)
-    m.ent("light", origin=(cx, mid, H - 14), light=105, _color="1 0.88 0.7", spawnflags=3)
-    m.ent("light", origin=(X0 + 40, mid - 8, 84), light=60, _color="1 0.9 0.75", spawnflags=3)
+    # contact shadows: chair of the guard, bin, binders, boxes
+    for x, y, z, r, s in ((X0 + 68, mid + 2, 12, 24, 24), (X0 + 46, Y1 - 18, 4, 11, 11), (X1 - t - 9, Y1 - 60, 12, 9, 26), (X0 + 100, Y1 - 24, 4, 19, 19)):
+        x0, x1, y0, y1 = max(x - r, X0 + t), min(x + r, X1 - t), max(y - s, Y0 + t), min(y + s, Y1 - t)
+        m.add(box(x0, y0, z, x1, y1, z + 1, {"t": T("contact", fit=(1, 1)), "*": "common/nodrawnonsolid"}, True))
+    m.ent("light", origin=(cx, mid, H - 14), light=80, _color="1 0.86 0.64", spawnflags=3)
+    m.ent("light", origin=(X0 + 24, Y1 - 40, 58), light=16, _color="0.6 0.85 1", spawnflags=3)                # the screen

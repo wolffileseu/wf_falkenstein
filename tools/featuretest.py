@@ -1,5 +1,5 @@
 """Checks in the real game that players can mount every machine gun and that the
-tower ladder works from the inside only. Usage: featuretest.py"""
+tower ladder leads from the outside onto the floor of the tower. Usage: featuretest.py"""
 import math
 import re
 import sys
@@ -29,7 +29,7 @@ for i, k in enumerate(guns):
     want.append(("gun", x - 36 * c, y - 36 * s, z))
 tx, ty = L.TOWER
 # name, start, yaw, lowest and highest height that must be reached; the rain pipe starts above its clip, which only the mantrap removes
-CLIMBS = [("outside", tx - 150, ty, 66, 0, 0, 100), ("inside", tx - 60, ty, 66, 180, 300, 999),
+CLIMBS = [("outside", tx - 150, ty, 66, 0, 300, 999), ("inside", tx - 60, ty, 66, 180, 0, 290),
           ("tank", L.BX - 50, L.BY + 150, 66, 90, 200, 300), ("rain pipe", L.BX + L.BW - 80, L.BY + L.BL + 34, 312, 270, L.Z[3] + 40, 1200)]
 for name, x, y, z, yaw, _, _ in CLIMBS:
     go(x, y, z, yaw, -40)

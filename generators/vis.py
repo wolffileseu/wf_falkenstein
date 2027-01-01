@@ -1,19 +1,18 @@
-"""Visibility: hint planes in the open, area portals in the opaque doors.
+"""Visibility: hint planes in the open and in the doors.
 
-Area portals only make sense where closed doors separate two spaces completely, and only in doors
-that the mover code opens and closes. Doors which the script makes invisible never get one,
-nor do the washrooms: spectators fly through the wall and would see black rooms."""
+There are no area portals. The game does not draw the other side of a closed one at all: a spectator flies through the closed door
+and sees remains of old pictures there ("hall of mirrors"). Measured, they saved at most 7 % and nothing at most places."""
 import building
 import layout as L
 from layout import Z
 from mapfmt import box
 from terrain import HALF
 
-HINT, SKIP, PORTAL = "common/hint", "common/skip", "common/areaportal"
+HINT, SKIP = "common/hint", "common/skip"
 D = L.DOOR_H
 # (level, axis of the wall normal, wall centre, opening from, to)
 _v, _h = building.VAULT, building.HOT[0] - building.RACK_D // 2
-PORTALS = {
+DOORS = {
     "n1": (0, "x", L.WING_X + 8, 1292, 1386), "n2": (0, "x", 896, 1271, 1367),
     "s1": (0, "x", L.WING_X + 8, 562, 757), "s2": (0, "x", 880, 648, 781),
     "vault": (-1, "y", _v[1] + 8, 1040, 1136), "hot": (-1, "x", _h, *building.HOT_EXIT),
@@ -22,10 +21,10 @@ PORTALS = {
 
 
 def build(m, terrain):
-    for lv, axis, at, u0, u1 in PORTALS.values():
+    for lv, axis, at, u0, u1 in DOORS.values():
         z = Z[lv]
         r = (at - 1, u0, z, at + 1, u1, z + D) if axis == "x" else (u0, at - 1, z, u1, at + 1, z + D)
-        m.add(box(r[0] + L.BX, r[1] + L.BY, r[2], r[3] + L.BX, r[4] + L.BY, r[5], PORTAL))
+        m.add(box(r[0] + L.BX, r[1] + L.BY, r[2], r[3] + L.BX, r[4] + L.BY, r[5], {"e" if axis == "x" else "n": HINT, "*": SKIP}))
     # planes through the faces of the building: around the corner is out of sight
     x0, y0, x1, y1 = L.BX, L.BY, L.BX + L.BW, L.BY + L.BL
     lo, top = -16, Z[3] + 40

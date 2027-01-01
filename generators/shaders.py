@@ -133,15 +133,17 @@ for i in range(7):
            *layer(j, "blendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "rgbGen identity", "alphaGen vertex"),
            "{", "\tlightmap $lightmap", "\tblendFunc GL_DST_COLOR GL_ZERO", "\trgbGen identity", "}")
 
-# night sky with moonlight from the south-west, two cloud layers
-sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm noimpact", "surfaceparm nolightmap", "surfaceparm nodlight",
-   "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 20 3", "skyparms - 512 -",
-   "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\ttcMod scale 2 2", "\ttcMod scroll 0.002 0.001", "\trgbGen identity", "}",
-   "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_ONE GL_ONE", "\ttcMod scale 3 3", "\ttcMod scroll 0.006 0.003", "\trgbGen identity", "}")
+# night sky: a box with moon and stars, two layers of clouds drift in front of it at different speed (pictures: nightsky.py)
+sh("sky", f"qer_editorimage {B}sky_clouds.tga", "surfaceparm sky", "surfaceparm noimpact", "surfaceparm nolightmap", "surfaceparm nodlight", "nopicmip",
+   "q3map_sunExt 0.5 0.64 1 20 215 52 3 12", "q3map_skyLight 20 3", "skyparms env/wf_falkenstein/night 512 -",
+   "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\ttcMod scale 2 2", "\ttcMod scroll 0.006 0.0035", "\trgbGen identity", "}",
+   "{", "\tfog off", f"\tmap {B}sky_clouds2.tga", "\tblendFunc GL_SRC_ALPHA GL_ONE_MINUS_SRC_ALPHA", "\ttcMod scale 3 3", "\ttcMod scroll 0.013 0.006", "\trgbGen identity", "}",
+   # sheet lightning far behind the clouds: a short glow now and then, no thunder belongs to it
+   "{", "\tfog off", f"\tmap {B}sky_clouds.tga", "\tblendFunc GL_SRC_ALPHA GL_ONE", "\ttcMod scale 2 2", "\ttcMod scroll 0.006 0.0035", "\trgbGen wave triangle -14 15.2 0.2 0.057", "}")
 for n in range(1, 4):
     sh(f"bolt_{n}", f"qer_editorimage {B}bolt_{n}.tga", "surfaceparm nolightmap", "surfaceparm nomarks", "surfaceparm nonsolid", "surfaceparm noimpact", "surfaceparm trans", "cull none", "nocompress",
        *stage(f"bolt_{n}", "blendFunc GL_ONE GL_ONE", "rgbGen identity"))
-sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.11 0.13 0.165 ) 5000")
+sh("fog", "surfaceparm nodraw", "surfaceparm nonsolid", "surfaceparm trans", "surfaceparm fog", "fogparms ( 0.06 0.075 0.105 ) 5000")
 
 # models baked into the map are lit per vertex, moving ones by the light grid
 MODEL = "models/mapobjects/wf_falkenstein/"
@@ -176,6 +178,8 @@ model("logo_sign", glow="logo_sign_glow")
 # facade: the shaded lettering of the original logo, self-lit without any addition that would wash it out
 out.append(f"{MODEL}logo_letters\n{{\n\tqer_editorimage {MODEL}logo_sign.tga\n\tq3map_bounceScale 0\n\tsurfaceparm pointlight\n\t{{\n\t\tmap {MODEL}logo_sign.tga\n\t\trgbGen identity\n\t}}\n}}")
 sh("logo_tag", f"qer_editorimage {B}logo_tag.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_tag", "blendFunc blend", "rgbGen identity"))
+# shadow on the floor right below furniture
+sh("contact", f"qer_editorimage {B}contact.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset", *stage("contact", "blendFunc blend", "rgbGen identity"))
 # stains of tools/wear.py; their faces carry the light of the wall behind them
 sh("wear", f"qer_editorimage {B}wear.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", "polygonOffset", *stage("wear", "blendFunc blend", "rgbGen vertex"))
 sh("logo_halo", f"qer_editorimage {B}logo_halo.tga", "surfaceparm trans", "surfaceparm nolightmap", "surfaceparm nonsolid", "surfaceparm nomarks", *stage("logo_halo", "blendFunc GL_ONE GL_ONE", "rgbGen wave noise 0.92 0.08 0 4"))
@@ -200,6 +204,7 @@ model("retro_pc")
 model("rubber_duck", moving=True)
 model("keycard", moving=True)
 model("siren_mast", glow="siren_mast_glow", wave="square 0.5 0.5 0 0.5")
+model("exit_lamp", glow="exit_lamp_glow")     # emergency exit bulkhead lamp above an outside steel door
 model("furniture_a")
 model("furniture_b", glow="vending_glow")
 model("vending_a", glow="vending_a_glow")
@@ -211,11 +216,15 @@ for n in ("washroom", "roof_ac", "ac_cassette", "bark", "boulder", "forklift", "
 model("tech_a", glow="tech_glow")
 out.append(f"{MODEL}nato_wire\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
            f"\t{{\n\t\tmap {MODEL}nato_wire.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
+# barbed wire as a picture (treecards.py), only drawn by the client
+out.append(f"{MODEL}nato_card_inst\n{{\n\tcull disable\n\tnocompress\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\tsurfaceparm nonsolid\n\t{{\n\t\tmap {MODEL}nato_card.tga\n"
+           f"\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen lightingDiffuse\n\t}}\n}}\n")
 out.append(f"{MODEL}treestand\n{{\n\tq3map_bounceScale 0\n\tcull disable\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n\tsurfaceparm nomarks\n"
            f"\t{{\n\t\tmap {MODEL}treestand.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}\n")
 out.append(f"{MODEL}washroom_mirror\n{{\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}washroom_mirror.tga\n\t\ttcGen environment\n\t\trgbGen vertex\n\t}}\n}}\n")
-out.append(f"{MODEL}foliage\n{{\n\tqer_editorimage {MODEL}foliage.tga\n\tq3map_bounceScale 0\n\tcull disable\n\tnocompress\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
-           f"\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}foliage.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}")
+for n in ("foliage", "tree_cards"):
+    out.append(f"{MODEL}{n}\n{{\n\tqer_editorimage {MODEL}{n}.tga\n\tq3map_bounceScale 0\n\tcull disable\n\tnocompress\n\tsurfaceparm pointlight\n\tsurfaceparm trans\n\tsurfaceparm nonsolid\n"
+           f"\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}{n}.tga\n\t\talphaFunc GE128\n\t\tdepthWrite\n\t\trgbGen vertex\n\t}}\n}}")
 out.append(f"{MODEL}water_run\n{{\n\tcull disable\n\tsurfaceparm nonsolid\n\tsurfaceparm trans\n\tsurfaceparm nomarks\n\t{{\n\t\tmap {MODEL}water_run.tga\n"
            f"\t\tblendFunc GL_ONE GL_ONE\n\t\trgbGen identity\n\t\ttcMod scroll 0.15 1.6\n\t}}\n}}\n")
 model("author")

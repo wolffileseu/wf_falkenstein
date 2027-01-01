@@ -1,5 +1,5 @@
 ==============================================================================
- Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.11)
+ Falkenstein - Operation: Uplink               (wf_falkenstein, version 1.0.12)
  Objective map for Wolfenstein: Enemy Territory 2.60b and ET: Legacy
  Map by wahke for Wolffiles.eu                          https://wolffiles.eu
 ==============================================================================
@@ -34,7 +34,16 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.11: the server no longer stops when dynamite at the Uplink
+New       1.0.12: after the feedback of Dennis on the outdoor areas: new
+          night sky with moon and drifting clouds, fewer street lamps that
+          no longer light the rocks above them, rock instead of stretched
+          grass on steep slopes, winding banks at the brook, trees of more
+          different sizes, more bushes and grass, trees sound like wood when
+          hit, a better lit gate hut. Spectators can fly over the fence, the
+          Command Post is no longer orange, the watchtower has a ladder on
+          the outside, no more picture errors in doors, no more barbed wire
+          on the ground in front of the fence, higher frame rate.
+          1.0.11: the server no longer stops when dynamite at the Uplink
           Terminal goes off after the transmission, the Allies can always
           take the Control Room again, five trees to climb, no way over the
           fence from the roof, higher frame rate, smaller download, worn
@@ -131,7 +140,17 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.11: Der Server haelt nicht mehr an, wenn Dynamit am
+Neu           1.0.12: Nach den Rueckmeldungen von Dennis zum Aussengelaende:
+              neuer Nachthimmel mit Mond und ziehenden Wolken, weniger
+              Strassenlampen, die nicht mehr die Felsen ueber sich
+              beleuchten, Fels statt verzerrtem Gras an steilen Haengen,
+              geschwungene Ufer am Bach, Baeume in mehr Groessen, mehr
+              Buesche und Gras, Baeume klingen bei Treffern nach Holz,
+              besser beleuchtetes Wachhaus. Zuschauer koennen ueber den Zaun
+              fliegen, der Command Post ist nicht mehr orange, der Wachturm
+              hat eine Leiter aussen, keine Bildfehler mehr in Tueren, kein
+              Stacheldraht mehr am Boden vor dem Zaun, hoehere Bildrate.
+              1.0.11: Der Server haelt nicht mehr an, wenn Dynamit am
               Uplink-Terminal nach der Uebertragung hochgeht, die Allies
               koennen den Kontrollraum immer wieder einnehmen, fuenf
               Kletterbaeume, kein Weg mehr vom Dach ueber den Zaun, mehr

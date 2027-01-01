@@ -37,7 +37,11 @@ def carve(X, Y, h):
     d, near = X - middle(Y), np.clip((np.abs(Y - 64) - 90) / 200, 0, 1)
     end = np.clip(1.5 - np.minimum(np.abs(Y - Y0), np.abs(Y - Y1)) / 170, 0, 1)            # in front of the masonry the bed is wide: no corner of the bank in the opening
     half = 44 + 58 * end
-    west, east = np.maximum(-d - half, 0) * (.5 + .34 * near + .35 * end), np.maximum(d - half, 0) * (1.1 + .5 * end)
+    # the edge of the water swings in and out, on both sides in its own way; straight at the outfall and the masonry
+    swing = near * (1 - end)
+    west_half = half + swing * (26 * np.sin(Y / 97. + 1) + 14 * np.sin(Y / 53.))
+    east_half = half + swing * (20 * np.sin(Y / 83. + 4) + 11 * np.sin(Y / 47. + 2))
+    west, east = np.maximum(-d - west_half, 0) * (.5 + .34 * near + .35 * end), np.maximum(d - east_half, 0) * (1.1 + .5 * end)
     west = west + np.maximum(-d - 330, 0) * (1.1 - .34 * near)                           # the bank ends at the hill instead of cutting through it
     q = bed(Y) + west + east
     q = np.where((Y >= 0) & (Y <= 128) & (X > CX) & (X <= CUT[0]), bed(Y), q)
@@ -311,6 +315,24 @@ def build(m, terrain):
             z = min(terrain.z_at(x + a * 45 * k, y + b * 45 * k) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))      # lowest ground below it
             m.ent("misc_model", origin=(round(x), round(y), round(z - 14 * k)), angle=int(rng.integers(360)), modelscale=round(k, 2), model=f"{rel}{rng.choice(('rock_a', 'rock_b'))}.md3")
         y += rng.uniform(45, 150)
+    # the edge of the water: gravel stones half in it, tufts and a few bushes on the bank above. Clear of the path down to the outfall.
+    rng = np.random.default_rng(1012)
+    for s in (-1, 1):
+        y = Y0 + 90.
+        while y < Y1 - 80:
+            if not -60 < y < 190:
+                x = float(middle(y)) + s * WET
+                while abs(x - float(middle(y))) > 40 and terrain.z_at(x, y) > float(bed(y)) + DEEP:      # where the ground comes out of the water
+                    x -= s * 4
+                kind = rng.choice(("rock_a", "rock_b", "grass_tuft", "bush_b"), p=(.27, .30, .35, .08))
+                if kind[:4] == "rock":
+                    k, x, sink = rng.uniform(.14, .38), x + s * rng.uniform(-10, 10), 9
+                else:
+                    k, x, sink = rng.uniform(.6, 1.1) * (1 if kind[0] == "g" else .6), x + s * rng.uniform(14, 44), 3
+                if x < L.C[0] - 70:
+                    z = min(terrain.z_at(x + a * 30 * k, y + b * 30 * k) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+                    m.ent("misc_model", origin=(round(x), round(y), round(z - sink * k)), angle=int(rng.integers(360)), modelscale=round(k, 2), model=f"{rel}{kind}.md3")
+            y += rng.uniform(16, 52)
     nook(m)
 
 

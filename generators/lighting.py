@@ -118,7 +118,8 @@ def obox(cx, cy, z0, z1, length, width, dx, dy, tex):
     return prism([(round(cx + u * dx - v * dy), round(cy + u * dy + v * dx)) for u, v in c], z0, z1, tex, True)
 
 
-def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
+def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow", down=False):
+    """down: the light falls in a cone onto the ground. Outside the fence a lamp must not light up the rock above itself."""
     # no shadow of its own: the light hangs so close that the post would draw a black band across the whole facade behind it
     post = [box(x - 5, y - 5, z, x + 5, y + 5, z + h, METAL_L, True), box(x - 12, y - 12, z - 24, x + 12, y + 12, z + 12, PLINTH, True)]
     n = math.hypot(dx, dy)
@@ -131,7 +132,17 @@ def mast(m, x, y, z, dx, dy, power=1500, h=330, col="light_yellow"):
     # glow of the wet air around the lamp: two crossed faces that turn to the player
     gx, gy = round(hx), round(hy)
     m.ent("misc_model", origin=(gx, gy, z + h - 10), angle=0, model="models/mapobjects/wf_falkenstein/lamp_glow.md3")
-    m.ent("light", origin=(round(hx + dx * 16), round(hy + dy * 16), z + h - 30), light=round(power * 0.8), spawnflags=3, _color=RGB[col])
+    at = (round(hx + dx * 16), round(hy + dy * 16), z + h - 30)
+    if not down:
+        m.ent("light", origin=at, light=round(power * 0.8), spawnflags=3, _color=RGB[col])
+        return
+    name = f"lamp_down_{len(MASTS)}"
+    reach = h - 30
+    m.ent("info_null", origin=(round(at[0] + dx * 30), round(at[1] + dy * 30), at[2] - reach), targetname=name)
+    # a light with a target loses strength with the square of the distance (spawnflags do not change that): from the wish on the ground to the value
+    value = 0.85 * min(power * 0.75 - reach, 330) * reach ** 2 / 7500
+    for share, wide in ((.34, .75), (.34, 1.25), (.32, 1.9)):                        # three cones, or the edge of the light would be a sharp ring
+        m.ent("light", origin=at, light=round(value * share), _color=RGB[col], target=name, radius=round(reach * wide))
 
 
 def build(m, terrain):
@@ -173,8 +184,9 @@ def build(m, terrain):
     # canopy, fire exit, tower, roof
     for y in (980, 1116):
         lamp(m, L.BX + L.BW + 72, L.BY + y, L.Z[0] + 152, "light_white", 260, "y")
-    m.add(box(L.BX - 12, L.BY + 1032, L.Z[1] + 128, L.BX, L.BY + 1064, L.Z[1] + 144, {"b": T("light_red", fit=(1, 1)), "*": METAL}, True))
-    m.ent("light", origin=(L.BX - 40, L.BY + 1048, L.Z[1] + 120), light=200, spawnflags=3, _color=RGB["light_red"])
+    # red lamp over the fire exit: it hangs on the west wall and lights the door and the head of the ladder from where it is
+    m.ent("misc_model", origin=(L.BX, L.BY + 1048, L.Z[1] + 138), angle=180, model="models/mapobjects/wf_falkenstein/exit_lamp.md3")
+    m.ent("light", origin=(L.BX - 30, L.BY + 1048, L.Z[1] + 136), light=130, spawnflags=3, _color=RGB["light_red"])
     lamp(m, L.TOWER[0], L.TOWER[1], TOWER_Z + 120, "light_yellow", 150, "x")
     for cx, cy in (L.OUTPOST_NW, L.OUTPOST_SE):
         lamp(m, cx, cy, 128, "light_white", 170, "x")
@@ -198,7 +210,7 @@ def build(m, terrain):
     for x, y, dx, dy in ((c[0] - e, c[1] - e, 1, 1), (c[2] + e, c[1] - e, -1, 1), (c[0] - e, c[3] + e, 1, -1), (c[2] + e, c[3] + e, -1, -1),
                          (c[0] - e, 400, 1, 0), (c[2] + e, 400, -1, 0), (0, c[3] + e, 0, -1), (-900, c[1] - e, 0, 1), (900, c[1] - e, 0, 1)):
         foot = round(min(terrain.z_at(x + i, y + j) for i in (-12, 12) for j in (-12, 12)))       # the one in the west stands in the bank of the brook
-        mast(m, x, y, foot, dx, dy, 1100, 340 - foot)
+        mast(m, x, y, foot, dx, dy, 1100, 340 - foot, down=True)
     # road lamps every ~900 units on alternating sides, on the verge, arm towards the road
     def road(x, y):
         d, i = terrain.tree.query([x, y])
@@ -233,8 +245,8 @@ def build(m, terrain):
                 continue
             if any(math.hypot(px - q[0], py - q[1]) < 500 for q in MASTS):
                 continue
-            nxt, side = acc + 950, -side
-            mast(m, px, py, round(terrain.z_at(px, py)), dx, dy, 620, 260)
+            nxt, side = acc + 1500, -side
+            mast(m, px, py, round(terrain.z_at(px, py)), dx, dy, 700, 260, down=True)
     # one lamp half way along each path
     for p in terrain.paths.values():
         (ax, ay), (bx, by) = p[14], p[16]
@@ -242,7 +254,7 @@ def build(m, terrain):
         ux, uy = (by - ay) / n, -(bx - ax) / n
         px, py = round(ax + ux * 100), round(ay + uy * 100)
         foot = min(terrain.z_at(px + i, py + j) for i in (-16, 16) for j in (-16, 16))              # never in the air on a slope
-        mast(m, px, py, round(foot), -ux, -uy, 620, 260, "light_yellow")
+        mast(m, px, py, round(foot), -ux, -uy, 620, 260, "light_yellow", True)
     # spawns: two lamps at the edge of the paved area, off the road, facing the middle
     for k, (sx, sy) in L.SPAWN.items():
         spots = []
@@ -255,4 +267,4 @@ def build(m, terrain):
             spots.append((ux, uy, px, py))
         a, b = min(((a, b) for a in spots for b in spots), key=lambda q: q[0][0] * q[1][0] + q[0][1] * q[1][1])
         for ux, uy, px, py in (a, b):
-            mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 900, 300, "light_yellow")
+            mast(m, px, py, round(terrain.z_at(px, py)), -ux, -uy, 900, 300, "light_yellow", True)

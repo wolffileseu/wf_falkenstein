@@ -1062,18 +1062,6 @@ for _n in (1, 2, 3):
 
 
 @tex
-def sky_clouds():
-    n = np.clip(noise(512, 512, 1.9, 170) * 0.5 + 0.45 + 0.12 * noise(512, 512, 1.0, 171), 0, 1)
-    return np.dstack([0.035 + 0.10 * n, 0.045 + 0.115 * n, 0.07 + 0.145 * n])
-
-
-@tex
-def sky_clouds2():
-    n = np.clip(noise(512, 512, 1.7, 174), 0, 1)
-    return np.dstack([0.09 * n, 0.105 * n, 0.14 * n])
-
-
-@tex
 def wc_mirror():
     """Film on the mirror: almost clear, a little dust towards the edges (RGBA)."""
     n = noise(512, 512, 1.4, 311)
@@ -1081,6 +1069,14 @@ def wc_mirror():
     edge = np.clip(1 - np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) / 0.06, 0, 1)
     a = 0.05 + 0.05 * n + 0.16 * edge ** 2
     return np.dstack([np.full_like(a, 0.62), np.full_like(a, 0.70), np.full_like(a, 0.72), a])
+
+
+@tex
+def contact():
+    """Soft dark spot for the floor below furniture (RGBA)."""
+    y, x = np.mgrid[0:64, 0:64] / 31.5 - 1
+    a = 0.72 * np.clip(1 - np.hypot(x, y) / 0.97, 0, 1) ** 0.8
+    return np.dstack([np.zeros_like(a)] * 3 + [a])
 
 
 @tex

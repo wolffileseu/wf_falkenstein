@@ -286,7 +286,7 @@ def technics(m, t):
                          ("cable_drum", -1420, 180, 90), ("crate_wf", -440, -690, 0), ("crate_wf", -440, -636, 90), ("barrier", -340, -960, 90), ("barrier", 330, -960, 90),
                          ("barrier", 420, 1840, 90), ("barrier", -700, 1840, 90), ("ac_pair", -900, 1700, 90), ("crate_wf", 300, 1500, 0),
                          # vehicles and work places; the road of the truck stays free
-                         ("van", 1180, 1240, 270), ("van", -860, -1040, 0), ("bike_stand", 172, 900, 0), ("dumpster", -1322, 1350, 180), ("dumpster", -1322, 1256, 180),
+                         ("van", 1180, 1240, 270), ("van", -860, -1040, 0), ("bike_stand", 164, 900, 180), ("dumpster", -1322, 1350, 180), ("dumpster", -1322, 1256, 180),
                          ("crt_pile", -1326, 1160, 180), ("boom_barrier", 215, -1060, 0), *[("bollard", 240, 440 - 110 * i, 0) for i in range(5)],
                          ("floodlight_trailer", 980, -330, 180), ("floodlight_trailer", -1000, 1880, 270), ("pallet_tarp", 1290, 790, 0), ("pallet_tarp", 1290, 866, 0),
                          ("pallet_tarp", -1700, -520, 0), ("pallet_tarp", -1700, -600, 180), ("pallet_boxes", 1160, 960, 90), ("pallet_boxes", -440, -540, 0), ("pallet_boxes", 1010, 520, 0),

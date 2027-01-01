@@ -22,7 +22,7 @@ RUNS = []                                    # (axis, line, from, to) of every s
 
 
 def fence_models(m):
-    """Y posts every 128 units, NATO wire on top, a second coil in front of the south side, warning signs outside."""
+    """Y posts every 128 units, NATO wire on top, warning signs outside. A second coil on the ground cost 3 to 6 % of the frame rate."""
     rel, posts = "models/mapobjects/wf_falkenstein/", set()
 
     def put(name, axis, at, u, z, yaw, **k):
@@ -44,24 +44,14 @@ def fence_models(m):
             put("nato_coil", axis, at, c, 199, yaw, modelscale_vec=s)
             if i % 4 == 1:
                 m.ent("misc_model", origin=(round(c), at + 3 * dy, 104) if axis == "x" else (at + 3 * dx, round(c), 104), angle=out, model=f"{rel}fence_sign.md3")
-        # second coil on the ground outside, along the whole fence except at the ways through it; it cuts whoever steps in
-        ways = {C[3]: [L.BREACH_N]}.get(at, [])
-        if any(a <= u0 and u1 <= b for a, b in ways):
-            continue
-        ends = (C[0], C[2]) if axis == "x" else (C[1], C[3])                  # at a corner both coils run on until they cross
-        a = u0 + (40 if any(abs(u0 - w[1]) < 2 for w in ways) else -54 if u0 == ends[0] else 0)
-        b = u1 - (40 if any(abs(u1 - w[0]) < 2 for w in ways) else -54 if u1 == ends[1] else 0)
-        side, k = 1 if out in (0, 90) else -1, max(1, round((b - a) / 128))
-        for i in range(k):
-            put("nato_coil_ground", axis, at + 36 * side, a + (b - a) * (i + .5) / k, 0, yaw, modelscale_vec=f"1 {(b - a) / k / 128:.4f} 1")
-        lo, hi = sorted((at + 16 * side, at + 54 * side))
-        m.ent("trigger_hurt", [box(round(a), lo, 0, round(b), hi, 36, "common/trigger") if axis == "x" else box(lo, round(a), 0, hi, round(b), 36, "common/trigger")],
-              dmg=8, spawnflags=16)                              # once per second, with the barbed wire sound of the game
 
 
 # The invisible wall above the fence. At 480 a sprint jump from the roof (feet at 786) landed on top of it. 928 also stops whoever is
 # faster than a sprint, up to 600 units a second.
 CLIP_TOP = 928
+# It is an entity, not part of the world: the game moves spectators with a trace that leaves entities out, so they fly through it
+# while players are stopped. One func_static for all parts, the engine only has 256 brush models.
+CLIPS = []
 
 
 def fence_run(o, axis, at, u0, u1):
@@ -73,8 +63,8 @@ def fence_run(o, axis, at, u0, u1):
     else:
         o.append(box(at - 1, u0, 0, at + 1, u1, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
     clip = "common/clip"
-    o.append(box(u0, at - 4, FENCE_H, u1, at + 4, CLIP_TOP, clip, True) if axis == "x"
-             else box(at - 4, u0, FENCE_H, at + 4, u1, CLIP_TOP, clip, True))
+    CLIPS.append(box(u0, at - 4, FENCE_H, u1, at + 4, CLIP_TOP, clip) if axis == "x"
+                 else box(at - 4, u0, FENCE_H, at + 4, u1, CLIP_TOP, clip))
     # low kerb
     o.append(box(u0, at - 8, 0, u1, at + 8, 8, YARD, True) if axis == "x" else box(at - 8, u0, 0, at + 8, u1, 8, YARD, True))
 
@@ -98,7 +88,7 @@ def fences():
     for x in (g[0] - 32, g[1]):
         o.append(box(x, y - 16, 0, x + 32, y + 16, 208, {"*": EXT}, True))
     o.append(box(g[0] - 32, y - 16, 208, g[1] + 32, y + 16, 288, {"*": METAL}, True))
-    o.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, CLIP_TOP, "common/clip", True))
+    CLIPS.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, CLIP_TOP, "common/clip"))
     # breach N: posts stay when the segment is gone
     # turnstile between two plates, the fence goes on above it
     for a, b in ((bn[0], bn[0] + 12), (bn[1] - 12, bn[1])):
@@ -106,7 +96,7 @@ def fences():
     f = T("fence_panel", 0.125)
     o.append(box(bn[0], C[3] - 1, 124, bn[1], C[3] + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
     RUNS.append(("x", C[3], *bn))
-    o.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, CLIP_TOP, "common/clip", True))
+    CLIPS.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, CLIP_TOP, "common/clip"))
     return o
 
 
@@ -129,16 +119,15 @@ def tower():
             if s > 0:
                 o.append(hull([(cx + s * r - 2, cy - r, za), (cx + s * r + 2, cy - r, za), (cx + s * r - 2, cy - r, za + 10), (cx + s * r + 2, cy - r, za + 10),
                                (cx + s * r - 2, cy + r, zb - 10), (cx + s * r + 2, cy + r, zb - 10), (cx + s * r - 2, cy + r, zb), (cx + s * r + 2, cy + r, zb)], METAL, True))
-    hole = (cx - r - 8, cy - 32, cx - r + 56, cy + 32)
-    o += slab(cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8, z - 12, z, {"t": GRATE, "b": GRATE, "*": METAL}, [hole], True)
+    w = cx - r - 8                                                     # west edge of the floor
+    o += slab(w, cy - r - 8, cx + r + 8, cy + r + 8, z - 12, z, {"t": GRATE, "b": GRATE, "*": METAL}, [], True)
     o += rail(cx - r, cy + r, cx + r, cy + r + 8, z) + rail(cx - r, cy - r - 8, cx + r, cy - r, z) + rail(cx + r, cy - r, cx + r + 8, cy + r, z)
-    o += rail(cx - r - 8, cy + 32, cx - r, cy + r, z) + rail(cx - r - 8, cy - r, cx - r, cy - 32, z)
-    o += rail(cx - r - 8, cy - 32, cx - r, cy + 32, z)
-    o += ladder("x", cx - r - 12 + 4, cy, 0, z + 8, face=1)
-    # nobody climbs over the rail behind the ladder by accident
-    o.append(box(cx - r - 8, cy - 32, z + 40, cx - r, cy + 32, z + 120, "common/clip", True))
-    # mesh plate behind the ladder: it can only be climbed from inside the tower
-    o.append(box(cx - r - 12, cy - 32, 0, cx - r - 8, cy + 32, z - 12, {"e": GRATE, "w": GRATE, "*": METAL}, True))
+    # the ladder stands outside, towards the building; the rail is open at its head, with a tall grip on both sides
+    o += rail(w, cy + 36, cx - r, cy + r, z) + rail(w, cy - r, cx - r, cy - 36, z)
+    o += [box(w, y, z, cx - r, y + 4, z + 56, YELLOW, True) for y in (cy - 36, cy + 32)]
+    o += ladder("x", w - 12, cy, 0, z + 8, face=-1)
+    # cross bars that carry the ladder, at the height of its brackets
+    o += [box(w, cy - r + 9, k - 2, w + 6, cy + r - 9, k + 8, METAL, True) for k in (24, 120, 216)]
     rf = r + 24
     o.append(hull([(cx - rf, cy - rf, z + 120), (cx + rf, cy - rf, z + 120), (cx - rf, cy + rf, z + 120), (cx + rf, cy + rf, z + 120),
                    (cx - 16, cy, z + 192), (cx + 16, cy, z + 192)], METAL_L, True))
@@ -200,4 +189,5 @@ def shed():
 def build(m):
     RUNS.clear()
     m.add(yard(), fences(), tower(), outposts(), shed())
+    m.ent("func_static", CLIPS)
     fence_models(m)

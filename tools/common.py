@@ -63,7 +63,7 @@ def sync_tree(src, dst):
 
 def stage_assets():
     """Mirror src/ into the staging game directory and write the shader list."""
-    for d in ("textures", "models", "scripts", "sound", "maps", "levelshots", "gfx"):
+    for d in ("textures", "models", "scripts", "sound", "maps", "levelshots", "gfx", "env"):
         if (ROOT / "src" / d).exists():
             sync_tree(ROOT / "src" / d, GAME / d)
     names = {p.stem for p in (BUILD / "ref" / "scripts").glob("*.shader")}

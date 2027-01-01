@@ -52,7 +52,7 @@ log = E / "etconsole.log"
 log.unlink(missing_ok=True)
 shutil.rmtree(E / "screenshots", ignore_errors=True)
 args = [str(G / "et.exe")]
-for k, v in dict(fs_basepath=G, fs_homepath=G, logfile=2, r_fullscreen=0, r_mode=6, s_initsound=os.environ.get("SOUND", "0"), sv_pure=0, cl_punkbuster=0, sv_punkbuster=0, com_introplayed=1, com_maxfps=60, g_gametype=2, net_port=os.environ.get("PORT", "27990"), r_primitives=2, r_allowExtensions=os.environ.get("EXT", "1")).items():
+for k, v in dict(fs_basepath=G, fs_homepath=G, logfile=2, r_fullscreen=0, r_mode=6, s_initsound=os.environ.get("SOUND", "0"), sv_pure=0, cl_punkbuster=0, sv_punkbuster=0, com_introplayed=1, com_maxfps=60, g_gametype=2, net_port=os.environ.get("PORT", "27990"), r_primitives=2, in_mouse=0, r_allowExtensions=os.environ.get("EXT", "1")).items():
     args += ["+set", k, str(v)]
 for kv in os.environ.get("SET", "").split():     # more settings: SET="r_primitives=2 r_dynamiclight=0"
     args += ["+set", *kv.split("=")]

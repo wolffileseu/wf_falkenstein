@@ -50,6 +50,13 @@ for m in M:
         k,a,end=struct.unpack_from('<i',e,o+76)[0],struct.unpack_from('<i',e,o+92)[0],struct.unpack_from('<i',e,o+104)[0]
         for q in range(k): used(e[o+a+68*q:o+a+68*q+64].split(b'\0')[0].decode(),m)
         o+=end
+# skins: the file itself and the shader of every line
+skins=set(re.findall(r'"skin" "([^"]+)"',ents))
+for n in skins:
+    if n.lower() in base: continue
+    if n.lower() not in own: bad.add(('skin',n)); continue
+    for l in z.read(next(q for q in z.namelist() if q.lower()==n.lower())).decode('latin1').splitlines():
+        if ',' in l: used(l.split(',',1)[1].strip(),n)
 # names longer than 63 characters are cut by the engine; sounds of the speaker script and the map script must exist
 for n in z.namelist():
     if len(n)>63 and not n.startswith(('docs/',)): bad.add(('path too long',n))
@@ -59,5 +66,5 @@ for n in z.namelist():
         for q in re.findall(r'sound/[\w/.-]+\.wav',z.read(n).decode('latin1')):
             if q not in snd and q.lower() not in base: bad.add((n,q))
 for a in sorted(map(str,bad)): print('MISSING',a)
-print("checked", len(O), "shaders", len(M), "models", len(bad), "missing")
+print("checked", len(O), "shaders", len(M), "models", len(skins), "skins", len(bad), "missing")
 sys.exit(bool(bad))

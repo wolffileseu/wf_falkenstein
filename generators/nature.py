@@ -19,6 +19,8 @@ CLIMB = [(-1049, -2868), (2007, 2602), (1997, 1324), (-2322, -468), (327, -3176)
 REL = "models/mapobjects/wf_falkenstein/"
 TREES = ("tree_spruce_a", "tree_spruce_a", "tree_spruce_b", "tree_spruce_b", "tree_spruce_c", "tree_birch", "tree_dead")
 
+RIM = 5000                              # players get as far as 4856 (tools/geocheck.py: escape)
+
 
 def build(m, t):
     rng = np.random.default_rng(1944)
@@ -97,7 +99,8 @@ def build(m, t):
     lim = HALF - 260
     # first the verges: trees along both sides of every road, then the slopes
     for want, names, road, gap, steep in ((160, TREES[:-1], 185, 150, 0.9), (700, TREES, 235, 140, 1.05), (250, ("bush_a", "bush_b"), 185, 95, 0.95),
-                                          (320, ("grass_tuft",), 150, 60, 0.8), (70, ("rock_a", "rock_b"), 230, 220, 0.7), (10, ("log",), 260, 260, 0.3)):
+                                          (320, ("grass_tuft",), 150, 60, 0.8), (70, ("rock_a", "rock_b"), 230, 220, 0.7), (10, ("log",), 260, 260, 0.3),
+                                          (90, ("bush_a", "bush_b"), 175, 70, 0.95), (260, ("grass_tuft",), 150, 40, 0.85)):
         n = tries = 0
         while n < want and tries < 40000:
             tries += 1
@@ -110,10 +113,13 @@ def build(m, t):
             if max(abs(x), abs(y)) > (L.PLAY - 900 if solid else lim) or not free(x, y, road, gap) or slope(x, y) > steep:
                 continue
             name = names[rng.integers(len(names))]
-            s = rng.uniform(0.85, 1.25)
+            s = 0.7 * 2.05 ** ((rng.uniform(0.85, 1.25) - 0.85) / 0.4)         # 0.7 to 1.43, more small ones than big ones; one random number, as ever: the trees keep their places
             # beyond the reach of the players nobody can tell the simple model from the detailed one
             if name.startswith("tree_spruce") and t.tree.query([x, y])[0] > 700 and max(abs(x - (L.C[0] + L.C[2]) / 2), abs(y - (L.C[1] + L.C[3]) / 2)) > 2400:
                 name = ("tree_far_a", "tree_far_b")[n % 2]
+            # nobody gets up the cliff around the valley: pictures of the trees are enough there
+            if name.startswith("tree") and max(abs(x), abs(y)) > RIM and not t.exit[round((x + HALF) / L.GRID), round((y + HALF) / L.GRID)]:
+                name = {"tree_far_a": "tree_spruce_a", "tree_far_b": "tree_spruce_b"}.get(name, name) + "_card"
             z = put(name, x, y, 6 if solid else 4, s)
             t.h = t.solid
             if z is None:
@@ -121,8 +127,8 @@ def build(m, t):
             placed = np.vstack([placed, (x, y)])
             n += 1
             a, b = round(x), round(y)
-            if name.startswith("tree") and max(abs(x), abs(y)) < L.PLAY:
-                m.add(box(a - 9, b - 9, z - 16, a + 9, b + 9, z + 190, "common/clipweap", True))
+            if name.startswith("tree") and not name.endswith("_card") and max(abs(x), abs(y)) < L.PLAY:
+                m.add(box(a - 9, b - 9, z - 16, a + 9, b + 9, z + 190, "common/clipweap_wood", True))
                 trunks[a, b] = z
             elif name.startswith("rock"):
                 r, h = (30, 50) if name == "rock_a" else (18, 26)

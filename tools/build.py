@@ -69,6 +69,10 @@ if own:
 if own and "light" in steps:
     # dirt goes over the finished light
     subprocess.run([sys.executable, str(ROOT / "tools" / "wear.py"), str(bsp), str(bsp)], check=True)
+    # small cells where players stand, so that the next two steps can tell the window from the back of the room
+    subprocess.run([sys.executable, str(ROOT / "tools" / "cells.py"), str(bsp), str(bsp)], check=True)
+    # the same fog number everywhere: fewer calls
+    subprocess.run([sys.executable, str(ROOT / "tools" / "onefog.py"), str(bsp), str(bsp)], check=True)
     # models and small faces only where they can be made out. A process of its own: its workers load the main script again
     subprocess.run([sys.executable, str(ROOT / "tools" / "farcull.py"), str(bsp), str(bsp)], check=True)
     # the same for the models the client game draws
@@ -76,4 +80,5 @@ if own and "light" in steps:
     # light grid only where players can be, no unused planes, flat neighbours as one surface: less memory and fewer surfaces, same picture
     for tool in ("gridcut", "planes", "joinfaces"):
         subprocess.run([sys.executable, str(ROOT / "tools" / f"{tool}.py"), str(bsp)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools" / "strips.py"), str(bsp), str(bsp)], check=True)      # fewer corners for W:ET 2.60b
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")
