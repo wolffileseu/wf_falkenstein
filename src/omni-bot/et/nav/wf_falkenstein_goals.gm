@@ -1,23 +1,66 @@
 global _MG =
 {
+	AIRSTRIKE_axis_gate = 
+	{
+		GoalType = "AIRSTRIKE",
+		Position = Vec3(488.000, -968.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.695, -0.671, 0.259),
+		},
+	},
+	AIRSTRIKE_axis_rear = 
+	{
+		GoalType = "AIRSTRIKE",
+		Position = Vec3(840.000, 1864.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.788, 0.512, 0.342),
+		},
+	},
+	ARTILLERY_S_allied_yard_e = 
+	{
+		GoalType = "ARTILLERY_S",
+		Position = Vec3(936.000, 376.000, -126.000),
+	},
+	ARTILLERY_S_axis_north = 
+	{
+		GoalType = "ARTILLERY_S",
+		Position = Vec3(222.000, 2420.000, -90.000),
+	},
+	ARTILLERY_S_axis_south = 
+	{
+		GoalType = "ARTILLERY_S",
+		Position = Vec3(-367.000, -2009.000, -82.000),
+	},
+	ARTILLERY_S_axis_terminal = 
+	{
+		GoalType = "ARTILLERY_S",
+		Position = Vec3(-576.000, 700.000, 618.000),
+	},
 	ARTILLERY_S_road_1 = 
 	{
+		GoalType = "ARTILLERY_S",
 		Position = Vec3(0.000, -1582.000, -98.000),
 	},
 	ARTILLERY_S_road_2 = 
 	{
+		GoalType = "ARTILLERY_S",
 		Position = Vec3(256.000, 2468.000, -58.625),
 	},
 	ARTILLERY_S_yard_1 = 
 	{
+		GoalType = "ARTILLERY_S",
 		Position = Vec3(0.000, -700.000, -98.000),
 	},
 	ARTILLERY_S_yard_2 = 
 	{
+		GoalType = "ARTILLERY_S",
 		Position = Vec3(400.000, -900.000, -98.000),
 	},
 	ATTACK_control_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.394, -0.917, -0.065),
@@ -26,6 +69,7 @@ global _MG =
 	},
 	ATTACK_control_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.618, 0.784, -0.054),
@@ -34,6 +78,7 @@ global _MG =
 	},
 	ATTACK_control_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.748, 0.662, -0.045),
@@ -42,22 +87,25 @@ global _MG =
 	},
 	ATTACK_control_4 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
-			Vec3(-0.658, -0.753, -0.035),
+			Vec3(-0.673, -0.739, -0.035),
 		},
-		Position = Vec3(24.000, 1512.000, 184.000),
+		Position = Vec3(40.000, 1512.000, 184.000),
 	},
 	ATTACK_gate_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
-			Vec3(-0.393, 0.918, -0.052),
+			Vec3(-0.604, 0.795, -0.047),
 		},
-		Position = Vec3(312.000, -1960.000, -106.922),
+		Position = Vec3(456.000, -1832.000, -112.562),
 	},
 	ATTACK_gate_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.988, 0.155, -0.020),
@@ -66,38 +114,61 @@ global _MG =
 	},
 	ATTACK_gate_3 = 
 	{
+		GoalType = "Attack",
+		AimVectors = 
+		{
+			Vec3(0.083, 0.987, -0.135),
+		},
+		Position = Vec3(-88.000, -2280.000, -4.594),
+	},
+	ATTACK_gate_4 = 
+	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.299, 0.952, -0.068),
 		},
 		Position = Vec3(-88.000, -1512.000, -128.000),
 	},
-	ATTACK_gate_4 = 
-	{
-		AimVectors = 
-		{
-			Vec3(-0.901, 0.434, -0.028),
-		},
-		Position = Vec3(648.000, -1544.000, -127.797),
-	},
 	ATTACK_gate_5 = 
 	{
-		AimVectors = 
-		{
-			Vec3(-0.184, 0.970, -0.157),
-		},
-		Position = Vec3(232.000, -2456.000, 49.703),
-	},
-	ATTACK_gate_6 = 
-	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.814, 0.577, -0.058),
 		},
 		Position = Vec3(-824.000, -1816.000, -89.359),
 	},
+	ATTACK_gate_6 = 
+	{
+		GoalType = "Attack",
+		AimVectors = 
+		{
+			Vec3(0.991, 0.129, -0.036),
+		},
+		Position = Vec3(-552.000, -1304.000, -128.000),
+	},
+	ATTACK_hall_1 = 
+	{
+		GoalType = "Attack",
+		Position = Vec3(-1096.000, 968.000, 400.000),
+		AimVectors = 
+		{
+			Vec3(0.764, 0.641, -0.070),
+		},
+	},
+	ATTACK_hall_2 = 
+	{
+		GoalType = "Attack",
+		Position = Vec3(-120.000, 840.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(-0.762, 0.639, -0.105),
+		},
+	},
 	ATTACK_hold_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.926, -0.373, -0.056),
@@ -106,6 +177,7 @@ global _MG =
 	},
 	ATTACK_hold_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.983, 0.150, -0.107),
@@ -114,6 +186,7 @@ global _MG =
 	},
 	ATTACK_hold_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.041, -0.994, -0.101),
@@ -122,6 +195,7 @@ global _MG =
 	},
 	ATTACK_hold_4 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.822, 0.556, -0.121),
@@ -130,6 +204,7 @@ global _MG =
 	},
 	ATTACK_hold_5 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.982, 0.180, -0.060),
@@ -138,6 +213,7 @@ global _MG =
 	},
 	ATTACK_hold_6 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.848, 0.424, -0.318),
@@ -146,6 +222,7 @@ global _MG =
 	},
 	ATTACK_mantrap_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.579, -0.814, -0.049),
@@ -154,6 +231,7 @@ global _MG =
 	},
 	ATTACK_mantrap_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.976, 0.042, -0.212),
@@ -162,6 +240,7 @@ global _MG =
 	},
 	ATTACK_mantrap_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.368, -0.929, -0.033),
@@ -170,6 +249,7 @@ global _MG =
 	},
 	ATTACK_mantrap_4 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.967, -0.245, -0.064),
@@ -178,6 +258,7 @@ global _MG =
 	},
 	ATTACK_mantrap_5 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.497, -0.867, -0.042),
@@ -186,6 +267,7 @@ global _MG =
 	},
 	ATTACK_power_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.990, 0.129, -0.056),
@@ -194,6 +276,7 @@ global _MG =
 	},
 	ATTACK_power_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.997, 0.075, -0.033),
@@ -202,6 +285,7 @@ global _MG =
 	},
 	ATTACK_power_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.886, 0.425, -0.185),
@@ -210,6 +294,7 @@ global _MG =
 	},
 	ATTACK_power_4 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.985, 0.157, -0.068),
@@ -218,6 +303,7 @@ global _MG =
 	},
 	ATTACK_rear_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.075, -0.960, -0.270),
@@ -226,6 +312,7 @@ global _MG =
 	},
 	ATTACK_rear_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.995, -0.097, -0.024),
@@ -234,6 +321,7 @@ global _MG =
 	},
 	ATTACK_truck_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.661, 0.750, -0.034),
@@ -242,6 +330,7 @@ global _MG =
 	},
 	ATTACK_truck_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.380, -0.925, -0.019),
@@ -250,6 +339,7 @@ global _MG =
 	},
 	ATTACK_truck_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.995, 0.090, -0.035),
@@ -258,6 +348,7 @@ global _MG =
 	},
 	ATTACK_truck_4 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.553, -0.833, -0.018),
@@ -266,6 +357,7 @@ global _MG =
 	},
 	ATTACK_truck_5 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.426, 0.904, -0.020),
@@ -274,6 +366,7 @@ global _MG =
 	},
 	ATTACK_vault_1 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.159, -0.986, -0.057),
@@ -282,6 +375,7 @@ global _MG =
 	},
 	ATTACK_vault_2 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(0.986, 0.117, -0.117),
@@ -290,42 +384,263 @@ global _MG =
 	},
 	ATTACK_vault_3 = 
 	{
+		GoalType = "Attack",
 		AimVectors = 
 		{
 			Vec3(-0.311, -0.948, -0.071),
 		},
 		Position = Vec3(-104.000, 1384.000, -248.000),
 	},
+	ATTACK_way_1 = 
+	{
+		GoalType = "Attack",
+		Position = Vec3(-904.000, 504.000, -32.000),
+		AimVectors = 
+		{
+			Vec3(0.171, 0.970, -0.174),
+		},
+	},
+	ATTACK_way_2 = 
+	{
+		GoalType = "Attack",
+		Position = Vec3(-1336.000, 632.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(0.982, -0.173, -0.070),
+		},
+	},
+	CALLARTILLERY_allied_gate_yard = 
+	{
+		GoalType = "CALLARTILLERY",
+		Position = Vec3(1736.000, -1592.000, -119.516),
+	},
+	CALLARTILLERY_axis_north = 
+	{
+		GoalType = "CALLARTILLERY",
+		Position = Vec3(-520.000, 1880.000, -128.000),
+	},
+	CALLARTILLERY_axis_south = 
+	{
+		GoalType = "CALLARTILLERY",
+		Position = Vec3(488.000, -888.000, -128.000),
+	},
+	CALLARTILLERY_axis_terminal = 
+	{
+		GoalType = "CALLARTILLERY",
+		Position = Vec3(-440.000, 1544.000, 632.000),
+	},
 	CALLARTILLERY_road_1 = 
 	{
+		GoalType = "CALLARTILLERY",
 		Position = Vec3(488.000, -968.000, -128.000),
 	},
 	CALLARTILLERY_road_2 = 
 	{
+		GoalType = "CALLARTILLERY",
 		Position = Vec3(840.000, 2008.000, -128.000),
 	},
 	CALLARTILLERY_yard_1 = 
 	{
+		GoalType = "CALLARTILLERY",
 		Position = Vec3(-552.000, -1304.000, -128.000),
 	},
 	CALLARTILLERY_yard_2 = 
 	{
+		GoalType = "CALLARTILLERY",
 		Position = Vec3(104.000, -1640.000, -121.328),
+	},
+	CAMP_axis_panzer_road_1 = 
+	{
+		GoalType = "CAMP",
+		Position = Vec3(1192.000, -2376.000, -50.625),
+		AimVectors = 
+		{
+			Vec3(-0.816, 0.571, -0.087),
+		},
+		Weapons = 
+		{
+			[11] = 1,
+		},
+	},
+	CAMP_axis_panzer_road_2 = 
+	{
+		GoalType = "CAMP",
+		Position = Vec3(3000.000, -3912.000, 225.719),
+		AimVectors = 
+		{
+			Vec3(-0.895, 0.417, -0.156),
+		},
+		Weapons = 
+		{
+			[11] = 1,
+		},
+	},
+	CAMP_axis_panzer_truck = 
+	{
+		GoalType = "CAMP",
+		Position = Vec3(1192.000, 104.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.906, 0.422, -0.035),
+		},
+		Weapons = 
+		{
+			[11] = 1,
+		},
 	},
 	CAPPOINT_Truck = 
 	{
+		GoalType = "CapPoint",
 		Position = Vec3(760.000, 732.000, -128.000),
 	},
 	CAPPOINT_Uplink_Terminal = 
 	{
+		GoalType = "CapPoint",
 		Position = Vec3(-576.000, 540.000, 616.000),
 	},
 	CAPPOINT_Vault_Reader = 
 	{
+		GoalType = "CapPoint",
 		Position = Vec3(-192.000, 1136.000, -248.000),
+	},
+	DEFEND_axis_gate_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-552.000, -1304.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(0.866, -0.500, -0.017),
+		},
+	},
+	DEFEND_axis_gate_2 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(1192.000, 104.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.906, 0.422, -0.035),
+		},
+	},
+	DEFEND_axis_ground_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-904.000, 504.000, -32.000),
+		AimVectors = 
+		{
+			Vec3(0.171, 0.970, -0.174),
+		},
+	},
+	DEFEND_axis_hall_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-552.000, 1448.000, -248.000),
+		AimVectors = 
+		{
+			Vec3(-0.173, -0.982, -0.070),
+		},
+	},
+	DEFEND_axis_hall_2 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-1064.000, 1480.000, -248.000),
+		AimVectors = 
+		{
+			Vec3(0.000, -0.995, -0.105),
+		},
+	},
+	DEFEND_axis_ladder = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-1336.000, 632.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(0.982, -0.173, -0.070),
+		},
+	},
+	DEFEND_axis_plaque_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-1096.000, 968.000, 400.000),
+		AimVectors = 
+		{
+			Vec3(0.764, 0.641, -0.070),
+		},
+	},
+	DEFEND_axis_plaque_2 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-904.000, 1512.000, 400.000),
+		AimVectors = 
+		{
+			Vec3(0.258, -0.962, -0.087),
+		},
+	},
+	DEFEND_axis_plaque_3 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(664.000, 728.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.983, -0.173, 0.052),
+		},
+	},
+	DEFEND_axis_road_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(1464.000, -2584.000, -20.172),
+		AimVectors = 
+		{
+			Vec3(0.573, -0.818, 0.052),
+		},
+	},
+	DEFEND_axis_road_2 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(3000.000, -3912.000, 225.719),
+		AimVectors = 
+		{
+			Vec3(-0.895, 0.417, -0.156),
+		},
+	},
+	DEFEND_axis_roof_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-904.000, 1032.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-0.703, -0.703, -0.105),
+		},
+	},
+	DEFEND_axis_roof_2 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-440.000, 1560.000, 632.000),
+		AimVectors = 
+		{
+			Vec3(-0.173, -0.982, -0.070),
+		},
+	},
+	DEFEND_axis_roof_3 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-904.000, 1384.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(0.258, -0.965, -0.052),
+		},
+	},
+	DEFEND_axis_up_1 = 
+	{
+		GoalType = "Defend",
+		Position = Vec3(-136.000, 504.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(-0.961, 0.257, -0.105),
+		},
 	},
 	DEFEND_card_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.986, -0.150, -0.068),
@@ -334,6 +649,7 @@ global _MG =
 	},
 	DEFEND_card_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.074, -0.992, -0.105),
@@ -342,6 +658,7 @@ global _MG =
 	},
 	DEFEND_card_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.419, -0.906, -0.057),
@@ -350,6 +667,7 @@ global _MG =
 	},
 	DEFEND_control_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.748, 0.662, -0.045),
@@ -358,14 +676,16 @@ global _MG =
 	},
 	DEFEND_control_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
-			Vec3(-0.658, -0.753, -0.035),
+			Vec3(-0.673, -0.739, -0.035),
 		},
-		Position = Vec3(24.000, 1512.000, 184.000),
+		Position = Vec3(40.000, 1512.000, 184.000),
 	},
 	DEFEND_control_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.689, -0.724, -0.038),
@@ -374,6 +694,7 @@ global _MG =
 	},
 	DEFEND_control_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.685, 0.726, -0.060),
@@ -382,6 +703,7 @@ global _MG =
 	},
 	DEFEND_control_5 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.375, -0.921, -0.107),
@@ -390,6 +712,7 @@ global _MG =
 	},
 	DEFEND_culvert_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.246, -0.961, -0.123),
@@ -398,6 +721,7 @@ global _MG =
 	},
 	DEFEND_gate_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.718, -0.695, -0.029),
@@ -406,6 +730,7 @@ global _MG =
 	},
 	DEFEND_gate_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-1.000, -0.021, -0.018),
@@ -414,6 +739,7 @@ global _MG =
 	},
 	DEFEND_gate_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.544, -0.839, -0.017),
@@ -422,22 +748,25 @@ global _MG =
 	},
 	DEFEND_gate_4 = 
 	{
-		AimVectors = 
-		{
-			Vec3(-0.976, -0.207, -0.074),
-		},
-		Position = Vec3(264.000, -1016.000, -128.000),
-	},
-	DEFEND_gate_5 = 
-	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(1.000, -0.022, -0.018),
 		},
 		Position = Vec3(-1096.000, -1048.000, -128.000),
 	},
+	DEFEND_gate_5 = 
+	{
+		GoalType = "Defend",
+		AimVectors = 
+		{
+			Vec3(-0.986, -0.149, -0.075),
+		},
+		Position = Vec3(264.000, -1032.000, -128.000),
+	},
 	DEFEND_gate_6 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.992, 0.110, -0.055),
@@ -446,6 +775,7 @@ global _MG =
 	},
 	DEFEND_mantrap_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.497, -0.867, -0.042),
@@ -454,6 +784,7 @@ global _MG =
 	},
 	DEFEND_mantrap_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.990, -0.108, 0.089),
@@ -462,6 +793,7 @@ global _MG =
 	},
 	DEFEND_mantrap_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.967, -0.245, -0.064),
@@ -470,6 +802,7 @@ global _MG =
 	},
 	DEFEND_mantrap_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.368, -0.929, -0.033),
@@ -478,6 +811,7 @@ global _MG =
 	},
 	DEFEND_mantrap_5 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.579, -0.814, -0.049),
@@ -486,6 +820,7 @@ global _MG =
 	},
 	DEFEND_plaques_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.999, 0.003, -0.032),
@@ -494,6 +829,7 @@ global _MG =
 	},
 	DEFEND_plaques_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.053, 0.997, -0.059),
@@ -502,6 +838,7 @@ global _MG =
 	},
 	DEFEND_plaques_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.049, -0.996, -0.070),
@@ -510,6 +847,7 @@ global _MG =
 	},
 	DEFEND_plaques_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.833, 0.550, -0.052),
@@ -518,6 +856,7 @@ global _MG =
 	},
 	DEFEND_power_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.990, 0.129, -0.056),
@@ -526,6 +865,7 @@ global _MG =
 	},
 	DEFEND_power_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.997, 0.075, -0.033),
@@ -534,6 +874,7 @@ global _MG =
 	},
 	DEFEND_power_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.886, 0.425, -0.185),
@@ -542,6 +883,7 @@ global _MG =
 	},
 	DEFEND_power_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.985, 0.157, -0.068),
@@ -550,6 +892,7 @@ global _MG =
 	},
 	DEFEND_power_5 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.886, 0.425, -0.185),
@@ -558,6 +901,7 @@ global _MG =
 	},
 	DEFEND_rear_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.744, 0.667, -0.036),
@@ -566,6 +910,7 @@ global _MG =
 	},
 	DEFEND_rear_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.995, 0.100, -0.026),
@@ -574,6 +919,7 @@ global _MG =
 	},
 	DEFEND_rear_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-1.000, -0.017, -0.019),
@@ -582,22 +928,25 @@ global _MG =
 	},
 	DEFEND_road13_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
-			Vec3(-0.016, 0.942, -0.336),
+			Vec3(-0.354, 0.921, -0.159),
 		},
-		Position = Vec3(1208.000, -2872.000, 102.508),
+		Position = Vec3(1320.000, -2696.000, -17.875),
 	},
 	DEFEND_road13_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
-			Vec3(-0.849, 0.510, -0.137),
+			Vec3(-0.661, 0.742, -0.110),
 		},
-		Position = Vec3(2280.000, -3032.000, 102.141),
+		Position = Vec3(2120.000, -3416.000, 81.078),
 	},
 	DEFEND_road18_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.925, 0.328, -0.194),
@@ -606,6 +955,7 @@ global _MG =
 	},
 	DEFEND_road18_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.488, 0.841, -0.232),
@@ -614,6 +964,7 @@ global _MG =
 	},
 	DEFEND_road8_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.012, 0.993, -0.120),
@@ -622,6 +973,7 @@ global _MG =
 	},
 	DEFEND_road8_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.645, 0.762, -0.051),
@@ -630,14 +982,16 @@ global _MG =
 	},
 	DEFEND_truck_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
-			Vec3(-0.567, 0.824, -0.026),
+			Vec3(-0.769, 0.639, -0.028),
 		},
-		Position = Vec3(1192.000, 104.000, -128.000),
+		Position = Vec3(1304.000, 280.000, -128.000),
 	},
 	DEFEND_truck_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.395, -0.919, -0.015),
@@ -646,38 +1000,43 @@ global _MG =
 	},
 	DEFEND_truck_3 = 
 	{
-		AimVectors = 
-		{
-			Vec3(-0.561, -0.828, -0.023),
-		},
-		Position = Vec3(1256.000, 1464.000, -128.000),
-	},
-	DEFEND_truck_4 = 
-	{
-		AimVectors = 
-		{
-			Vec3(0.988, -0.153, -0.033),
-		},
-		Position = Vec3(168.000, 824.000, -128.000),
-	},
-	DEFEND_truck_5 = 
-	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.393, 0.920, -0.016),
 		},
 		Position = Vec3(280.000, -392.000, -128.000),
 	},
-	DEFEND_truck_6 = 
+	DEFEND_truck_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
-			Vec3(-0.997, -0.074, -0.034),
+			Vec3(-0.561, -0.828, -0.023),
 		},
-		Position = Vec3(1352.000, 776.000, -128.000),
+		Position = Vec3(1256.000, 1464.000, -128.000),
+	},
+	DEFEND_truck_5 = 
+	{
+		GoalType = "Defend",
+		AimVectors = 
+		{
+			Vec3(0.988, -0.153, -0.033),
+		},
+		Position = Vec3(168.000, 824.000, -128.000),
+	},
+	DEFEND_truck_6 = 
+	{
+		GoalType = "Defend",
+		AimVectors = 
+		{
+			Vec3(-0.272, 0.962, -0.016),
+		},
+		Position = Vec3(1096.000, -456.000, -128.000),
 	},
 	DEFEND_uplink_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.744, -0.666, -0.043),
@@ -686,6 +1045,7 @@ global _MG =
 	},
 	DEFEND_uplink_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.925, 0.378, -0.030),
@@ -694,6 +1054,7 @@ global _MG =
 	},
 	DEFEND_uplink_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.583, -0.812, -0.022),
@@ -702,6 +1063,7 @@ global _MG =
 	},
 	DEFEND_uplink_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.135, -0.990, -0.036),
@@ -710,6 +1072,7 @@ global _MG =
 	},
 	DEFEND_uplink_5 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.903, 0.428, -0.030),
@@ -718,6 +1081,7 @@ global _MG =
 	},
 	DEFEND_uplink_6 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.253, 0.885, -0.392),
@@ -726,6 +1090,7 @@ global _MG =
 	},
 	DEFEND_vault_1 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.159, -0.986, -0.057),
@@ -734,6 +1099,7 @@ global _MG =
 	},
 	DEFEND_vault_2 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.986, 0.117, -0.117),
@@ -742,6 +1108,7 @@ global _MG =
 	},
 	DEFEND_vault_3 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(-0.311, -0.948, -0.071),
@@ -750,6 +1117,7 @@ global _MG =
 	},
 	DEFEND_vault_4 = 
 	{
+		GoalType = "Defend",
 		AimVectors = 
 		{
 			Vec3(0.108, -0.990, -0.090),
@@ -758,6 +1126,7 @@ global _MG =
 	},
 	ESCORT_truck = 
 	{
+		GoalType = "ESCORT",
 		Position = Vec3(760.000, 732.000, -128.000),
 		Offsets = 
 		{
@@ -771,24 +1140,425 @@ global _MG =
 		},
 		Vehicle = "MOVER_truck",
 	},
-	SNIPE_stand_1 = 
+	GRENADE_axis_truck_gate = 
 	{
-		AimVectors = 
-		{
-			Vec3(-0.841, -0.456, -0.292),
-		},
-		Position = Vec3(1544.000, 2656.000, 310.000),
+		GoalType = "GRENADE",
+		Position = Vec3(-552.000, -1304.000, -128.000),
+		Facing = Vec3(0.962, 0.258, 0.087),
+		TargetGoal = "MOVER_truck",
+		IgnoreDead = true,
+		Count = 2,
+		PrimeGrenade = 2,
 	},
-	SNIPE_stand_2 = 
+	MOBILEMG42_allied_rear = 
 	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(472.000, 2616.000, 57.844),
 		AimVectors = 
 		{
-			Vec3(0.424, 0.868, -0.260),
+			Vec3(0.257, -0.961, -0.105),
 		},
-		Position = Vec3(-470.500, -2696.000, 579.000),
+	},
+	MOBILEMG42_axis_core = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(72.000, 1128.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.087, 0.017),
+		},
+	},
+	MOBILEMG42_axis_entrance_1 = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(1144.000, 392.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.964, 0.258, 0.070),
+		},
+	},
+	MOBILEMG42_axis_entrance_2 = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(616.000, 248.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.499, 0.865, 0.052),
+		},
+	},
+	MOBILEMG42_axis_gate = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(-760.000, -1128.000, -120.000),
+		AimVectors = 
+		{
+			Vec3(0.643, -0.766, 0.017),
+			Vec3(0.866, -0.500, 0.017),
+		},
+	},
+	MOBILEMG42_axis_rear = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(712.000, 1560.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.495, 0.858, 0.139),
+		},
+	},
+	MOBILEMG42_axis_roof_1 = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(-424.000, 1336.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-0.342, -0.940, 0.000),
+		},
+	},
+	MOBILEMG42_axis_roof_2 = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(40.000, 568.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-1.000, 0.000, 0.017),
+		},
+	},
+	MOBILEMG42_axis_truck = 
+	{
+		GoalType = "MOBILEMG42",
+		Position = Vec3(1096.000, 216.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.817, 0.572, 0.070),
+		},
+	},
+	MOBILEMORTAR_axis_road = 
+	{
+		GoalType = "MOBILEMORTAR",
+		Position = Vec3(504.000, -664.000, -128.000),
+		MortarAim = 
+		{
+			Vec3(-0.449, -0.778, 0.438),
+			Vec3(-0.487, -0.780, 0.392),
+			Vec3(-0.127, -0.900, 0.416),
+		},
+	},
+	MOBILEMORTAR_axis_terminal = 
+	{
+		GoalType = "MOBILEMORTAR",
+		Position = Vec3(-264.000, -280.000, 616.000),
+		MortarAim = 
+		{
+			Vec3(-0.278, 0.854, 0.440),
+			Vec3(-0.464, 0.772, 0.434),
+		},
+	},
+	PLANTMINE_axis_gate_1 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(-105.000, -1250.000, -128.000),
+	},
+	PLANTMINE_axis_gate_2 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(90.000, -1330.000, -128.000),
+	},
+	PLANTMINE_axis_rear_1 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(222.000, 2190.000, -128.000),
+	},
+	PLANTMINE_axis_rear_2 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(150.000, 2262.000, -128.000),
+	},
+	PLANTMINE_axis_road_1 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(205.000, -1610.000, -124.000),
+	},
+	PLANTMINE_axis_road_2 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(275.000, -2008.000, -107.000),
+	},
+	PLANTMINE_axis_road_3 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(630.000, -2220.000, -97.000),
+	},
+	PLANTMINE_axis_road_4 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(983.000, -2380.000, -69.000),
+	},
+	PLANTMINE_axis_road_5 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(1299.000, -2572.000, -35.000),
+	},
+	PLANTMINE_axis_road_6 = 
+	{
+		GoalType = "PLANTMINE",
+		Position = Vec3(2047.000, -3408.000, 74.000),
+	},
+	ROUTE_camp_ne = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(4552.000, 4552.000, 292.000),
+		Radius = 990,
+	},
+	ROUTE_camp_nw = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-4520.000, 4552.000, 228.000),
+		Radius = 990,
+	},
+	ROUTE_camp_se = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(4056.000, -4568.000, 292.000),
+		Radius = 990,
+	},
+	ROUTE_camp_sw = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-4024.000, -4568.000, -36.000),
+		Radius = 990,
+	},
+	ROUTE_hatch = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-904.000, 1448.000, 400.000),
+		Radius = 90,
+	},
+	ROUTE_ladder = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-1336.000, 632.000, 184.000),
+		Radius = 90,
+	},
+	ROUTE_noc = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-488.000, 1368.000, 184.000),
+		Radius = 500,
+	},
+	ROUTE_vault = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(-200.000, 1384.000, -248.000),
+		Radius = 400,
+	},
+	ROUTE_yard_ne = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(936.000, 1576.000, -128.000),
+		Radius = 120,
+	},
+	ROUTE_yard_nw = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(136.000, 1672.000, -128.000),
+		Radius = 120,
+	},
+	ROUTE_yard_se = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(920.000, -168.000, -128.000),
+		Radius = 120,
+	},
+	ROUTE_yard_sw = 
+	{
+		GoalType = "ROUTE",
+		Position = Vec3(184.000, 184.000, -128.000),
+		Radius = 120,
+	},
+	SMOKEBOMB_allied_entrance = 
+	{
+		GoalType = "SMOKEBOMB",
+		Position = Vec3(488.000, 920.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.602, -0.799, 0.000),
+		},
+	},
+	SMOKEBOMB_allied_gate = 
+	{
+		GoalType = "SMOKEBOMB",
+		Position = Vec3(-88.000, -1512.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(0.174, 0.985, 0.000),
+		},
+	},
+	SMOKEBOMB_allied_rear = 
+	{
+		GoalType = "SMOKEBOMB",
+		Position = Vec3(200.000, 2616.000, -39.438),
+		AimVectors = 
+		{
+			Vec3(0.121, -0.989, 0.087),
+		},
+	},
+	SMOKEBOMB_allied_truck = 
+	{
+		GoalType = "SMOKEBOMB",
+		Position = Vec3(280.000, 1048.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(0.515, -0.857, 0.000),
+		},
+	},
+	SMOKEBOMB_axis_terminal = 
+	{
+		GoalType = "SMOKEBOMB",
+		Position = Vec3(-296.000, 1192.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-0.545, -0.839, 0.000),
+		},
+	},
+	SNIPE_allied_hill_gate = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-632.000, -2168.000, -18.437),
+		AimVectors = 
+		{
+			Vec3(0.374, 0.925, -0.070),
+			Vec3(0.881, 0.468, -0.070),
+		},
+	},
+	SNIPE_allied_hill_rear = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1096.000, 2696.000, 117.187),
+		AimVectors = 
+		{
+			Vec3(-0.173, -0.979, -0.105),
+			Vec3(-0.727, -0.655, -0.208),
+		},
+	},
+	SNIPE_allied_stand = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1584.000, 2656.000, 286.000),
+		AimVectors = 
+		{
+			Vec3(-0.512, -0.819, -0.259),
+			Vec3(-0.879, -0.410, -0.242),
+		},
+	},
+	SNIPE_allied_tree_east = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1997.000, 1324.000, 202.000),
+		AimVectors = 
+		{
+			Vec3(-0.900, -0.401, -0.174),
+			Vec3(-0.922, 0.336, -0.191),
+		},
+	},
+	SNIPE_allied_tree_gate = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-1049.000, -2868.000, 580.000),
+		AimVectors = 
+		{
+			Vec3(0.461, 0.832, -0.309),
+			Vec3(0.857, 0.456, -0.242),
+		},
+	},
+	SNIPE_allied_tree_rear = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(2007.000, 2602.000, 345.000),
+		AimVectors = 
+		{
+			Vec3(-0.704, -0.679, -0.208),
+			Vec3(-0.941, -0.252, -0.225),
+		},
+	},
+	SNIPE_allied_tree_west = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-2322.000, -468.000, 99.000),
+		AimVectors = 
+		{
+			Vec3(0.218, 0.945, -0.242),
+			Vec3(0.993, -0.052, -0.105),
+		},
+	},
+	SNIPE_axis_bank = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1256.000, -1912.000, -68.672),
+		AimVectors = 
+		{
+			Vec3(-0.874, 0.485, -0.035),
+			Vec3(-0.537, -0.739, 0.407),
+		},
+	},
+	SNIPE_axis_entrance = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1352.000, 872.000, -116.000),
+		AimVectors = 
+		{
+			Vec3(-0.996, 0.087, 0.000),
+		},
+	},
+	SNIPE_axis_ladder = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-1336.000, 632.000, 184.000),
+		AimVectors = 
+		{
+			Vec3(-0.668, -0.742, -0.052),
+			Vec3(-0.257, 0.959, -0.122),
+		},
+	},
+	SNIPE_axis_roof_e = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-8.000, 408.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-0.938, 0.342, -0.052),
+		},
+	},
+	SNIPE_axis_roof_n = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-216.000, 1448.000, 616.000),
+		AimVectors = 
+		{
+			Vec3(-0.500, -0.865, -0.035),
+		},
+	},
+	SNIPE_axis_roof_s = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(-712.000, -328.000, 644.000),
+		AimVectors = 
+		{
+			Vec3(-0.278, -0.909, -0.309),
+			Vec3(0.473, -0.819, -0.326),
+		},
+	},
+	SNIPE_axis_truck = 
+	{
+		GoalType = "Snipe",
+		Position = Vec3(1096.000, 392.000, -128.000),
+		AimVectors = 
+		{
+			Vec3(-0.865, 0.500, 0.035),
+		},
 	},
 	SNIPE_tower = 
 	{
+		GoalType = "Snipe",
 		AimVectors = 
 		{
 			Vec3(-0.820, 0.488, -0.299),

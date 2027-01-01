@@ -3,7 +3,7 @@
 The client joins a listen server started with devmap, moves with setviewpos and
 uses its real tools (dynamite, pliers, touching the flag and the tapes). The log
 is checked for the announcements that the map script must produce, in order.
-Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer|walk|climb|post]"""
+Usage: playtest.py [allies|defence|truck|order|inside|lock|sewer|walk|climb|post|late|race|fence|trees]"""
 import re
 import sys
 
@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "generators"))
 import layout as L
 
 Z = L.Z
-PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7", "walk": "9", "climb": "0", "post": "10"}
+PORTS = {"allies": "1", "defence": "2", "truck": "4", "order": "5", "inside": "6", "sewer": "8", "lock": "7", "walk": "9", "climb": "0", "post": "10", "late": "11", "race": "12", "fence": "13", "trees": "14"}
 NAME = sys.argv[1] if len(sys.argv) > 1 else "allies"
 
 
@@ -258,6 +258,50 @@ elif run == "truck":
         cmd(f"setviewpos {L.PORTAL_X - 330} {round(ty + 190)} {round(zz)} 0 -32 0 1"); sleep(1.5); shot(f"tunnel_{k}")
     sleep(4)
     shot("end")
+elif run == "late":
+    # dynamite at the terminal, armed before the transmission ends and going off after it: the server must go on and the terminal stay solid
+    expect = ["Uplink established", "Signal lost", "Transmission complete", "Hall of Fame is open"]
+    join("b"); go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90); sleep(1)
+    go(lb(704, 950, 3), 270); sleep(47)
+    cmd("team r 2 3"); sleep(5); cmd("god"); dynamite(lb(704, 985, 3), 270)
+    cmd("team b 2 8"); sleep(5); cmd("god"); go(lb(704, 950, 3), 270); sleep(34)
+    walk(lb(704, 1060, 3), 270, 2); cmd("viewpos"); sleep(1); go(lb(704, 1120, 3), 270, 10); sleep(1); shot("after")
+    places = [("the terminal is solid", lambda x, y, z: y > L.BY + 896 + 26)]
+elif run == "race":
+    # the Axis touch the flag between the theft and the lock; half a second is too short for one player, so the wait is made longer here
+    stretch = ("noc_flag", "wait 500", "wait 30000")
+    expect = ["captured the Control Room", "stolen the Master Tapes", "Axis have reclaimed the Control Room", "captured the Control Room"]
+    flag = lambda: (go(lb(1000, 1300, 1), 180), walk(lb(930, 1440, 1), 90), sleep(3))
+    join("b"); flag(); go(lb(1080, 1700, -1), 90); walk(lb(1080, 1800, -1), 90)
+    cmd("team r 2 3"); sleep(5); cmd("god"); flag(); sleep(30); shot("axis")
+    cmd("team b 2 8"); sleep(5); cmd("god"); flag(); shot("allies")
+elif run == "fence":
+    # a sprint across the roof, up on the parapet and off it with a second jump: nobody may come down outside the fence
+    expect, places = [], []
+    join("r")
+    x0, y0, x1, y1 = L.C
+    for bx, hold in ((420, 7), (420, 8), (420, 9), (420, 10), (900, 8), (900, 9), (1150, 8), (1150, 10)):
+        # on the parapet, as far in as it carries: a few steps of a sprint, then the jump. With a wall up to 480 this led 350 units outside.
+        cmd(f"setviewpos {L.BX + bx} {L.BY + L.BL - 30} {Z[3] + 42 + 62} 0 90 0 1"); sleep(1)
+        cmd("+sprint", "+forward", f"wait {hold}", "+moveup"); sleep(1.4); cmd("-moveup"); sleep(1); cmd("-forward", "-sprint", "viewpos"); sleep(0.5)
+        places.append((f"jump to the north at {bx}/{hold}", lambda x, y, z: y < y1))
+elif run == "trees":
+    # the trunks with boards can be climbed, from two sides each
+    from nature import CLIMB
+    from navcheck import parse, bounds
+    steps = [tuple(float(v) for v in k["origin"].split()) for k, _ in parse(ROOT / "src/maps/wf_falkenstein.map") if k.get("model", "").endswith("trunk_steps.md3")]
+    expect, climbs = [], []
+    join("b")
+    for n, (x, y, z) in enumerate(steps):
+        for yaw, dx, dy, up in ((90, 0, -44, -5), (90, 0, -44, 30), (180, 44, 0, -5), (180, 44, 0, 30)):      # on a slope only one of the heights is free
+            go((round(x + dx), round(y + dy), round(z + up)), yaw, -50); cmd("+forward")
+            for _ in range(16):                            # whoever goes on at the top comes down on the other side
+                sleep(0.15); cmd("viewpos")
+            cmd("-forward")
+            climbs.append((f"tree {n} from {yaw}", x, y, z + 95))
+        go((round(x), round(y - 300), round(z + 60)), 90, 0); shot(f"{n}")
+    if len(steps) != len(CLIMB):
+        sys.exit(f"{len(steps)} trees instead of {len(CLIMB)}")
 else:
     # Axis destroys the terminal during the transmission, an allied engineer rebuilds it.
     expect = ["Drainage Culvert has been blown open", "Rear Turnstile has been blown up", "Uplink established", "Uplink Terminal has been destroyed", "Uplink Terminal has been rebuilt",
@@ -278,11 +322,18 @@ cmd("quit")
 stage_assets()
 H = home(f"play_{run}")
 cfg = H / "legacy" / "wfplay.cfg"
+own = H / "legacy" / "maps" / f"{MAPNAME}.script"          # found before the one of the map
+own.unlink(missing_ok=True)
+if "stretch" in globals():
+    text = (ROOT / "src" / "maps" / own.name).read_text("utf-8")
+    head, tail = text.split(f"\n{stretch[0]}\n{{", 1)
+    own.parent.mkdir(parents=True, exist_ok=True)
+    own.write_text(f"{head}\n{stretch[0]}\n{{{tail.replace(stretch[1], stretch[2], 1)}", "utf-8")
 cfg.parent.mkdir(parents=True, exist_ok=True)
 cfg.write_text(lower_cfg("\n".join(out) + "\n"))
 rc, log = run_client([ETDIR / "etl.exe", *engine_args(H), "+set", "r_fullscreen", "0", "+set", "r_mode", "-1", "+set", "r_customwidth", "960",
                       "+set", "r_customheight", "540", "+set", "s_initsound", "0", "+set", "com_maxfps", str(FPS), "+set", "g_gametype", "2",
-                      "+set", "net_port", str(27960 + int(PORTS[run])), "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
+                      "+set", "net_port", str(27960 + int(PORTS[run])), "+set", "g_doWarmup", "0", "+set", "g_userAxisRespawnTime", "5", *(["+set", "g_userAlliedRespawnTime", "3"] if run in ("late", "race") else []), "+set", "g_warmup", "5", "+set", "developer", "1", "+set", "cg_autoactivate", "1",
                       "+devmap", MAPNAME, "+exec", "wfplay.cfg"], H, f"play_{run}.log", timeout=570)
 d = BUILD / "screenshots" / "play"
 d.mkdir(parents=True, exist_ok=True)
@@ -317,6 +368,26 @@ if "through" in globals():
         print("  BLOCKED gate B, positions", at)
     else:
         print("  gate B is open")
+if "places" in globals():
+    at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) (-?\d+)\) :", log)]
+    ok &= len(at) == len(places)
+    for (n, good), q in zip(places, at):
+        ok &= bool(good(*q))
+        print("  ok     " if good(*q) else "  WRONG  ", n, q)
+if "climbs" in globals():
+    at = [tuple(map(int, q)) for q in re.findall(r"\((-?\d+) (-?\d+) (-?\d+)\) :", log)]
+    ok &= len(at) == 16 * len(climbs)
+    best = {}
+    for i, (n, x, y, top) in enumerate(climbs):
+        high = max((c for a, b, c in at[16 * i:16 * i + 16] if abs(a - x) < 40 and abs(b - y) < 40), default=-9999)
+        best[n] = max(high - top, best.get(n, -9999))
+    for n, high in best.items():
+        ok &= high > 20
+        print("  ok     " if high > 20 else "  WRONG  ", n, "eye", round(high), "over the top of the trunk")
+crash = re.search(r"Server crashed: .*", log)               # the client returns to the menu and ends as if nothing had happened
+if crash:
+    ok = False
+    print("  WRONG  ", crash[0])
 for e in globals().get("once", []):
     if log.count(e) > 1:
         ok = False

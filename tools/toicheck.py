@@ -21,6 +21,23 @@ for k, bs in ents:
     ok = k["targetname"] == "truck_toi" or any((a[1] <= hi + 48).all() and (a[2] >= lo - 48).all() for a in aim)
     bad += not ok
     print(f"  {'ok   ' if ok else 'WRONG'} {k['targetname']:20s} -> {k.get('target')} {[a[0] for a in aim]}")
+# A constructible that is destroyed after the script removed its trigger stops the server: it has to go in the same event.
+import re
+script = (ROOT / "src/maps/wf_falkenstein.script").read_text("utf-8")
+blocks = {m[1]: re.findall(r"^\t(\S.*?)\n\t\{(.*?)^\t\}", m[2], re.M | re.S) for m in re.finditer(r"^(\S+)\n\{(.*?)^\}", script, re.M | re.S)}
+for k, bs in ents:
+    if k.get("classname") != "func_constructible" or int(k.get("spawnflags", 0)) & 2:
+        continue
+    for t in (q for q, _ in ents if q.get("classname") == "trigger_objective_info" and q.get("target") == k["targetname"]):
+        for event, body in blocks.get(t.get("scriptname"), []):
+            if not re.search(r"^\t\tremove\b", body, re.M):
+                continue
+            call = f"trigger {t['scriptname']} {event.split()[-1]}\n"
+            for name, events in blocks.items():
+                for e, b in events:
+                    if call in b and f"setstate {k['targetname']} invisible\n" not in b.split(call)[0]:
+                        bad += 1
+                        print(f"  WRONG {name} / {e} removes {t['targetname']}, but {k['targetname']} can still be destroyed: the server would stop")
 # the same sum the game does: heights in steps of 128 cut off towards 0 pick the picture
 import commandmap
 from common import SHIFT

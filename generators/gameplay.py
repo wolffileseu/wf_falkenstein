@@ -401,8 +401,10 @@ def uplink(m):
     s = T("terminal", fit=(1, 1))
     x0, x1, y0 = 664, 744, 896
     o = at((x0 + x1) // 2, y0 + 13, z)
-    m.ent("func_constructible", [lb(x0, y0, z, x1, y0 + 26, z + 36, BODY), lb(x0, y0, z + 36, x1, y0 + 14, z + 96, BODY)],
-          targetname="uplink_terminal", scriptname="uplink_terminal", spawnflags=9)
+    body = lambda: [lb(x0, y0, z, x1, y0 + 26, z + 36, BODY), lb(x0, y0, z + 36, x1, y0 + 14, z + 96, BODY)]
+    m.ent("func_constructible", body(), targetname="uplink_terminal", scriptname="uplink_terminal", spawnflags=9)
+    # the same body for the time after the transmission, see "trigger finale" in mapscript.py
+    m.ent("func_static", body(), targetname="uplink_solid", scriptname="uplink_solid")
     gm(m, "uplink_terminal", "uplink_model", o, 90)
     m.ent("func_static", [lb(x0, y0 + 14, z + 40, x1, y0 + 15, z + 84, {"n": s, "*": METAL})], targetname="term_idle", scriptname="term_idle")
     # burnt-out remains until engineers rebuild it

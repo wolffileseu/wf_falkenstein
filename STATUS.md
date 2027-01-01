@@ -314,7 +314,7 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - Als **1.0.10-rc4** veröffentlicht (30.12.2026, Vorabversion, auf Wort des Autors): 8 Testläufe, Easter Eggs, Automaten, Kameras und Katze bestanden, lädt in 2.60b. Botrunden, Bildrate mit vielen Spielern und Jaymod mit diesem Stand nicht geprüft.
 - Als **1.0.10** veröffentlicht (30.12.2026, auf Wort des Autors), dieselbe Datei wie rc4.
 
-## Version 1.0.11 (in Arbeit, seit 31.12.2026)
+## Version 1.0.11, Vorabversionen rc1 bis rc3 (31.12.2026)
 - **Statustafel:** `MASTER TAPES` blieb nach dem Zurückbringen der Bänder rot, jetzt wieder grün. `mapscript.py` prüft beim Erzeugen, dass jede umkehrbare Zeile zurückschaltet.
 - **Leuchtschilder:** „STROMVERTEILUNG“ (-1) und „USV-ANLAGE“ (-2, beide Seiten) hingen 5 und 3 Units unter der Türkante, jetzt ganz an der Wand. Neue Prüfung `signs` in `geocheck.py`. Beides hat der Map-Prüfer von ET Knowledge gefunden.
 - **Tests rc1:** acht Spieltests, Paket, Easter Eggs, Automaten, Monitor, Katze, Statustafel im Spiel und Laden in 2.60b bestanden. Der Dedicated Server von ET: Legacy 2.86.2 stürzt manchmal vor dem Laden oder beim Beenden ab (Code 11), mit 1.0.10 genauso. Botrunden nicht gelaufen.
@@ -335,6 +335,24 @@ Der erste Spawn der Achse war kahl. Wünsche des Autors, gebaut in `generators/g
 - **Tests rc3:** zehn Spieltests, Easter Eggs, Automaten, Monitor, Katze, Paket, Texturen, 2.60b mit 128 MB (alle Kamerapunkte) und neun Mods bestanden. Botspiele mit der fertigen Datei: ET: Legacy 12 Bots 12:45 und 24 Bots 24:37, No Quarter 12:17, Jaymod 10:17, alle von den Alliierten gewonnen. Mit rc2 hielt die Achse bei 48 und 62 Bots bis zum Zeitlimit, der Testserver stockte dabei stark.
 - Als **1.0.11-rc3** veröffentlicht (31.12.2026, Vorabversion, auf Wort des Autors).
 - **Offen nach rc3:** Bildrate bei papywolf91, Deckenkeile bei Dennis, eine ganze Runde mit Spielern.
+
+## Version 1.0.11 (fertige Version, 01.01.2027)
+- **Zwei Fehler, gefunden von Pinn:** (1) Dynamit am Uplink-Terminal, das nach der Übertragung hochging, beendete den Server: das Terminal war noch zerstörbar, sein `trigger_objective_info` schon entfernt. Im Finale wird es jetzt unsichtbar gestellt, eine feste Kopie bleibt stehen. (2) Der Kontrollraum ließ sich nicht mehr einnehmen, wenn die Flagge zwischen Diebstahl und Sperre berührt wurde. Die ganze Map wurde nach beiden Mustern durchsucht, es gab keine weitere Stelle. Betroffen sind auch 1.0.10 und rc1 bis rc3.
+- **Neue Prüfungen:** `toicheck.py` meldet ein zerstörbares Objekt, dessen Auslöser entfernt wird. `playtest.py` hat die Läufe `late`, `race`, `fence` und `trees` und wertet einen Serverabsturz als Fehler (vorher „PASSED").
+- **Übernommen von Pinn:** fünf Kletterbäume, unsichtbare Wand über dem Zaun bis 928 (vorher 480/520, das Dach liegt auf 744), Bot-Dateien mit 187 statt 104 Zielen, `gridcut`, `planes`, `joinfaces`, `shrink`.
+- **Verworfen:** Pflanzen gleicher Form nur einmal speichern (`foliage`). Spart 7 MB, kostet aber 2 bis 7 % Bildrate, weil eine Gruppe immer ganz gezeichnet wird und so gegen `farcull` arbeitet.
+- **Tests:** 14 Spieltests, Easter Eggs, Automaten, Monitor, Katze, Paket, Texturen und 2.60b mit 128 MB (216 von 217 Bildern) bestanden. In ET: Legacy reichen 90 MB, 80 nicht (rc3: 114). Gegen 1.0.10: 28 % weniger Flächen, im Median +7 % fps, an den langsamsten Stellen +16 % (GTX 1080). Sieben Bot-Runden mit 10 bis 14 Bots, 19:40 bis 28:51, alle von den Alliierten gewonnen.
+- **Rückmeldung zu rc3:** papywolf91 (GTX 1070, 2.60b, N!tmod) 54 fps vor dem Haupttor, 74 im Hof, 114 bis 129 sonst, vorher 40 bis 80. Dennis (Laptop, GTX 1050) 64 bis 125.
+- **Testserver:** `etlded` bricht hier oft beim Start ab, mit 1.0.10 und rc3 genauso häufig, meist vor dem Laden der Map. Ursache offen.
+- **Offen:** `com_hunkMegs 56` im originalen 2.60b. Dafür müssten Möbel und Technik als Spielmodelle nur einmal im Speicher liegen. Nachteil: keine bleibenden Einschusslöcher daran.
+
+## Rückmeldung von Dennis zur Optik draußen (01.01.2027, für die nächste Version)
+- **Bäume:** schweben an Hängen, Stämme ohne Anschluss an den Boden, wiederholen sich; mehr Vielfalt in Größe, Drehung und Verteilung, mehr Büsche und Gras. Einschüsse in Stämme klingen und wirken nicht wie Holz.
+- **Gelände:** Berge wirken wie eine Arena, kantige Flächen, gestreckter oder unscharfer Fels, härtere Übergänge, Steine wie hingestreut.
+- **Licht:** zu viele Straßenlampen, nach unten gerichtete Lampen beleuchten die Felsen darüber, zu hell für Nacht, mehr Kontrast, Satellitenschüssel zu hell, Gras zu hell oder zu satt.
+- **Bach:** kantige Ufer, unnatürliche Übergänge, Anschluss an Beton prüfen; Steine, Pflanzen und nasser Boden am Ufer.
+- **Stimmung:** feiner Nebel in der Ferne, realistischerer Himmel mit ziehenden Wolken, Mond und Gewitter.
+- **Wachhaus:** Tastatur und Maus fehlen, Licht zu gleichmäßig, Kontaktschatten unter Stuhl und Möbeln, Fensterrahmen zu hell.
 
 ## Offene Punkte
 1. Drei Felder der dritten Tafel in der Hall of Fame sind noch frei, gedacht für weitere Tester (`hall_of_fame.txt`). Autor von Caen 2 unbekannt.

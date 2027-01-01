@@ -29,9 +29,10 @@ x0, y0, x1, y1 = L.BX, L.BY, L.BX + L.BW, L.BY + L.BL
 h, f, top = HALF - storm.GAP, "wf_falkenstein/fog", L.Z[3] + 40
 # the brook lies deeper than the yard; the sewer below the yard stays clear
 fx = L.C[0] - 40
-for a, b, c, d, z in ((-h, -h, fx, y0, -190), (fx, -h, h, y0, -64), (-h, y1, h, h, -190), (-h, y0, fx, y1, -190), (fx, y0, x0, y1, -20), (x1, y0, h, y1, -64)):
-    m.add(box(a, b, z, c, d, top, f, True))
-m.add(box(-h, -h, top, h, h, L.SKY_TOP - storm.GAP, f, True))
+fogs = [(a, b, z, c, d, top) for a, b, c, d, z in ((-h, -h, fx, y0, -190), (fx, -h, h, y0, -64), (-h, y1, h, h, -190), (-h, y0, fx, y1, -190), (fx, y0, x0, y1, -20), (x1, y0, h, y1, -64))]
+fogs.append((-h, -h, top, h, h, L.SKY_TOP - storm.GAP))
+for q in fogs:
+    m.add(box(*q, f, True))
 importlib.import_module("instances").build(m)
 m.save(ROOT / "src" / "maps" / "wf_falkenstein.map")
 importlib.import_module("handmade").append(ROOT / "src" / "maps" / "wf_falkenstein.map")

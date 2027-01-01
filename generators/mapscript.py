@@ -83,7 +83,9 @@ E["game_manager"] = {
     "trigger transmission_done": ["accum 5 abort_if_equal 0", "accum 4 abort_if_equal 0", "accum 6 abort_if_equal 1", "accum 6 set 1", "setstate st_uplink default", *status(5, 1, 2),
                                   say("Transmission complete! Project Wolffiles is safe."), "trigger game_manager finale"],
     # second half: Hall of Fame plaques -> truck -> tunnel
-    "trigger finale": ["trigger uplink_toi done", "alertentity hof_door", "trigger truck ready", "trigger game_manager gate_off",
+    # The terminal goes together with its trigger: dynamite that destroys a constructible whose trigger is gone stops the server
+    # with "'trigger_objective_info' has a missing target". The model stays, and uplink_solid keeps it solid for players and bullets.
+    "trigger finale": ["setstate uplink_terminal invisible", "setstate uplink_solid default", "trigger uplink_toi done", "alertentity hof_door", "trigger truck ready", "trigger game_manager gate_off",
                        *[f"setstate {t} default" for t in ("hof_toi", "hof_mcm", "truck_toi", "truck_load")],
                        "wm_set_main_objective 8 0", "wm_set_main_objective 8 1",
                        # the Axis must not spawn next to the plaques, nobody may stand on the truck's road
@@ -179,9 +181,11 @@ E["noc_flag"] = {
     "trigger allied_capture": ["accum 0 abort_if_equal 1", "accum 0 set 1", say("Allies have captured the Control Room!"), "setstate st_noc default",
                                "setstate noc_wobj default", auto(NOC, AL), "trigger game_manager noc_first", "trigger game_manager noc_check_lock"],
     "trigger axis_capture": ["accum 0 abort_if_equal 0", "accum 0 set 0", say("Axis have reclaimed the Control Room!"), "setstate st_noc invisible",
-                             "setstate noc_wobj invisible", auto(SW, AL)],
+                             "setstate noc_wobj invisible", "setstate noc_flag_locked invisible", auto(SW, AL)],
     # The engine sets its own timer right after a capture and would forget a "remove" given in the same moment: two flags, and the Axis could retake it.
-    "trigger lock": ["accum 0 abort_if_equal 0", "wait 500", "setstate noc_flag_locked default", "remove"],
+    # Checked again after the wait: the Axis can touch the flag in that half second, then it stays in play until the next Allied capture.
+    # "remove" takes effect a tenth of a second later, and a touch in that time makes the engine forget it. So the Axis hide the locked flag again, see above.
+    "trigger lock": ["accum 0 abort_if_equal 0", "wait 500", "accum 0 abort_if_equal 0", "setstate noc_flag_locked default", "remove"],
 }
 # --- stage 3b: key card from the office to the reader beside the vault door ---
 E["keycard"] = {
@@ -201,7 +205,7 @@ E["tapes"] = {
 # --- stage 5 ---
 E["uplink_deliver"] = {"death": ["trigger game_manager tapes_delivered"]}
 E["uplink_terminal"] = {
-    "spawn": ["wait 200", "constructible_class 3", "setstate uplink_wreck invisible", "wait 200", "setstate uplink_smoke invisible"],
+    "spawn": ["wait 200", "constructible_class 3", "setstate uplink_wreck invisible", "setstate uplink_solid invisible", "wait 200", "setstate uplink_smoke invisible"],
     "built final": ["setstate uplink_model default", *screen("term_idle"), "setstate uplink_wreck invisible", "setstate uplink_smoke invisible", "trigger game_manager terminal_up"],
     "death": ["setstate uplink_model invisible", "setstate uplink_deliver invisible", "setstate uplink_wreck default", "setstate uplink_smoke default", *screen(), "trigger game_manager terminal_down"],
 }

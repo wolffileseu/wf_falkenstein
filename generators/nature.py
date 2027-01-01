@@ -4,11 +4,17 @@ import math
 import numpy as np
 
 import layout as L
+import md3
 from mapfmt import box, hull
 from terrain import HALF
 
 # trees with a sniper platform on clearings with a view of the yard: x, y, yaw of the open side
 STANDS = [(1580, 2700, 270), (-500, -2740, 90), (-2900, 780, 0)]
+# trees that can be climbed, for snipers: the trunk nearest to the place is taken. Chosen by what is seen from the top of the trunk (eye 254
+# above its foot) free of walls and crowns: the gate with the south yard, the rear turnstile with the north-east yard, the east yard, the
+# west yard with the culvert, the truck between the gate and the village. No spawn point is nearer than 2400: both outposts stand open in the
+# yard, and every tree that sees none of their points sees nothing of the fight either.
+CLIMB = [(-1049, -2868), (2007, 2602), (1997, 1324), (-2322, -468), (327, -3176)]
 
 REL = "models/mapobjects/wf_falkenstein/"
 TREES = ("tree_spruce_a", "tree_spruce_a", "tree_spruce_b", "tree_spruce_b", "tree_spruce_c", "tree_birch", "tree_dead")
@@ -17,7 +23,7 @@ TREES = ("tree_spruce_a", "tree_spruce_a", "tree_spruce_b", "tree_spruce_b", "tr
 def build(m, t):
     rng = np.random.default_rng(1944)
     placed = np.empty((0, 2))
-    count = {}
+    count, trunks = {}, {}
 
     def stand(x, y, yaw):
         c, s = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[yaw]
@@ -117,10 +123,22 @@ def build(m, t):
             a, b = round(x), round(y)
             if name.startswith("tree") and max(abs(x), abs(y)) < L.PLAY:
                 m.add(box(a - 9, b - 9, z - 16, a + 9, b + 9, z + 190, "common/clipweap", True))
+                trunks[a, b] = z
             elif name.startswith("rock"):
                 r, h = (30, 50) if name == "rock_a" else (18, 26)
                 m.add(box(a - r, b - r, z - 16, a + r, b + r, z + round(h * s), "common/clipweap", True))
     t.h = real
+    # A ladder around the whole trunk: up from every side. It is one unit wider than the clip on each side, because the game looks at the
+    # surface of the first brush a player runs into. Boards across the trunk show that it can be climbed.
+    md3.boxes("trunk_steps", [(-20, -2, z, 20, 2, z + 4) if i % 2 else (-2, -20, z, 2, 20, z + 4) for i, z in enumerate(range(-85, 95, 20))],
+              "treestand_inst", (0.02, 0.195, 0.42, 0.245))
+    for p in CLIMB:
+        a, b = min(trunks, key=lambda q: math.dist(p, q))
+        if math.dist(p, (a, b)) > 60:
+            raise SystemExit(f"nature.py: no tree to climb at {p}, the next one stands at {a} {b}")
+        z = trunks[a, b]
+        m.add(box(a - 10, b - 10, z - 16, a + 10, b + 10, z + 190, "common/ladder", True))
+        m.ent("misc_gamemodel", origin=(a, b, z + 95), model=f"{REL}trunk_steps.md3")
     gone = lambda e: e.keys["classname"] == "misc_model" and "origin" in e.keys and dug(*map(float, e.keys["origin"].split()[:2]))
     m.ents[first:] = [e for e in m.ents[first:] if not gone(e)]
     print("nature:", sum(count.values()), count)

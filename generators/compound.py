@@ -59,6 +59,11 @@ def fence_models(m):
               dmg=8, spawnflags=16)                              # once per second, with the barbed wire sound of the game
 
 
+# The invisible wall above the fence. At 480 a sprint jump from the roof (feet at 786) landed on top of it. 928 also stops whoever is
+# faster than a sprint, up to 600 units a second.
+CLIP_TOP = 928
+
+
 def fence_run(o, axis, at, u0, u1):
     """Twin-wire mesh panels; posts and NATO wire are models, see fence_models()."""
     f = T("fence_panel", 0.125)
@@ -68,8 +73,8 @@ def fence_run(o, axis, at, u0, u1):
     else:
         o.append(box(at - 1, u0, 0, at + 1, u1, FENCE_H, {"e": f, "w": f, "*": CAULK}, True))
     clip = "common/clip"
-    o.append(box(u0, at - 4, FENCE_H, u1, at + 4, 480, clip, True) if axis == "x"
-             else box(at - 4, u0, FENCE_H, at + 4, u1, 480, clip, True))
+    o.append(box(u0, at - 4, FENCE_H, u1, at + 4, CLIP_TOP, clip, True) if axis == "x"
+             else box(at - 4, u0, FENCE_H, at + 4, u1, CLIP_TOP, clip, True))
     # low kerb
     o.append(box(u0, at - 8, 0, u1, at + 8, 8, YARD, True) if axis == "x" else box(at - 8, u0, 0, at + 8, u1, 8, YARD, True))
 
@@ -93,7 +98,7 @@ def fences():
     for x in (g[0] - 32, g[1]):
         o.append(box(x, y - 16, 0, x + 32, y + 16, 208, {"*": EXT}, True))
     o.append(box(g[0] - 32, y - 16, 208, g[1] + 32, y + 16, 288, {"*": METAL}, True))
-    o.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, 520, "common/clip", True))
+    o.append(box(g[0] - 32, y - 12, 288, g[1] + 32, y + 12, CLIP_TOP, "common/clip", True))
     # breach N: posts stay when the segment is gone
     # turnstile between two plates, the fence goes on above it
     for a, b in ((bn[0], bn[0] + 12), (bn[1] - 12, bn[1])):
@@ -101,7 +106,7 @@ def fences():
     f = T("fence_panel", 0.125)
     o.append(box(bn[0], C[3] - 1, 124, bn[1], C[3] + 1, FENCE_H, {"n": f, "s": f, "*": CAULK}, True))
     RUNS.append(("x", C[3], *bn))
-    o.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, 480, "common/clip", True))
+    o.append(box(bn[0], C[3] - 4, 124, bn[1], C[3] + 4, CLIP_TOP, "common/clip", True))
     return o
 
 

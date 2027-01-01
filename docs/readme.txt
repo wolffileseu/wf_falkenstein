@@ -34,8 +34,14 @@ Axis      Stop them until the time is up.
 Limits    Time limit 30 minutes.
 
 Bots      Optional files for Omni-Bot come in wf_falkenstein_bots.zip.
-New       1.0.11: the status board shows the tapes as safe again once
-          they are back, signs above two doors sit on the wall.
+New       1.0.11: the server no longer stops when dynamite at the Uplink
+          Terminal goes off after the transmission, the Allies can always
+          take the Control Room again, five trees to climb, no way over the
+          fence from the roof, higher frame rate, smaller download, worn
+          walls and floors, a brighter Command Post with announcements,
+          ducts and crates on the top floor, no black wedges in ceilings,
+          new bot files, the status board shows the tapes as safe again
+          once they are back.
           1.0.10: after the feedback of the players: round hills instead of
           sharp edges, soft transitions between grass, earth and rock, no
           floating trees, more bushes and stones, the water in the sewer
@@ -83,6 +89,9 @@ New       1.0.11: the status board shows the tapes as safe again once
           lamps outside, office of the map testers on the top floor.
 Author    wahke for Wolffiles.eu
 Tested by =WF= Dennis, La-Co@sT, RendeL
+Thanks to Pinn (github.com/pinickitty): two repairs in the map script,
+          the trees that can be climbed, the higher wall above the fence,
+          less memory and a smaller download, new bot files (1.0.11)
 License   CC BY-NC-SA 4.0: own versions are welcome, name the author, no
           commercial use, same license. Works of others keep their terms.
 Credits   See wf_falkenstein_sound_credits.txt in this pk3 and CREDITS.md in
@@ -122,9 +131,15 @@ Achse         Sie aufhalten, bis die Zeit um ist.
 Limits        Zeitlimit 30 Minuten.
 
 Bots          Dateien fuer Omni-Bot gibt es in wf_falkenstein_bots.zip.
-Neu           1.0.11: Die Statustafel zeigt die Baender wieder als sicher
-              an, sobald sie zurueck sind, die Schilder ueber zwei
-              Tueren sitzen ganz an der Wand.
+Neu           1.0.11: Der Server haelt nicht mehr an, wenn Dynamit am
+              Uplink-Terminal nach der Uebertragung hochgeht, die Allies
+              koennen den Kontrollraum immer wieder einnehmen, fuenf
+              Kletterbaeume, kein Weg mehr vom Dach ueber den Zaun, mehr
+              Bilder pro Sekunde, kleinerer Download, Gebrauchsspuren an
+              Waenden und Boeden, hellerer Command Post mit Ansagen, Kanaele
+              und Kisten im 2. Stock, keine schwarzen Keile in den Decken,
+              neue Bot-Dateien, die Statustafel zeigt die Baender wieder als
+              sicher an, sobald sie zurueck sind.
               1.0.10: Nach Rueckmeldungen der Spieler: runde Huegel statt
               scharfer Kanten, weiche Uebergaenge zwischen Gras, Erde und
               Fels, keine schwebenden Baeume, mehr Buesche und Steine, das
@@ -176,6 +191,10 @@ Neu           1.0.11: Die Statustafel zeigt die Baender wieder als sicher
               leuchtende Lampen draussen, Buero der Map-Tester im 2. Stock.
 Autor         wahke fuer Wolffiles.eu
 Getestet von  =WF= Dennis, La-Co@sT, RendeL
+Dank an       Pinn (github.com/pinickitty): zwei Reparaturen im
+              Map-Script, die Kletterbaeume, die hoehere Wand ueber dem
+              Zaun, weniger Speicher, kleinerer Download, neue
+              Bot-Dateien (1.0.11)
 Lizenz        CC BY-NC-SA 4.0: Eigene Versionen sind willkommen, mit
               Namensnennung, nicht kommerziell, unter gleicher Lizenz.
               Werke anderer behalten ihre Bedingungen.

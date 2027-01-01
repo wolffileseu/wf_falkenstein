@@ -245,6 +245,8 @@ game_manager
 
 	trigger finale
 	{
+		setstate uplink_terminal invisible
+		setstate uplink_solid default
 		trigger uplink_toi done
 		alertentity hof_door
 		trigger truck ready
@@ -2656,6 +2658,7 @@ noc_flag
 		wm_announce "Axis have reclaimed the Control Room!"
 		setstate st_noc invisible
 		setstate noc_wobj invisible
+		setstate noc_flag_locked invisible
 		setautospawn "Southwest Staging Area" 1
 	}
 
@@ -2663,6 +2666,7 @@ noc_flag
 	{
 		accum 0 abort_if_equal 0
 		wait 500
+		accum 0 abort_if_equal 0
 		setstate noc_flag_locked default
 		remove
 	}
@@ -2744,6 +2748,7 @@ uplink_terminal
 		wait 200
 		constructible_class 3
 		setstate uplink_wreck invisible
+		setstate uplink_solid invisible
 		wait 200
 		setstate uplink_smoke invisible
 	}

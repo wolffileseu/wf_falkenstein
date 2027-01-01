@@ -13,14 +13,32 @@ global Map =
 	Power = false,			// power distribution destroyed
 	Card = false,			// key card used
 	Vault = false,
+	CardOut = false,		// key card on its way to the vault
 	Stolen = false,			// tapes taken at least once
+	Tapes = false,			// tapes out of the vault, not delivered
 	Sending = false,		// tapes delivered
 	Terminal = true,		// terminal intact
+	Late = false,			// transmission too far for dynamite
+	Starts = 0,				// how often the transmission has started
 	Finale = false,
 	Driving = false,		// all plaques loaded
 	Gate = false,			// which ways into the yard are open
 	Rear = false,
 	Culvert = false,
+	Sewer = false,			// the way out of the sewer is open: grate blown and no boards in it
+	Asked = {},				// game id -> when Map.Clear() was called for it, and what came out
+	Free = {},
+	Perch = { SNIPE_tower = 2400, SNIPE_allied_tree_gate = 2650, SNIPE_allied_hill_gate = 2400, SNIPE_allied_tree_rear = 2400, SNIPE_allied_hill_rear = 2400, SNIPE_allied_stand = 2400, SNIPE_allied_tree_east = 2400, SNIPE_allied_tree_west = 2400, SNIPE_axis_roof_s = 2650, SNIPE_axis_ladder = 2400, SNIPE_axis_entrance = 2400, SNIPE_axis_roof_n = 2400, SNIPE_axis_roof_e = 2400, SNIPE_axis_truck = 2400, SNIPE_axis_bank = 2400 },	// the places for snipers, and how far one sees there
+	Camp = { SNIPE_allied_tree_gate = { 1, 4 }, SNIPE_allied_hill_gate = { 1, 4 }, SNIPE_allied_tree_west = { 1, 2 }, SNIPE_allied_tree_east = { 3, 4 }, SNIPE_allied_tree_rear = { 3, 2 }, SNIPE_allied_hill_rear = { 3, 2 }, SNIPE_allied_stand = { 3, 2 } },	// the camps they belong to
+	Sniper = "",			// camp and stage they are switched for
+	Truck = null,			// where the truck is
+	InGate = false,			// the truck is in the Main Gate
+	Mortar = false,			// this round the Axis soldier brings a mortar instead of the machine gun
+	Many = true,			// five or more Axis players
+	Held = 0,				// seconds of stage 3
+	Wreck = false,			// the truck stands damaged
+	Lost = 0,				// seconds it has stood damaged on its way, all stops together
+	State = "",				// what Map.Shift() was called for last
 	Slots = {},				// game id of an allied bot -> its number in the team
 	NumSlots = 1,			// an empty entry counts as 0
 	Spot = {},				// game id -> spawn point it uses
@@ -58,6 +76,364 @@ global Map =
 		if ( Map.Rear ) { return { 3, 2 }; }
 		if ( Map.Gate ) { return { 1, 4 }; }
 		return { 1, 2 };
+	},
+
+	// 1 perimeter, 2 entrance, 3 Control Room, power and key card, 4 tapes, 5 transmission, 6 plaques, 7 truck
+	Stage = function()
+	{
+		if ( Map.Driving ) { return 7; }
+		if ( Map.Finale ) { return 6; }
+		if ( Map.Sending ) { return 5; }
+		if ( Map.Vault ) { return 4; }
+		if ( Map.Mantrap || Map.Power ) { return 3; }
+		if ( Map.Perimeter ) { return 2; }
+		return 1;
+	},
+
+	// where the truck is: 0 yard and gate, 1 bends behind the gate, 2 first slope, 3 second slope, 4 near the tunnel
+	Leg = function()
+	{
+		goal = GetGoal( "MOVER_truck" );
+		if ( goal ) { Map.Truck = GetEntPosition( goal.GetEntity() ); }
+		p = Map.Truck;
+		Map.InGate = false;
+		if ( !p ) { return 0; }
+		if ( p.x < 300 && p.y < -850 && p.y > -1400 ) { Map.InGate = true; }
+		if ( p.y > -1300 && p.x < 1700 ) { return 0; }
+		if ( p.x < 850 ) { return 1; }
+		if ( p.x < 2000 ) { return 2; }
+		if ( p.x < 3050 ) { return 3; }
+		return 4;
+	},
+
+	Hold = function( team, priority, goals )
+	{
+		Map.On( team, goals );
+		foreach ( name in goals ) { SetGoalPriority( name, priority, team ); }
+	},
+
+	// the guns in the watchtower and the windows all look at the yard: nobody sits there while the fight is somewhere else.
+	// Only the south gun of the tower is worth a man, it sees the truck as well.
+	Guns = function( ph, leg )
+	{
+		mgs = {};
+		GetGoals( mgs, 0, "MOUNTMG42_.*" );
+		foreach ( goal in mgs )
+		{
+			p = goal.GetPosition();
+			south = p.z < 300 && p.y < 1614;
+			Map.Off( TEAM.AXIS, goal.GetName() );
+			if ( ph == 1 || ph == 7 && leg < 1 || ph == 6 && ( south || p.z > 300 ) )
+			{
+				if ( south ) { Map.Hold( TEAM.AXIS, 0.65, { goal.GetName() } ); }
+				else { Map.Hold( TEAM.AXIS, 0.55, { goal.GetName() } ); }
+			}
+		}
+	},
+
+	// Who holds what. The Axis defend one stage ahead: from their spawn they come too late once something has fallen.
+	Shift = function( ph, leg )
+	{
+		Map.Off( TEAM.AXIS, { "DEFEND_rear_1", "DEFEND_rear_3", "DEFEND_gate_5", "DEFEND_gate_6", "DEFEND_culvert_.*", "DEFEND_rear_2", "DEFEND_gate_[1-4]", "SNIPE_tower", "DEFEND_mantrap_[145]", "DEFEND_mantrap_2", "DEFEND_mantrap_3", "DEFEND_mantrap_.*", "DEFEND_card_1", "DEFEND_card_2", "DEFEND_card_3", "DEFEND_control_1", "DEFEND_control_.*", "DEFEND_power_5", "DEFEND_power_3", "DEFEND_power_1", "DEFEND_power_2", "DEFEND_power_4", "DEFEND_vault_.*", "DEFEND_vault_2", "DEFEND_vault_[134]", "DEFEND_uplink_.*", "DEFEND_plaques_2", "DEFEND_plaques_3", "DEFEND_plaques_1", "DEFEND_plaques_4", "DEFEND_truck_.*", "DEFEND_road8_.*", "DEFEND_road13_.*", "DEFEND_road18_.*", "PLANTMINE_axis_road_.*", "CHECKPOINT_noc_flag", "PLANT_Uplink_Terminal", "PLANT_Truck", "DEFEND_axis_hall_1", "DEFEND_axis_hall_2", "DEFEND_axis_ground_1", "DEFEND_axis_ladder", "DEFEND_axis_up_1", "DEFEND_axis_roof_1", "DEFEND_axis_roof_2", "DEFEND_axis_roof_3", "DEFEND_axis_plaque_1", "DEFEND_axis_plaque_2", "DEFEND_axis_plaque_3", "DEFEND_axis_gate_1", "DEFEND_axis_gate_2", "DEFEND_axis_road_1", "DEFEND_axis_road_2", "PLANTMINE_axis_gate_1", "PLANTMINE_axis_gate_2", "PLANTMINE_axis_rear_1", "PLANTMINE_axis_rear_2", "PLANTMINE_axis_road_1", "PLANTMINE_axis_road_2", "PLANTMINE_axis_road_3", "PLANTMINE_axis_road_4", "PLANTMINE_axis_road_5", "PLANTMINE_axis_road_6", "MOBILEMG42_axis_gate", "MOBILEMG42_axis_rear", "MOBILEMG42_axis_entrance_1", "MOBILEMG42_axis_entrance_2", "MOBILEMG42_axis_roof_1", "MOBILEMG42_axis_roof_2", "MOBILEMG42_axis_core", "MOBILEMG42_axis_truck", "MOBILEMORTAR_axis_road", "MOBILEMORTAR_axis_terminal", "SNIPE_axis_roof_s", "SNIPE_axis_ladder", "SNIPE_axis_entrance", "SNIPE_axis_roof_n", "SNIPE_axis_roof_e", "SNIPE_axis_truck", "SNIPE_axis_bank", "ARTILLERY_S_axis_south", "CALLARTILLERY_axis_south", "ARTILLERY_S_axis_north", "CALLARTILLERY_axis_north", "AIRSTRIKE_axis_gate", "AIRSTRIKE_axis_rear", "ARTILLERY_S_axis_terminal", "CALLARTILLERY_axis_terminal", "CAMP_axis_panzer_truck", "CAMP_axis_panzer_road_1", "CAMP_axis_panzer_road_2", "GRENADE_axis_truck_gate", "SMOKEBOMB_axis_terminal" } );
+		Map.Off( TEAM.ALLIES, { "ATTACK_vault_.*", "MOBILEMG42_allied_rear", "SNIPE_allied_tree_gate", "SNIPE_allied_hill_gate", "SNIPE_allied_tree_rear", "SNIPE_allied_hill_rear", "SNIPE_allied_stand", "SNIPE_allied_tree_east", "SNIPE_allied_tree_west", "ARTILLERY_S_allied_yard_e", "CALLARTILLERY_allied_gate_yard", "SMOKEBOMB_allied_gate", "SMOKEBOMB_allied_rear", "SMOKEBOMB_allied_entrance", "SMOKEBOMB_allied_truck", "ATTACK_way_1", "ATTACK_way_2", "ATTACK_hall_1", "ATTACK_hall_2" } );
+		if ( ph == 1 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_rear_1", "DEFEND_rear_3", "DEFEND_gate_5", "DEFEND_gate_6" } ); }
+		if ( ph == 1 ) { Map.Hold( TEAM.AXIS, 0.58, { "DEFEND_culvert_.*" } ); }
+		if ( ph == 1 ) { Map.Hold( TEAM.AXIS, 0.5, { "DEFEND_rear_2", "DEFEND_gate_[1-4]" } ); }
+		if ( ph == 1 || ph == 2 ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_tower" } ); }
+		if ( ph == 2 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_mantrap_[145]" } ); }
+		if ( ph == 2 ) { Map.Hold( TEAM.AXIS, 0.64, { "DEFEND_mantrap_2", "DEFEND_mantrap_3" } ); }
+		if ( ph == 3 && !Map.Mantrap ) { Map.Hold( TEAM.AXIS, 0.55, { "DEFEND_mantrap_.*" } ); }
+		if ( ph == 2 || ph == 3 && !Map.Card && !Map.CardOut ) { Map.Hold( TEAM.AXIS, 0.67, { "DEFEND_card_1" } ); }
+		if ( ph == 3 && !Map.Card && !Map.CardOut ) { Map.Hold( TEAM.AXIS, 0.56, { "DEFEND_card_2", "DEFEND_card_3" } ); }
+		if ( ph == 2 && Map.Many ) { Map.Hold( TEAM.AXIS, 0.62, { "DEFEND_control_1" } ); }
+		if ( ph == 3 || ph == 4 && !Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.55, { "DEFEND_control_.*" } ); }
+		if ( ph == 2 && Map.Culvert ) { Map.Hold( TEAM.AXIS, 0.63, { "DEFEND_power_5" } ); }
+		if ( ph == 3 && !Map.Power ) { Map.Hold( TEAM.AXIS, 0.64, { "DEFEND_power_3" } ); }
+		if ( ph == 3 && !Map.Power ) { Map.Hold( TEAM.AXIS, 0.57, { "DEFEND_power_5" } ); }
+		if ( ph == 3 && !Map.Power ) { Map.Hold( TEAM.AXIS, 0.52, { "DEFEND_power_1", "DEFEND_power_2", "DEFEND_power_4" } ); }
+		if ( ph == 3 && Map.CardOut ) { Map.Hold( TEAM.AXIS, 0.66, { "DEFEND_vault_.*" } ); }
+		if ( ph == 3 && !Map.CardOut ) { Map.Hold( TEAM.AXIS, 0.57, { "DEFEND_vault_2" } ); }
+		if ( ph == 3 && !Map.CardOut ) { Map.Hold( TEAM.AXIS, 0.53, { "DEFEND_vault_[134]" } ); }
+		if ( ph == 4 && !Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.64, { "DEFEND_vault_.*" } ); }
+		if ( ph == 5 || ph == 4 && Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_uplink_.*" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.66, { "DEFEND_plaques_2", "DEFEND_plaques_3" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_plaques_1", "DEFEND_plaques_4" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.5, { "DEFEND_truck_.*" } ); }
+		if ( ph == 7 && leg < 1 ) { Map.Hold( TEAM.AXIS, 0.55, { "DEFEND_truck_.*" } ); }
+		if ( ph == 7 && leg < 2 ) { Map.Hold( TEAM.AXIS, 0.58, { "DEFEND_road8_.*" } ); }
+		if ( ph == 7 && leg < 3 ) { Map.Hold( TEAM.AXIS, 0.58, { "DEFEND_road13_.*" } ); }
+		if ( ph == 7 && leg > 0 ) { Map.Hold( TEAM.AXIS, 0.58, { "DEFEND_road18_.*" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.59, { "PLANTMINE_axis_road_.*" } ); }
+		if ( ph >= 3 && ph < 7 ) { Map.Hold( TEAM.AXIS, 0.65, { "CHECKPOINT_noc_flag" } ); }
+		if ( ( ph == 5 || ph == 4 && Map.Tapes ) && Map.Terminal && !Map.Late ) { Map.Hold( TEAM.AXIS, 0.9, { "PLANT_Uplink_Terminal" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.8, { "PLANT_Truck", "SNIPE_axis_truck" } ); }
+		if ( ph == 3 && Map.CardOut || ph == 4 && !Map.Tapes ) { Map.Hold( TEAM.ALLIES, 0.5, { "ATTACK_vault_.*" } ); }
+		if ( ph == 4 && !Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_axis_hall_1", "DEFEND_axis_hall_2" } ); }
+		if ( ph == 4 && Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.62, { "DEFEND_axis_ground_1", "DEFEND_axis_ladder", "DEFEND_axis_up_1" } ); }
+		if ( ph == 4 && Map.Many || ph == 5 ) { Map.Hold( TEAM.AXIS, 0.65, { "DEFEND_axis_roof_1" } ); }
+		if ( ph == 5 || ph == 4 && Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.61, { "DEFEND_axis_roof_2", "DEFEND_axis_roof_3" } ); }
+		if ( ph == 6 || ph == 5 && Map.Late ) { Map.Hold( TEAM.AXIS, 0.65, { "DEFEND_axis_plaque_1", "DEFEND_axis_plaque_2" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.61, { "DEFEND_axis_plaque_3" } ); }
+		if ( ph == 7 && leg < 1 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_axis_gate_1", "DEFEND_axis_gate_2" } ); }
+		if ( ph == 7 && leg < 2 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_axis_road_1" } ); }
+		if ( ph == 7 && leg > 0 ) { Map.Hold( TEAM.AXIS, 0.6, { "DEFEND_axis_road_2" } ); }
+		if ( ph == 2 && Map.Gate ) { Map.Hold( TEAM.AXIS, 0.8, { "PLANTMINE_axis_gate_1", "PLANTMINE_axis_gate_2" } ); }
+		if ( ph == 2 && Map.Rear ) { Map.Hold( TEAM.AXIS, 0.8, { "PLANTMINE_axis_rear_1", "PLANTMINE_axis_rear_2" } ); }
+		if ( ph == 7 && leg < 1 ) { Map.Hold( TEAM.AXIS, 0.79, { "PLANTMINE_axis_road_1", "PLANTMINE_axis_road_2", "PLANTMINE_axis_road_3" } ); }
+		if ( ph == 7 && leg < 2 ) { Map.Hold( TEAM.AXIS, 0.79, { "PLANTMINE_axis_road_4", "PLANTMINE_axis_road_5" } ); }
+		if ( ph == 7 && leg < 3 ) { Map.Hold( TEAM.AXIS, 0.79, { "PLANTMINE_axis_road_6" } ); }
+		if ( ph == 1 && !Map.Mortar ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMG42_axis_gate", "MOBILEMG42_axis_rear" } ); }
+		if ( ph == 2 && !Map.Mortar ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMG42_axis_entrance_1", "MOBILEMG42_axis_entrance_2" } ); }
+		if ( ( ph == 5 || ph == 4 && Map.Tapes ) && !Map.Mortar ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMG42_axis_roof_1", "MOBILEMG42_axis_roof_2" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMG42_axis_core", "MOBILEMG42_axis_truck" } ); }
+		if ( ph == 1 ) { Map.Hold( TEAM.ALLIES, 0.78, { "MOBILEMG42_allied_rear" } ); }
+		if ( ph == 1 && Map.Mortar ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMORTAR_axis_road" } ); }
+		if ( ph == 5 && Map.Mortar ) { Map.Hold( TEAM.AXIS, 0.78, { "MOBILEMORTAR_axis_terminal" } ); }
+		if ( ph == 1 || ph == 2 && Map.Gate ) { Map.Hold( TEAM.ALLIES, 0.86, { "SNIPE_allied_tree_gate", "SNIPE_allied_hill_gate" } ); }
+		if ( ph == 1 || ph == 2 && Map.Rear ) { Map.Hold( TEAM.ALLIES, 0.86, { "SNIPE_allied_tree_rear", "SNIPE_allied_hill_rear", "SNIPE_allied_stand" } ); }
+		if ( ph == 1 || ph == 2 ) { Map.Hold( TEAM.ALLIES, 0.86, { "SNIPE_allied_tree_east" } ); }
+		if ( ph == 1 || ph == 2 && Map.Culvert ) { Map.Hold( TEAM.ALLIES, 0.86, { "SNIPE_allied_tree_west" } ); }
+		if ( ph == 1 || ph == 2 && Map.Gate ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_axis_roof_s" } ); }
+		if ( ph == 1 || ph == 2 && Map.Culvert ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_axis_ladder" } ); }
+		if ( ph == 2 ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_axis_entrance" } ); }
+		if ( ph == 5 || ph == 4 && Map.Tapes ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_axis_roof_n", "SNIPE_axis_roof_e" } ); }
+		if ( ph == 7 && leg < 2 ) { Map.Hold( TEAM.AXIS, 0.8, { "SNIPE_axis_bank" } ); }
+		if ( ph == 1 ) { Map.Hold( TEAM.AXIS, 0.8, { "ARTILLERY_S_axis_south", "CALLARTILLERY_axis_south", "ARTILLERY_S_axis_north", "CALLARTILLERY_axis_north", "AIRSTRIKE_axis_gate", "AIRSTRIKE_axis_rear" } ); }
+		if ( ph == 5 ) { Map.Hold( TEAM.AXIS, 0.8, { "ARTILLERY_S_axis_terminal", "CALLARTILLERY_axis_terminal" } ); }
+		if ( ph == 2 ) { Map.Hold( TEAM.ALLIES, 0.8, { "ARTILLERY_S_allied_yard_e", "CALLARTILLERY_allied_gate_yard" } ); }
+		if ( ph == 7 && leg < 1 ) { Map.Hold( TEAM.AXIS, 0.72, { "CAMP_axis_panzer_truck" } ); }
+		if ( ph == 7 && leg < 2 ) { Map.Hold( TEAM.AXIS, 0.72, { "CAMP_axis_panzer_road_1" } ); }
+		if ( ph == 7 && leg > 0 ) { Map.Hold( TEAM.AXIS, 0.72, { "CAMP_axis_panzer_road_2" } ); }
+		if ( ph == 7 && Map.InGate ) { Map.Hold( TEAM.AXIS, 0.8, { "GRENADE_axis_truck_gate" } ); }
+		if ( ph == 1 && !Map.Gate ) { Map.Hold( TEAM.ALLIES, 0.86, { "SMOKEBOMB_allied_gate" } ); }
+		if ( ph == 1 && !Map.Rear ) { Map.Hold( TEAM.ALLIES, 0.86, { "SMOKEBOMB_allied_rear" } ); }
+		if ( ph == 2 ) { Map.Hold( TEAM.ALLIES, 0.86, { "SMOKEBOMB_allied_entrance" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.ALLIES, 0.86, { "SMOKEBOMB_allied_truck" } ); }
+		if ( ph == 5 ) { Map.Hold( TEAM.AXIS, 0.86, { "SMOKEBOMB_axis_terminal" } ); }
+		if ( ph == 4 && Map.Tapes ) { Map.Hold( TEAM.ALLIES, 0.75, { "ATTACK_way_1", "ATTACK_way_2" } ); }
+		if ( ph == 6 ) { Map.Hold( TEAM.ALLIES, 0.6, { "ATTACK_hall_1", "ATTACK_hall_2" } ); }
+		Map.Guns( ph, leg );
+		// in the halls bots blow themselves up with rockets and rifle grenades: machine pistols for the fight inside the building
+		foreach ( team in { TEAM.AXIS, TEAM.ALLIES } )
+		{
+			WeaponTable.SetWeaponTeamAvailability( team, CLASS.SOLDIER, { WEAPON.MP40, WEAPON.THOMPSON }, ph == 3 || ph == 4 );
+			WeaponTable.SetWeaponTeamAvailability( team, CLASS.SOLDIER, WEAPON.PANZERFAUST, ph < 3 || ph > 4 );
+			WeaponTable.SetWeaponTeamAvailability( team, CLASS.ENGINEER, { WEAPON.KAR98, WEAPON.CARBINE }, ph < 3 || ph > 4 );
+		}
+	},
+
+	// The classes follow the size of the team, players included. The numbers add up to the team for 4 to 10 a side:
+	// Omni-Bot gives every man above them some class of its own choice. The second Axis engineer decides a lot, because the Power
+	// Distribution is 9 s from their spawn: with him nearly every dynamite there is defused. A team of four needs him, without him
+	// the Allies won every round. In a team of eight or more he comes back as field ops when stage 3 has lasted seven minutes,
+	// otherwise the Allies often stay in the basement until the end.
+	Classes = function()
+	{
+		count = { 0, 0, 0, 0 };
+		for ( i = 0; i < 64; i += 1 )
+		{
+			if ( EntityIsValid( i ) )
+			{
+				t = GetEntTeam( i );
+				if ( t == TEAM.AXIS || t == TEAM.ALLIES ) { count[ t ] = count[ t ] + 1; }
+			}
+		}
+		Map.Many = count[ TEAM.AXIS ] > 4;
+
+		n = count[ TEAM.AXIS ];
+		c = Server.MinClassCount[ TEAM.AXIS ];
+		late = Map.Held >= 420;
+		// five to seven: until stage 3 has lasted 240 s or the power is gone. He comes instead of the covert ops, the second medic
+		// or the second soldier
+		two = n > 4 && n < 8 && Map.Held < 240 && !Map.Power;
+		c[ CLASS.ENGINEER ] = 1 + ToInt( n == 4 || two ) + ToInt( n > 7 && !late );
+		c[ CLASS.MEDIC ] = 1 + ToInt( n > 5 && !( n == 6 && two ) ) + ToInt( n > 9 );
+		c[ CLASS.FIELDOPS ] = 1 + ToInt( n > 7 && late ) + ToInt( n > 8 );
+		c[ CLASS.COVERTOPS ] = ToInt( n > 4 && !( n == 5 && two ) );
+		c[ CLASS.SOLDIER ] = ToInt( n > 4 ) + ToInt( n > 6 && !( n == 7 && two ) );
+		if ( Map.Driving && n > 3 && n < 7 )
+		{
+			// two men with the Panzerfaust against the truck are worth more than the sniper, or with four men the field ops and
+			// the second engineer
+			c[ CLASS.COVERTOPS ] = 0;
+			c[ CLASS.SOLDIER ] = 2;
+			c[ CLASS.ENGINEER ] = 1;
+			c[ CLASS.FIELDOPS ] = ToInt( n > 4 );
+		}
+
+		n = count[ TEAM.ALLIES ];
+		c = Server.MinClassCount[ TEAM.ALLIES ];
+		c[ CLASS.ENGINEER ] = 2 + ToInt( n > 8 );
+		c[ CLASS.MEDIC ] = 1 + ToInt( n > 6 );
+		c[ CLASS.FIELDOPS ] = 1 + ToInt( n > 9 );
+		c[ CLASS.COVERTOPS ] = ToInt( n > 4 );
+		c[ CLASS.SOLDIER ] = ToInt( n > 5 ) + ToInt( n > 7 );
+		after = { 120, 0, 120, 60 };		// for 5, 6, 7 and 8 players
+		if ( Map.Driving && n > 4 && n < 9 && Map.Lost >= after[ n - 5 ] )
+		{
+			// the truck stands damaged for more than half of its way, and often no engineer is alive near it: a third one is worth
+			// more there than the covert ops
+			c[ CLASS.COVERTOPS ] = 0;
+			c[ CLASS.ENGINEER ] = c[ CLASS.ENGINEER ] + 1;
+		}
+	},
+
+	// May this bot fire the Panzerfaust at its target? Omni-Bot does not look for mates in the line of fire: a wave that runs out of
+	// the building in a row shot its own first men, and the shooter with them. No rocket while a mate is in the way or at the target.
+	Clear = function( bot, target )
+	{
+		from = bot.GetPosition();
+		way = GetEntPosition( target ) - from;
+		far = way.Length();
+		way = way * ( 1.0 / Max( far, 1.0 ) );
+		me = bot.GetGameId();
+		for ( i = 0; i < 64; i += 1 )
+		{
+			if ( i != me && EntityIsValid( i ) && GetEntTeam( i ) == bot.GetTeam() && !GetEntFlags( i, ENTFLAG.DEAD ) )
+			{
+				v = GetEntPosition( i ) - from;
+				along = v.DotProduct( way );
+				if ( along > 0 && along < far + 220 )
+				{
+					side = v - way * along;
+					side = side.Length();
+					if ( side < 90 || along > far - 220 && side < 220 ) { return false; }
+				}
+			}
+		}
+		return true;
+	},
+
+	// how much a bot wants the Panzerfaust, Omni-Bot asks for every enemy in sight; 0 = he takes another weapon and keeps the rocket
+	Rocket = function( bot, info )
+	{
+		target = bot.GetTarget();
+		if ( info.Class == CLASS.BREAKABLE ) { return 0; }
+		if ( !target || info.Distance < 400 ) { return 0.2; }
+		id = bot.GetGameId();
+		if ( Map.Asked[ id ] != GetTime() )
+		{
+			Map.Asked[ id ] = GetTime();
+			Map.Free[ id ] = Map.Clear( bot, target );
+		}
+		if ( Map.Free[ id ] ) { return 0.8; }
+		return 0;
+	},
+
+	Rockets = function()
+	{
+		foreach ( bot in BotTable )
+		{
+			if ( bot.GetClass() == CLASS.SOLDIER )
+			{
+				gun = bot.GetWeapon( WEAPON.PANZERFAUST );
+				if ( gun ) { gun.PrimaryFire.CalculateDesirability = Map.Rocket; }
+			}
+		}
+	},
+
+	// The places outside lie up to 9000 from the camp a sniper comes from. He takes one that belongs to his camp, or none at all.
+	Nearby = function()
+	{
+		foreach ( bot in BotTable )
+		{
+			if ( bot.GetTeam() == TEAM.ALLIES && bot.GetClass() == CLASS.COVERTOPS )
+			{
+				spot = Map.Spot[ bot.GetGameId() ];
+				key = "" + spot + Map.State;
+				if ( spot == null || key == Map.Sniper ) { return; }
+				Map.Sniper = key;
+				foreach ( name and camps in Map.Camp )
+				{
+					p = 0.86 * ToInt( spot == 0 );			// from the Control Room every place that is switched on
+					foreach ( camp in camps ) { if ( camp == spot ) { p = 0.86; } }
+					SetGoalPriority( name, p, TEAM.ALLIES, CLASS.COVERTOPS );
+				}
+				return;
+			}
+		}
+	},
+
+	// Behind a scope Omni-Bot sees 8000 far whatever OnBotJoin says, through a fog in which a player sees next to nothing at 3500.
+	// And a sniper on the way to his place does not stop for enemies far away: with one in sight he looks at him instead of at the
+	// ladder and never gets up.
+	Scopes = function()
+	{
+		foreach ( bot in BotTable )
+		{
+			see = 2400;
+			far = false;
+			if ( bot.GetClass() == CLASS.COVERTOPS && bot.MaxViewDistanceNormal )
+			{
+				m = bot.GetMapGoalName();
+				if ( m && Map.Perch[ m ] )
+				{
+					see = Map.Perch[ m ];
+					goal = GetGoal( m );
+					way = goal.GetPosition() - bot.GetPosition();
+					far = way.Length() > 90;
+				}
+			}
+			if ( bot.MaxViewDistanceZoom && bot.MaxViewDistanceZoom != see ) { bot.MaxViewDistanceZoom = see; }
+			if ( far && !bot.SeesNormal )
+			{
+				bot.SeesNormal = bot.MaxViewDistanceNormal;
+				bot.MaxViewDistanceNormal = 1200;
+				bot.MaxViewDistance = 1200;
+			}
+			else if ( !far && bot.SeesNormal )
+			{
+				bot.MaxViewDistanceNormal = bot.SeesNormal;
+				bot.MaxViewDistance = bot.SeesNormal;
+				bot.SeesNormal = null;
+			}
+		}
+	},
+
+	// An engineer has reached the damaged truck. Omni-Bot would now walk towards the goal while he works, and that is truck_repair, high
+	// in the sky over the yard: he ran against the bank or the truck until he gave up, or left. Here he stays at the truck until it drives.
+	Repair = function( goal )
+	{
+		bot = goal.Bot;
+		bot.DoNotKill = true;
+		goal.Position = GetEntityWorldSpace( goal.VehicleEnt, Vec3( 140, 0, 40 ) );
+		goal.AddAimRequest( Priority.High, "position", goal.Position );
+		goal.AddWeaponRequest( WEAPON.PLIERS );
+		goal.BlockForWeaponChange( WEAPON.PLIERS );
+		for ( i = 0; i < 400 && bot.GetConstructableState( goal.TargetEntity ) > 0; i += 1 )
+		{
+			bot.ResetStuckTime();		// he works, he is not stuck: without this he kills himself after five seconds
+			bot.MoveTowards( goal.Position );
+			bot.HoldButton( BTN.ATTACK1, 99 );
+			yield();
+		}
+	},
+
+	// looks at the state of the round, not at the last event: it does not matter who did it, bot or player, or in which order
+	Watch = function()
+	{
+		tick = 0;
+		while ( 1 )
+		{
+			if ( tick % 5 == 0 ) { Map.Classes(); }
+			Map.Rockets();
+			Map.Scopes();
+			tick += 1;
+			ph = Map.Stage();
+			if ( ph == 3 ) { Map.Held += 1; }
+			if ( ph == 7 && Map.Wreck ) { Map.Lost += 1; }
+			leg = Map.Leg();
+			state = "" + ph + leg;
+			foreach ( flag in { Map.Mantrap, Map.Power, Map.Card, Map.CardOut, Map.Tapes, Map.Terminal, Map.Late, Map.Gate, Map.Rear, Map.Culvert, Map.InGate, Map.Many } ) { state = state + ToInt( flag ); }
+			if ( state != Map.State )
+			{
+				Map.State = state;
+				Map.Shift( ph, leg );
+				Map.Log( "state " + state );
+			}
+			Map.Nearby();
+			sleep( 1 );
+		}
 	},
 
 	Spread = function()
@@ -124,13 +500,23 @@ global Map =
 		Map.Log( "sewer grate" );
 		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Grate" );
 		// the sewer ends next to the Power Distribution
-		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); Map.On( TEAM.AXIS, { "DEFEND_power_.*", "BUILD_Sewer_Barricade" } ); }
+		Map.Sewer = true;
+		if ( !Map.Power ) { Map.Power_On(); Map.On( TEAM.AXIS, "BUILD_Sewer_Barricade" ); }
+	},
+
+	// ATTACK_power_2 lies in the sewer, behind the grate: without a way through it a bot only stands in front of the boards
+	Power_On = function()
+	{
+		Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } );
+		if ( !Map.Sewer ) { Map.Off( TEAM.ALLIES, "ATTACK_power_2" ); }
 	},
 
 	Sewer_Locked = function()
 	{
 		Map.Flag( { "sewer_grate" }, "closed", true );
 		Map.Log( "sewer boarded up" );
+		Map.Sewer = false;
+		Map.Off( TEAM.ALLIES, "ATTACK_power_2" );
 		if ( !Map.Power && !Map.Mantrap ) { Map.On( TEAM.ALLIES, "PLANT_Sewer_Barricade" ); }
 	},
 
@@ -139,6 +525,8 @@ global Map =
 		Map.Open( { "sewer_grate" }, "closed" );
 		Map.Log( "sewer barricade blown" );
 		Map.Off( TEAM.ALLIES, "PLANT_Sewer_Barricade" );
+		Map.Sewer = true;
+		if ( !Map.Power ) { Map.On( TEAM.ALLIES, "ATTACK_power_2" ); }
 	},
 
 	Perimeter_Open = function()
@@ -149,11 +537,9 @@ global Map =
 		// the gate stays a target, it is the short way for everybody and the way out for the truck
 		SetGoalPriority( "PLANT_Main_Gate", 0.6, TEAM.ALLIES );
 		SetGoalPriority( "PLANT_Rear_Turnstile", 0.4, TEAM.ALLIES );
-		Map.Off( TEAM.ALLIES, { "ATTACK_gate_.*", "ATTACK_rear_.*", "PLANT_Drainage_Culvert", "SNIPE_stand.*", ".*ARTILLERY.*" } );
+		Map.Off( TEAM.ALLIES, { "ATTACK_gate_.*", "ATTACK_rear_.*", "PLANT_Drainage_Culvert", ".*ARTILLERY.*" } );
 		Map.On( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*" } );
-
-		Map.Off( TEAM.AXIS, { "DEFEND_gate_.*", "DEFEND_rear_.*", "DEFEND_culvert_.*", "SNIPE_tower", ".*ARTILLERY.*", "PLANTMINE_.*" } );
-		if ( !Map.Mantrap ) { Map.On( TEAM.AXIS, "DEFEND_mantrap_.*" ); }
+		Map.Off( TEAM.AXIS, ".*ARTILLERY.*" );
 	},
 
 	// --- stage 2 ---
@@ -167,11 +553,9 @@ global Map =
 		Map.Off( TEAM.ALLIES, { "BUILD_Mantrap_Card_Reader", "ATTACK_mantrap_.*", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
 		Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*", "BUILD_Command_Post" } );
 		Map.Card_On();
-		if ( !Map.Power ) { Map.On( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } ); }
+		if ( !Map.Power ) { Map.Power_On(); }
 
-		Map.Off( TEAM.AXIS, "DEFEND_mantrap_.*" );
-		Map.On( TEAM.AXIS, { "DEFEND_control_.*", "PLANT_Command_Post" } );
-		if ( !Map.Power ) { Map.On( TEAM.AXIS, "DEFEND_power_.*" ); }
+		Map.On( TEAM.AXIS, "PLANT_Command_Post" );
 	},
 
 	// --- stage 3, any order ---
@@ -198,8 +582,6 @@ global Map =
 		Map.Open( { "gate_a", "gate_b", "gate_c" }, "axis" );
 		Map.Log( "power" );
 		Map.Off( TEAM.ALLIES, { "PLANT_Power_Distribution", "ATTACK_power_.*" } );
-		Map.Off( TEAM.AXIS, "DEFEND_power_.*" );
-		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
 		if ( !Map.Mantrap ) { Map.On( TEAM.ALLIES, { "CHECKPOINT_noc_flag", "ATTACK_control_.*" } ); }
 		Map.Card_On();
 	},
@@ -209,28 +591,26 @@ global Map =
 	{
 		if ( Map.Card ) { return; }
 		Map.On( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
-		Map.On( TEAM.AXIS, "DEFEND_card_.*" );
 	},
 
 	Card_Taken = function()
 	{
 		Map.Log( "key card taken" );
-		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
-		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+		Map.CardOut = true;
 	},
 
 	Card_Returned = function()
 	{
 		Map.Log( "key card returned" );
-		if ( !Map.Card ) { Map.On( TEAM.AXIS, "DEFEND_card_.*" ); }
+		Map.CardOut = false;
 	},
 
 	Card_Used = function()
 	{
 		Map.Card = true;
+		Map.CardOut = false;
 		Map.Log( "key card used" );
 		Map.Off( TEAM.ALLIES, { "FLAG_keycard", "CAPPOINT_Vault_Reader" } );
-		Map.Off( TEAM.AXIS, "DEFEND_card_.*" );
 	},
 
 	// --- stage 4 ---
@@ -239,42 +619,47 @@ global Map =
 		Map.Vault = true;
 		Map.Open( { "vault_door" }, "closed" );
 		Map.Log( "vault" );
-		Map.On( TEAM.ALLIES, { "FLAG_tapes", "ATTACK_vault_.*", "CAPPOINT_Uplink_Terminal" } );
-		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
+		Map.On( TEAM.ALLIES, { "FLAG_tapes", "CAPPOINT_Uplink_Terminal" } );
 	},
 
 	Tapes_Taken = function()
 	{
 		if ( !Map.Vault || Map.Sending ) { return; }
 		Map.Stolen = true;
+		Map.Tapes = true;
 		Map.Log( "tapes taken" );
-		Map.Off( TEAM.ALLIES, "ATTACK_vault_.*" );
 		Map.On( TEAM.ALLIES, "ATTACK_hold_.*" );
-		Map.Off( TEAM.AXIS, { "DEFEND_vault_.*", "DEFEND_control_.*" } );
-		Map.On( TEAM.AXIS, "DEFEND_uplink_.*" );
 	},
 
 	Tapes_Returned = function()
 	{
 		if ( Map.Sending ) { return; }
 		Map.Log( "tapes returned" );
-		Map.On( TEAM.ALLIES, "ATTACK_vault_.*" );
+		Map.Tapes = false;
 		Map.Off( TEAM.ALLIES, "ATTACK_hold_.*" );
-		Map.On( TEAM.AXIS, "DEFEND_vault_.*" );
 	},
 
 	// --- stage 5 ---
+	// Dynamite ticks for 30 s and arming it takes a while: nobody starts with it in the second half of the transmission.
+	Too_Late = function( start )
+	{
+		sleep( 14 );
+		if ( start == Map.Starts ) { Map.Late = true; }
+	},
+
 	Uplink_Started = function()
 	{
 		Map.Log( "uplink established" );
+		Map.Late = false;
+		Map.Starts += 1;
+		thread( Map.Too_Late, Map.Starts );
 		if ( Map.Sending ) { return; }
 		Map.Sending = true;
-		Map.Off( TEAM.ALLIES, { "FLAG_tapes", "CAPPOINT_Uplink_Terminal", "ATTACK_vault_.*" } );
+		Map.Tapes = false;
+		Map.Off( TEAM.ALLIES, { "FLAG_tapes", "CAPPOINT_Uplink_Terminal" } );
 		Map.On( TEAM.ALLIES, { "ATTACK_hold_.*", "BUILD_Uplink_Terminal" } );
 		// nothing is more important than somebody at the terminal
 		SetGoalPriority( "ATTACK_hold_.*", 0.95, TEAM.ALLIES );
-		Map.Off( TEAM.AXIS, "DEFEND_vault_.*" );
-		Map.On( TEAM.AXIS, { "DEFEND_uplink_.*", "PLANT_Uplink_Terminal" } );
 	},
 
 	Terminal_Down = function()
@@ -290,7 +675,7 @@ global Map =
 		Map.Log( "terminal rebuilt" );
 	},
 
-	Half = function() { Map.Log( "transmission 30 s left" ); },
+	Half = function() { Map.Late = true; Map.Log( "transmission 30 s left" ); },
 
 	Transmission_Done = function() { Map.Log( "transmission complete" ); },
 
@@ -303,10 +688,9 @@ global Map =
 		Map.Log( "hall of fame open" );
 		Map.Off( TEAM.ALLIES, { "ATTACK_hold_.*", "BUILD_Uplink_Terminal", "CAPPOINT_Uplink_Terminal", "FLAG_tapes" } );
 		Map.On( TEAM.ALLIES, { "FLAG_plaque.*", "CAPPOINT_Truck", "ATTACK_truck_.*", "BUILD_Truck" } );
-		Map.Off( TEAM.AXIS, { "DEFEND_uplink_.*", "PLANT_Uplink_Terminal", "DEFEND_control_.*", "PLANT_Command_Post" } );
+		Map.Off( TEAM.AXIS, "PLANT_Command_Post" );
 		SetGoalPriority( "CHECKPOINT_noc_flag", 0.94, TEAM.ALLIES );		// the spawn next to the truck
 		Util.SetMaxUsersInProgress( 2, "CHECKPOINT_noc_flag" );
-		Map.On( TEAM.AXIS, { "DEFEND_plaques_.*", "DEFEND_truck_.*", "PLANT_Truck", "MOUNTMG42_.*" } );
 	},
 
 	Plaque_1 = function() { Map.Log( "plaque 1 loaded" ); },
@@ -319,12 +703,10 @@ global Map =
 		foreach ( bot in BotTable ) { bot.IgnoreTarget( "MOVER_truck", 0.1 ); }
 		Map.Off( TEAM.ALLIES, { "FLAG_plaque.*", "CAPPOINT_Truck", "ATTACK_truck_.*" } );
 		Map.On( TEAM.ALLIES, "ESCORT_truck" );
-		Map.Off( TEAM.AXIS, { "DEFEND_plaques_.*", "PLANT_Truck" } );
-		Map.On( TEAM.AXIS, "DEFEND_road.*" );
 	},
 
-	Truck_Damaged = function() { Map.Log( "truck damaged" ); },
-	Truck_Repaired = function() { Map.Log( "truck repaired" ); },
+	Truck_Damaged = function() { Map.Wreck = true; Map.Log( "truck damaged" ); },
+	Truck_Repaired = function() { Map.Wreck = false; Map.Log( "truck repaired, " + Map.Lost + " s lost so far" ); },
 	Truck_Away = function() { Map.Log( "truck escaped, Allies win" ); },
 };
 
@@ -366,23 +748,24 @@ global OnMapLoad = function()
 	Util.AddUsePoint( "PLANT_Sewer_Grate", { Vec3(-1178.000, -264.000, -248.000) } );
 	Util.AddUsePoint( "BUILD_Sewer_Barricade", { Vec3(-1046.000, -264.000, -248.000) } );
 	Util.AddUsePoint( "PLANT_Sewer_Barricade", { Vec3(-1178.000, -264.000, -248.000) } );
-	Util.AddUsePoint( "BUILD_Mantrap_Card_Reader", { Vec3(-180.000, 636.000, -32.000) } );
+	Util.AddUsePoint( "BUILD_Mantrap_Card_Reader", { Vec3(-164.000, 636.000, -32.000) } );
 	Util.AddUsePoint( "PLANT_Power_Distribution", { Vec3(-590.000, -124.000, -248.000), Vec3(-546.000, -124.000, -248.000) } );
 	Util.AddUsePoint( "BUILD_Uplink_Terminal", { Vec3(-576.000, 536.000, 616.000) } );
 	Util.AddUsePoint( "PLANT_Uplink_Terminal", { Vec3(-576.000, 540.000, 616.000) } );
 	Util.AddUsePoint( "BUILD_Command_Post", { Vec3(-1170.000, 244.000, -32.000) } );
 	Util.AddUsePoint( "PLANT_Command_Post", { Vec3(-1162.000, 244.000, -32.000) } );
+	Util.AddUsePoint( "PLANT_Truck", { Vec3(668.000, 520.000, -128.000), Vec3(852.000, 520.000, -128.000) } );
 
 	// locks, opened again by the events above
 	Map.Flag( { "main_gate.*", "rear_fence", "culvert_grate", "sewer_grate", "vault_door", "hof_door", "rain_pipe" }, "closed", true );
 	Map.Flag( { "mantrap_a", "mantrap_b", "sec_n", "sec_s", "tunnel_door", "gate_a", "gate_b", "gate_c" }, "axis", true );
 
-	Util.SetMaxUsers( 1, { "DEFEND_.*", "ATTACK_.*", "SNIPE_.*", "MOUNTMG42_.*", "BUILD_Command_Post", "PLANT_Command_Post" } );
+	// one name in each call: Omni-Bot 0.92 stops at a list here
+	foreach ( name in { "DEFEND_.*", "ATTACK_.*", "SNIPE_.*", "MOUNTMG42_.*", "MOBILEMG42_.*", "MOBILEMORTAR_.*", "CAMP_.*", "PLANTMINE_.*",
+		"SMOKEBOMB_.*", "AIRSTRIKE_.*", "CALLARTILLERY_.*", "GRENADE_.*", "BUILD_Command_Post", "PLANT_Command_Post" } ) { Util.SetMaxUsers( 1, name ); }
 	// one engineer for each way in
-	Util.SetMaxUsersInProgress( 1, { "PLANT_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate" } );
-	Util.SetMaxUsersInProgress( 2, { "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "FLAG_keycard", "BUILD_Truck", "PLANT_Power_Distribution" } );
-	Util.SetMaxUsersInProgress( 1, { "FLAG_plaque.*", "PLANT_Uplink_Terminal" } );
-	Util.SetMaxUsersInProgress( 3, "CHECKPOINT_noc_flag" );
+	foreach ( name in { "PLANT_Drainage_Culvert", "PLANT_Rear_Turnstile", "PLANT_Main_Gate", "FLAG_plaque.*", "PLANT_Uplink_Terminal" } ) { Util.SetMaxUsersInProgress( 1, name ); }
+	foreach ( name in { "CHECKPOINT_noc_flag", "BUILD_Mantrap_Card_Reader", "FLAG_tapes", "FLAG_keycard", "BUILD_Truck", "PLANT_Power_Distribution" } ) { Util.SetMaxUsersInProgress( 2, name ); }
 	Util.SetMaxUsers( 6, "ESCORT_truck" );
 	Util.SetMaxUsers( 1, "PLANT_Sewer_Grate" );
 
@@ -390,6 +773,12 @@ global OnMapLoad = function()
 	SetMapGoalProperties( "ATTACK_hold_.*", { MinCampTime = 60, MaxCampTime = 90 } );
 	SetMapGoalProperties( "DEFEND_.*", { MinCampTime = 15, MaxCampTime = 35 } );
 	SetMapGoalProperties( "MOUNTMG42_.*", { MinCampTime = 20, MaxCampTime = 60 } );
+	SetMapGoalProperties( "MOBILEMG42_.*", { MinCampTime = 30, MaxCampTime = 60 } );
+	SetMapGoalProperties( "SNIPE_.*", { MinCampTime = 30, MaxCampTime = 60 } );
+	// no steps to the side in a fight: a tree and a tree stand have an edge all around
+	foreach ( name in { "SNIPE_allied_tree_.*", "SNIPE_allied_stand" } ) { SetMapGoalProperties( name, { DisableCM = 1 } ); }
+	SetMapGoalProperties( "CAMP_.*", { MinCampTime = 20, MaxCampTime = 40 } );
+	SetMapGoalProperties( "DEFEND_card_1", { MinCampTime = 60, MaxCampTime = 90 } );
 
 	SetGoalPriority( "PLANT_Main_Gate", 0.9, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Rear_Turnstile", 0.9, TEAM.ALLIES );
@@ -397,7 +786,8 @@ global OnMapLoad = function()
 	SetGoalPriority( "BUILD_Mantrap_Card_Reader", 0.95, TEAM.ALLIES );
 	SetGoalPriority( "PLANT_Power_Distribution", 0.92, TEAM.ALLIES );
 	SetGoalPriority( "CHECKPOINT_noc_flag", 0.85, TEAM.ALLIES );
-	SetGoalPriority( "CHECKPOINT_noc_flag", 0.75, TEAM.AXIS );
+	// what was dropped comes first for everybody who is near it
+	SetGoalPriority( "FLAGRETURN_.*", 0.98, TEAM.AXIS, 0, true );
 	SetGoalPriority( "FLAG_.*", 0.93, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Uplink_Terminal", 1.0, TEAM.ALLIES );
 	SetGoalPriority( "BUILD_Command_Post", 0.7 );
@@ -413,20 +803,32 @@ global OnMapLoad = function()
 		Map.Log( "plan: sewer" );
 	}
 	SetGoalPriority( "ATTACK_hold_.*", 0.7, TEAM.ALLIES );
-	SetGoalPriority( "PLANT_Uplink_Terminal", 0.9, TEAM.AXIS );
-	SetGoalPriority( "PLANT_Truck", 0.8, TEAM.AXIS );
 	SetGoalPriority( "BUILD_Truck", 0.95, TEAM.ALLIES );
 	SetGoalPriority( "ESCORT_truck", 0.9, TEAM.ALLIES );
 	// Omni-Bot walks to the middle of the objective, right into the boards it builds, and gets crushed: stay on the side of the hall
 	SetMapGoalProperties( "BUILD_Sewer_Barricade", { PaththroughFunction = function( goal ) { goal.Position = Vec3(-1042.000, -264.000, -208.000); } } );
-	SetMapGoalProperties( "BUILD_Truck", { Vehicle = "MOVER_truck", Offsets = { Vec3(-70.000, 0.000, 0.000), Vec3(-60.000, 60.000, 0.000), Vec3(-60.000, -60.000, 0.000), Vec3(50.000, 104.000, 0.000), Vec3(50.000, -104.000, 0.000), Vec3(170.000, 104.000, 0.000), Vec3(170.000, -104.000, 0.000) } } );
+	SetMapGoalProperties( "BUILD_Truck", { Vehicle = "MOVER_truck", Offsets = { Vec3(-70.000, 0.000, 0.000), Vec3(-60.000, 60.000, 0.000), Vec3(-60.000, -60.000, 0.000), Vec3(50.000, 104.000, 0.000), Vec3(50.000, -104.000, 0.000), Vec3(170.000, 104.000, 0.000), Vec3(170.000, -104.000, 0.000) }, PaththroughFunction = Map.Repair } );
+
+	// one of several ways is drawn every time a bot sets out
+	way = {};
+	way[ "BUILD_Mantrap_Card_Reader" ] = { ROUTE_camp_sw = { ROUTE_yard_sw = {}, ROUTE_yard_se = {} }, ROUTE_camp_se = { ROUTE_yard_sw = {}, ROUTE_yard_se = {} }, ROUTE_camp_nw = { ROUTE_yard_nw = {}, ROUTE_yard_ne = {} }, ROUTE_camp_ne = { ROUTE_yard_nw = {}, ROUTE_yard_ne = {} } };
+	way[ "ATTACK_mantrap_.*" ] = { ROUTE_camp_sw = { ROUTE_yard_sw = {}, ROUTE_yard_se = {} }, ROUTE_camp_se = { ROUTE_yard_sw = {}, ROUTE_yard_se = {} }, ROUTE_camp_nw = { ROUTE_yard_nw = {}, ROUTE_yard_ne = {} }, ROUTE_camp_ne = { ROUTE_yard_nw = {}, ROUTE_yard_ne = {} } };
+	way[ "CAPPOINT_Uplink_Terminal" ] = { ROUTE_vault = { ROUTE_ladder = {}, ROUTE_hatch = {} }, ROUTE_noc = { ROUTE_ladder = {}, ROUTE_hatch = {} } };
+	way[ "ATTACK_hold_.*" ] = { ROUTE_noc = { ROUTE_ladder = {}, ROUTE_hatch = {} } };
+	Util.Routes( way );
 
 	Util.DisableGoal( ".*", true );
-	Map.On( TEAM.ALLIES, { "PLANT_Main_Gate", "PLANT_Rear_Turnstile", "PLANT_Drainage_Culvert", "ATTACK_gate_.*", "ATTACK_rear_.*", "SNIPE_stand.*",
+	Map.On( TEAM.ALLIES, { "PLANT_Main_Gate", "PLANT_Rear_Turnstile", "PLANT_Drainage_Culvert", "ATTACK_gate_.*", "ATTACK_rear_.*",
 		"ARTILLERY_S_yard.*", "CALLARTILLERY_yard.*", "AMMOCAB_cab_allied.*", "HEALTHCAB_cab_allied.*", "AMMOCAB_cab_noc.*", "HEALTHCAB_cab_noc.*" } );
-	Map.On( TEAM.AXIS, { "DEFEND_gate_.*", "DEFEND_rear_.*", "DEFEND_culvert_.*", "SNIPE_tower", "MOUNTMG42_.*", "REPAIRMG42_.*", "PLANTMINE_.*",
-		"ARTILLERY_S_road.*", "CALLARTILLERY_road.*", "BUILD_Command_Post", "CHECKPOINT_noc_flag", "AMMOCAB_cab_[bnt].*", "HEALTHCAB_cab_[bnt].*" } );
+	Map.On( TEAM.AXIS, { "ARTILLERY_S_road.*", "CALLARTILLERY_road.*", "AMMOCAB_cab_[bnt].*", "HEALTHCAB_cab_[bnt].*" } );
+	Map.Mortar = RandInt( 1, 4 ) == 1;
+	if ( Map.Mortar ) { Map.Log( "plan: mortar" ); }
+	// bots of both teams burn themselves with the flamethrower in the narrow halls
+	WeaponTable.SetWeaponAvailability( CLASS.SOLDIER, WEAPON.FLAMETHROWER, false );
+	OnTriggerRegion( AABB(-1345, 370, 616, -1235, 770, 772), RegionTrigger.DisableCombatMovement );
+	OnTriggerRegion( AABB(-50, 1595, 616, 330, 1700, 772), RegionTrigger.DisableCombatMovement );
 	thread( Map.Spread );
+	thread( Map.Watch );
 	Map.Log( "map script loaded" );
 };
 

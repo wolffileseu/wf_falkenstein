@@ -7,6 +7,7 @@ import zipfile
 
 from PIL import Image
 
+import shrink
 from common import *
 
 name = sys.argv[1] if len(sys.argv) > 1 else MAPNAME
@@ -16,7 +17,7 @@ if version is None:
     from layout import VERSION as version
 out = (ROOT / "dist" if name == MAPNAME else BUILD / "testbox") / f"{name}_{version}.pk3"
 stage_assets()
-files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_tracemap.tga", "_loc.dat")]
+files = [GAME / "maps" / f"{name}{s}" for s in (".bsp", ".script", ".objdata", "_lms.script", "_lms.objdata", "_tracemap.tga", "_loc.dat")]
 if name == MAPNAME:
     for d, exts in (("textures", (".tga", ".jpg")), ("models", (".md3", ".tga", ".jpg", ".skin")),
                     ("sound", (".wav",)), ("levelshots", (".tga", ".jpg")), ("gfx", (".tga", ".jpg"))):
@@ -29,6 +30,11 @@ shaders = "\n".join(p.read_text(errors="replace") for p in (ROOT / "src" / "scri
 defined = set(re.findall(r"^(textures/\S+)", shaders, re.M))
 files = [f for f in files if not (f.suffix == ".tga" and f.relative_to(GAME).with_suffix("").as_posix() in defined
                                   and (f.with_name(f.stem + "_p.jpg").exists() or f.with_name(f.stem + "_p.tga").exists()))]
+idle = set()
+if name == MAPNAME:
+    left, idle = shrink.unused(files, GAME, name)
+    print(f"left out, nothing in the finished map uses them: {len(left)} files, {sum(f.stat().st_size for f in left) / 1e6:.2f} MB, {len(idle)} shaders")
+    files = [f for f in files if f not in left]
 out.parent.mkdir(exist_ok=True)
 
 
@@ -42,25 +48,28 @@ resized = 0
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in files:
         rel = f.relative_to(GAME)
-        if f.suffix in (".tga", ".jpg"):
+        if f.suffix in (".tga", ".jpg") and rel.parts[0] != "maps":           # the game reads the tracemap itself, it stays as it is
             im = Image.open(f)
             size = tuple(v if v & (v - 1) == 0 else power(v) for v in im.size)
             odd = size != im.size
             # opaque pictures travel as JPG: the engine looks for .jpg when the .tga of a shader is missing
-            small = (f.suffix == ".tga" and rel.parts[0] in ("models", "textures") and not f.with_suffix(".jpg").exists()
+            small = (f.suffix == ".tga" and rel.parts[0] in ("models", "textures", "levelshots") and not f.with_suffix(".jpg").exists()
                      and im.mode == "RGB" and im.width >= 128)
+            if rel.as_posix() in shrink.HALF:
+                im = shrink.half(im)
             if odd:
                 im = im.resize(size, Image.LANCZOS)
                 resized += 1
-            if odd or small:
-                b = io.BytesIO()
-                if small or f.suffix == ".jpg":
-                    im.convert("RGB").save(b, "JPEG", quality=93, subsampling=0)
-                    rel = rel.with_suffix(".jpg")
-                else:
-                    im.save(b, "TGA")
-                z.writestr(rel.as_posix(), b.getvalue())
-                continue
+            if small or f.suffix == ".jpg":
+                b = shrink.jpg(im) if small or odd else f.read_bytes()
+                rel = rel.with_suffix(".jpg")
+            else:
+                b = shrink.tga(im)
+            z.writestr(rel.as_posix(), b)
+            continue
+        if f.suffix == ".shader":
+            z.writestr(rel.as_posix(), shrink.prune(f.read_text("latin1"), idle))
+            continue
         z.write(f, rel.as_posix())
     if name == MAPNAME:
         z.write(ROOT / "docs" / "sound_credits.txt", f"{name}_sound_credits.txt")      # CC BY: the names travel with the files

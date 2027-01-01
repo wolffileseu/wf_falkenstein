@@ -4,6 +4,8 @@ Map by **wahke** for [Wolffiles.eu](https://wolffiles.eu). Sketches and terrain 
 
 Brook sound (`outside/brook_loop.wav`), rubber duck and the sewer are own work; the sewer concrete is made from CC0 photographs by Poly Haven.
 
+**Pinn** ([@pinickitty](https://github.com/pinickitty), [optimised fork](https://github.com/pinickitty/wf_falkenstein)) found and repaired the server stop at the Uplink Terminal and the lost flag of the Control Room (1.0.11), and made the trees that can be climbed and the higher wall above the fence. Also by Pinn: the memory savings (`tools/gridcut.py`, `planes.py`, `joinfaces.py`, `shrink.py`, adapted here) and the new bot routes and goals in `generators/bots.py`.
+
 ## Third-party assets
 
 | Asset | Author | Original file | Source | Terms |

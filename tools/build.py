@@ -73,4 +73,7 @@ if own and "light" in steps:
     subprocess.run([sys.executable, str(ROOT / "tools" / "farcull.py"), str(bsp), str(bsp)], check=True)
     # the same for the models the client game draws
     subprocess.run([sys.executable, str(ROOT / "tools" / "entcull.py"), str(bsp), str(bsp)], check=True)
+    # light grid only where players can be, no unused planes, flat neighbours as one surface: less memory and fewer surfaces, same picture
+    for tool in ("gridcut", "planes", "joinfaces"):
+        subprocess.run([sys.executable, str(ROOT / "tools" / f"{tool}.py"), str(bsp)], check=True)
 print(f"{bsp.name}: {bsp.stat().st_size / 1e6:.2f} MB")
